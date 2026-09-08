@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/Container';
 import { BlogCard } from '@/components/ui/BlogCard';
 import { blogPosts, BlogPost } from '@/data/blog';
 import { SEO } from '@/components/seo/SEO';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { Search, BookOpen, Calendar, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import blogHeroImage from '@/assets/blog.jpg';
@@ -42,6 +43,10 @@ export const BlogPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-24">
       <SEO pageKey="blog" />
+      <BreadcrumbJsonLd items={[
+        { label: 'Home', url: '/' },
+        { label: 'Journal', url: '/blog' },
+      ]} />
 
       {/* Hero Header Section */}
       <section className="relative pt-12 pb-14 text-white overflow-hidden">

@@ -5,6 +5,8 @@ import { Menu, ChevronDown, Sun, Moon, Globe, LayoutDashboard } from 'lucide-rea
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { NavLink, navLinks, TRANSPARENT_HERO_ROUTES } from '@/config/navigationLinks';
 import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 
 interface HeaderProps {
   onMenuOpen: () => void;
@@ -28,6 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [pagesOpen, setPagesOpen] = useState(false);
@@ -36,41 +39,6 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
   const [langOpen, setLangOpen] = useState(false);
   const currentLang = i18n.language;
   const langRef = useRef<HTMLDivElement>(null);
-
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const currentTheme = localStorage.getItem('theme');
-    const targetTheme = darkMode ? 'dark' : 'light';
-    
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    
-    if (currentTheme !== targetTheme) {
-      localStorage.setItem('theme', targetTheme);
-      window.dispatchEvent(new Event('storage'));
-    }
-  }, [darkMode]);
-
-  // Synchronize dark mode on local storage updates (e.g. toggled from the mobile drawer)
-  useEffect(() => {
-    const handleStorageUpdate = () => {
-      const isDark = document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-      setDarkMode(isDark);
-    };
-    window.addEventListener('storage', handleStorageUpdate);
-    return () => window.removeEventListener('storage', handleStorageUpdate);
-  }, []);
 
   const isHeroRoute = TRANSPARENT_HERO_ROUTES.includes(location.pathname);
   const isTransparent = isHeroRoute && !scrolled;
@@ -285,12 +253,15 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
             {/* Dark Mode Toggle */}
             <button
               type="button"
-              onClick={() => setDarkMode((prev) => !prev)}
+              onClick={toggleTheme}
               className="p-2 rounded-full border cursor-pointer transition-all duration-300 text-gray-700 dark:text-slate-200 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800"
               aria-label="Toggle dark mode"
             >
-              {darkMode ? <Sun size={15} /> : <Moon size={15} />}
+              {isDark ? <Sun size={15} /> : <Moon size={15} />}
             </button>
+
+            {/* PWA Install */}
+            <PWAInstallButton variant="compact" />
           </div>
 
           {user ? (

@@ -31,8 +31,14 @@ export const AdminMessages: React.FC = () => {
     useInterval(() => { if (!document.hidden) loadConversations(true); }, INBOX_POLL_MS);
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [thread]);
+        if (isModalOpen) {
+            bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            const timer = setTimeout(() => {
+                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [thread, isModalOpen]);
 
     const totalMessages = useMemo(
         () => conversations.reduce((sum, c) => sum + Number(c.message_count || 0), 0),

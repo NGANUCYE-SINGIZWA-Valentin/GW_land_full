@@ -30,12 +30,30 @@ export const ChatModal: React.FC<ChatModalProps> = ({
   }, [isOpen, onClose]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  // Auto-scroll to bottom when children change
-  useEffect(() => {
-    if (isOpen && scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+
+  // Auto-scroll to bottom when opened or when children/messages update
+  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior,
+      });
     }
-  });
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      // Immediate scroll upon mount
+      scrollToBottom('auto');
+      // Delayed scroll to account for framer-motion transition / layout paint
+      const t1 = setTimeout(() => scrollToBottom('smooth'), 50);
+      const t2 = setTimeout(() => scrollToBottom('smooth'), 200);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    }
+  }, [isOpen, children]);
 
   return (
     <AnimatePresence>
@@ -62,12 +80,12 @@ export const ChatModal: React.FC<ChatModalProps> = ({
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 pointer-events-none"
           >
             <div
-              className="pointer-events-auto w-full max-w-2xl flex flex-col bg-white rounded-3xl shadow-2xl shadow-slate-900/20 border border-slate-200/80 overflow-hidden"
+              className="pointer-events-auto w-full max-w-2xl flex flex-col bg-white dark:bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/20 border border-slate-200/80 dark:border-slate-800 overflow-hidden"
               style={{ maxHeight: 'min(760px, 90vh)' }}
             >
               {/* Header */}
               <div
-                className="flex items-center justify-between px-6 py-4 flex-shrink-0 border-b border-slate-100"
+                className="flex items-center justify-between px-6 py-4 flex-shrink-0 border-b border-white/10"
                 style={{ background: 'linear-gradient(135deg, #1B395F 0%, #2a5298 60%, #54B5BB 100%)' }}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -83,7 +101,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/15 transition-all flex-shrink-0 ml-3"
+                  className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/15 transition-all flex-shrink-0 ml-3 cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -92,15 +110,14 @@ export const ChatModal: React.FC<ChatModalProps> = ({
               {/* Scrollable message body */}
               <div
                 ref={scrollRef}
-                className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar min-h-0"
-                style={{ background: '#f8fafc' }}
+                className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar min-h-0 bg-slate-50 dark:bg-slate-950/60"
               >
                 {children}
               </div>
 
               {/* Footer (reply bar) */}
               {footer && (
-                <div className="flex-shrink-0 border-t border-slate-100 bg-white px-6 py-4 space-y-3">
+                <div className="flex-shrink-0 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4 space-y-3">
                   {footer}
                 </div>
               )}

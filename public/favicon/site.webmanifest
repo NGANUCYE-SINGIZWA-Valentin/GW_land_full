@@ -1,7 +1,27 @@
 {
-  "name": "GW Homes",
+  "id": "/",
+  "name": "GW Homes — Real Estate in Rwanda",
   "short_name": "GW Homes",
+  "description": "Rwanda's premier land and property marketplace featuring verified cadastral UPI records, interactive maps, 360 virtual tours, and seller tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1B395F",
+  "background_color": "#0F172A",
   "icons": [
+    {
+      "src": "/favicon/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/favicon/web-app-manifest-192x192.png",
       "sizes": "192x192",
@@ -12,10 +32,13 @@
       "src": "/favicon/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "theme_color": "#F38118",
-  "background_color": "#0F172A",
-  "display": "standalone"
+  ]
 }

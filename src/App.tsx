@@ -1,5 +1,6 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Layouts
 import { PublicLayout } from '@/layouts/public/PublicLayout';
@@ -43,95 +44,167 @@ import { OAuthCallbackPage } from '@/pages/auth/OAuthCallbackPage';
 import { AuthProvider } from '@/components/auth';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { FavoritesProvider } from '@/components/favorites/FavoritesContext';
+import { RealtimeProvider } from '@/context/RealtimeContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { GlobalNavigationShortcuts } from '@/components/navigation/GlobalNavigationShortcuts';
+import { OfflineIndicator } from '@/components/pwa/OfflineIndicator';
+
+/**
+ * Scroll restoration handler on navigation
+ */
+const ScrollToTopOnNavigate: React.FC = () => {
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (!params.get('section')) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [pathname, search]);
+
+  return null;
+};
+
+/**
+ * Route transition animation definition
+ */
+const pageVariants = {
+  initial: {
+    opacity: 0,
+    y: 6,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.24,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -6,
+    transition: {
+      duration: 0.16,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+/**
+ * Animated route container with Framer Motion AnimatePresence
+ */
+const AnimatedAppRoutes: React.FC = () => {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        variants={pageVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="w-full flex-1 flex flex-col min-h-screen"
+      >
+        <Routes location={location}>
+          {/* PUBLIC PAGES */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/properties" element={<PropertiesPage />} />
+            <Route path="/properties/:slug" element={<PropertyDetailsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-conditions" element={<TermsConditionsPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          </Route>
+
+          {/* AUTH PAGES */}
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
+          </Route>
+
+          {/* DASHBOARD PAGES - ADMIN + SUB ADMIN */}
+          <Route element={<ProtectedRoute allowedRoles={['Administrator', 'SubAdmin']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/sub-dashboard" element={<SubAdminDashboard />} />
+              <Route path="/admin/properties" element={<PropertyManagement />} />
+              <Route path="/admin/users" element={<UserManagement />} />
+              <Route path="/admin/revenue" element={<AdminRevenue />} />
+              <Route path="/admin/reported-content" element={<ReportedContentManagement />} />
+              <Route path="/admin/top-agents" element={<TopAgentsPage />} />
+              <Route path="/admin/audit-logs" element={<AdminAuditLog />} />
+              <Route path="/admin/messages" element={<AdminMessages />} />
+            </Route>
+          </Route>
+
+          {/* DASHBOARD PAGES - ADMIN ONLY */}
+          <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/admin/settings" element={<AdminSettings />} />
+            </Route>
+          </Route>
+
+          {/* DASHBOARD PAGES - SELLER ONLY (only sellers list land) */}
+          <Route element={<ProtectedRoute allowedRoles={['Seller']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/dashboard/properties/new" element={<AddPropertyWizard />} />
+              <Route path="/seller/inquiries" element={<SellerInquiries />} />
+              <Route path="/seller/pricing" element={<SellerPricing />} />
+              <Route path="/seller/properties" element={<SellerPropertyManagement />} />
+              <Route path="/seller/dashboard" element={<SellerDashboard />} />
+              <Route path="/seller/top-performing" element={<SellerTopPerforming />} />
+            </Route>
+          </Route>
+
+          {/* DASHBOARD PAGE - BUYER ONLY */}
+          <Route element={<ProtectedRoute allowedRoles={['Buyer']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/dashboard" element={<BuyerDashboard />} />
+              <Route path="/messages" element={<BuyerMessages />} />
+              <Route path="/favorites" element={<BuyerFavorites />} />
+            </Route>
+          </Route>
+
+          {/* Account settings — same page, every signed-in role */}
+          <Route element={<ProtectedRoute allowedRoles={['Administrator', 'SubAdmin', 'Seller', 'Buyer']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/account" element={<AccountSettings />} />
+            </Route>
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <FavoritesProvider>
-          <BrowserRouter>
-            <Routes>
-
-        {/* PUBLIC PAGES */}
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/properties" element={<PropertiesPage />} />
-          <Route path="/properties/:slug" element={<PropertyDetailsPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms-conditions" element={<TermsConditionsPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/blog" element={<BlogPage />} />
-          <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        </Route>
-
-        {/* AUTH PAGES */}
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
-        </Route>
-
-        {/* DASHBOARD PAGES - ADMIN + SUB ADMIN */}
-        <Route element={<ProtectedRoute allowedRoles={['Administrator', 'SubAdmin']} />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/sub-dashboard" element={<SubAdminDashboard />} />
-            <Route path="/admin/properties" element={<PropertyManagement />} />
-            <Route path="/admin/users" element={<UserManagement />} />
-            <Route path="/admin/revenue" element={<AdminRevenue />} />
-            <Route path="/admin/reported-content" element={<ReportedContentManagement />} />
-            <Route path="/admin/top-agents" element={<TopAgentsPage />} />
-            <Route path="/admin/audit-logs" element={<AdminAuditLog />} />
-            <Route path="/admin/messages" element={<AdminMessages />} />
-          </Route>
-        </Route>
-
-        {/* DASHBOARD PAGES - ADMIN ONLY */}
-        <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/admin/settings" element={<AdminSettings />} />
-          </Route>
-        </Route>
-
-        {/* DASHBOARD PAGES - SELLER ONLY (only sellers list land) */}
-        <Route element={<ProtectedRoute allowedRoles={['Seller']} />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/dashboard/properties/new" element={<AddPropertyWizard />} />
-            <Route path="/seller/inquiries" element={<SellerInquiries />} />
-            <Route path="/seller/pricing" element={<SellerPricing />} />
-            <Route path="/seller/properties" element={<SellerPropertyManagement />} />
-            <Route path="/seller/dashboard" element={<SellerDashboard />} />
-            <Route path="/seller/top-performing" element={<SellerTopPerforming />} />
-          </Route>
-        </Route>
-
-        {/* DASHBOARD PAGE - BUYER ONLY */}
-        <Route element={<ProtectedRoute allowedRoles={['Buyer']} />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/dashboard" element={<BuyerDashboard />} />
-            <Route path="/messages" element={<BuyerMessages />} />
-            <Route path="/favorites" element={<BuyerFavorites />} />
-          </Route>
-        </Route>
-
-        {/* Account settings — same page, every signed-in role */}
-        <Route element={<ProtectedRoute allowedRoles={['Administrator', 'SubAdmin', 'Seller', 'Buyer']} />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/account" element={<AccountSettings />} />
-          </Route>
-        </Route>
-
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-
-      </Routes>
-
-    </BrowserRouter>
-    </FavoritesProvider>
-    </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <FavoritesProvider>
+            <RealtimeProvider>
+              <BrowserRouter>
+                <ScrollToTopOnNavigate />
+                <GlobalNavigationShortcuts />
+                <OfflineIndicator />
+                <AnimatedAppRoutes />
+              </BrowserRouter>
+            </RealtimeProvider>
+          </FavoritesProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 };

@@ -5,14 +5,17 @@ import {
   Building2, MessageSquare,
   PlusCircle, Store, Flag, Trophy, TrendingUp, Tag, Heart,
   Menu, Settings, PanelLeftClose, PanelLeftOpen,
-  Search, ExternalLink, Compass, ShieldCheck
+  Search, ExternalLink, Compass, ShieldCheck,
+  Sun, Moon
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useCurrency } from '@/context/CurrencyContext';
+import { useTheme } from '@/context/ThemeContext';
 import { Avatar } from '@/components/ui/Avatar';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 import * as messagesApi from '@/api/messages';
 import * as adminApi from '@/api/admin';
 import type { AdminNotification } from '@/api/types';
@@ -86,6 +89,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   const location = useLocation();
   const { user, logout } = useAuth();
   const { currency, setCurrency } = useCurrency();
+  const { isDark, toggleTheme } = useTheme();
   const role = user?.role ?? '';
   const roleMeta = getRoleMeta(role);
   const breadcrumb = getBreadcrumb(location.pathname);
@@ -147,7 +151,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 
   /* ── render ── */
   return (
-    <header className="shrink-0 z-30 bg-white border-b border-slate-200/80 shadow-xs w-full max-w-[100vw]">
+    <header className="shrink-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shadow-xs w-full max-w-[100vw] transition-colors duration-200">
 
       {/* ═══ Main bar ═══ */}
       <div className="flex items-center justify-between gap-3 h-16 px-3 sm:px-5 lg:px-6 min-w-0 max-w-full">
@@ -157,7 +161,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           {/* Mobile menu trigger */}
           <button
             onClick={onToggleMobileSidebar}
-            className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all mr-0.5 cursor-pointer"
+            className="lg:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all mr-0.5 cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             <Menu size={20} />
@@ -171,33 +175,13 @@ export const Topbar: React.FC<TopbarProps> = ({
             </span>
           </Link>
 
-          {/* Desktop Sidebar Collapse Button */}
-          {onToggleCollapseSidebar && (
-            <div className="hidden lg:flex items-center">
-              <Tooltip
-                content={isSidebarCollapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar (Icon only)'}
-                position="right"
-                variant="dark"
-              >
-                <button
-                  type="button"
-                  onClick={onToggleCollapseSidebar}
-                  className="p-2 text-slate-400 hover:text-[#1B395F] hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
-                  aria-label="Toggle sidebar width"
-                >
-                  {isSidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-                </button>
-              </Tooltip>
-            </div>
-          )}
-
           {/* Breadcrumbs / Page context */}
-          <div className="hidden sm:flex items-center gap-2 min-w-0 border-l border-slate-200 pl-3">
-            <span className="text-xs font-semibold text-slate-400 truncate">
+          <div className="hidden sm:flex items-center gap-2 min-w-0 border-l border-slate-200 dark:border-slate-800 pl-3">
+            <span className="text-xs font-semibold text-slate-400 dark:text-slate-400 truncate">
               {breadcrumb.section}
             </span>
-            <span className="text-slate-300 text-xs">/</span>
-            <span className="text-xs font-extrabold text-slate-800 truncate" style={{ color: '#1B395F' }}>
+            <span className="text-slate-300 dark:text-slate-600 text-xs">/</span>
+            <span className="text-xs font-extrabold text-[#1B395F] dark:text-[#54B5BB] truncate">
               {breadcrumb.page}
             </span>
           </div>
@@ -213,7 +197,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                 isAdminLike ? 'Search UPI, listings, users...' :
                 isSeller ? 'Search your properties, UPI...' : 'Search verified land across Rwanda...'
               }
-              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-xs font-medium text-slate-800 placeholder-slate-400 rounded-full border border-slate-200 focus:border-[#54B5BB] focus:ring-2 focus:ring-[#54B5BB]/20 transition-all outline-none"
+              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-full border border-slate-200 dark:border-slate-700 focus:border-[#54B5BB] focus:ring-2 focus:ring-[#54B5BB]/20 transition-all outline-none"
             />
           </form>
         </div>
@@ -335,12 +319,15 @@ export const Topbar: React.FC<TopbarProps> = ({
             </div>
           )}
 
+          {/* PWA Install Button */}
+          <PWAInstallButton variant="compact" />
+
           {/* Currency Switcher */}
           <div className="relative">
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value as any)}
-              className="px-2.5 py-1.5 text-xs font-extrabold rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 focus:outline-none transition-all cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-extrabold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none transition-all cursor-pointer"
               title="Change Display Currency"
             >
               <option value="RWF">RWF (Frw)</option>
@@ -350,33 +337,45 @@ export const Topbar: React.FC<TopbarProps> = ({
             </select>
           </div>
 
+          {/* Theme Toggle (Light / Dark Mode) */}
+          <Tooltip content={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'} position="bottom" variant="dark">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+              aria-label="Toggle theme"
+            >
+              {isDark ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-slate-600" />}
+            </button>
+          </Tooltip>
+
           {/* Public Site Link */}
           <Tooltip content="Open Public Marketplace" position="bottom" variant="dark">
             <Link
               to="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:flex p-2 text-slate-400 hover:text-[#1B395F] hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+              className="hidden md:flex p-2 text-slate-400 dark:text-slate-400 hover:text-[#1B395F] dark:hover:text-[#54B5BB] hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer"
             >
               <ExternalLink size={17} />
             </Link>
           </Tooltip>
 
           {/* Divider */}
-          <div className="h-6 w-px bg-slate-200 mx-1" />
+          <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1" />
 
           {/* Avatar + profile dropdown */}
           <div className="relative z-50" ref={profileRef}>
             <button
               onClick={() => setProfileOpen(v => !v)}
-              className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-transparent hover:border-slate-200 hover:bg-slate-50 transition-all group cursor-pointer"
+              className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all group cursor-pointer"
             >
               <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="sm" />
               <div className="hidden sm:flex flex-col items-start min-w-0 max-w-[110px]">
-                <span className="text-[12px] font-extrabold truncate leading-tight transition-colors group-hover:text-[#1B395F]" style={{ color: '#1B395F' }}>
+                <span className="text-[12px] font-extrabold truncate leading-tight text-[#1B395F] dark:text-white transition-colors">
                   {user?.fullName ?? 'User'}
                 </span>
-                <span className="text-[10px] font-medium text-slate-400 truncate">{roleMeta.badge}</span>
+                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-400 truncate">{roleMeta.badge}</span>
               </div>
               <ChevronDown size={13} className={`text-slate-400 transition-transform hidden sm:block ${profileOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -384,17 +383,16 @@ export const Topbar: React.FC<TopbarProps> = ({
             <AnimatePresence>
               {profileOpen && (
                 <motion.div variants={dropdownV} initial="hidden" animate="visible" exit="exit"
-                  className="absolute right-0 top-full mt-3 w-58 bg-white shadow-2xl shadow-slate-900/15 border border-slate-200/80 rounded-3xl z-50 overflow-hidden"
+                  className="absolute right-0 top-full mt-3 w-58 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/15 border border-slate-200/80 dark:border-slate-800 rounded-3xl z-50 overflow-hidden"
                   style={{ minWidth: '220px' }}
                 >
                   {/* Header */}
-                  <div className="px-4 py-4 border-b border-slate-100"
-                    style={{ background: 'linear-gradient(135deg, rgba(27,57,95,0.06) 0%, rgba(84,181,187,0.06) 100%)' }}>
+                  <div className="px-4 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-br from-slate-50 to-[#54B5BB]/10 dark:from-slate-800 dark:to-slate-900">
                     <div className="flex items-center gap-2.5">
                       <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="md" />
                       <div className="min-w-0">
-                        <p className="text-sm font-extrabold truncate" style={{ color: '#1B395F' }}>{user?.fullName}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{user?.email}</p>
+                        <p className="text-sm font-extrabold truncate text-[#1B395F] dark:text-white">{user?.fullName}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
                         <span className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${roleMeta.pill}`}>
                           {roleMeta.label}
                         </span>
@@ -404,18 +402,18 @@ export const Topbar: React.FC<TopbarProps> = ({
                   <div className="py-2 px-2 space-y-0.5">
                     <button
                       onClick={() => { setProfileOpen(false); navigate('/account'); }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-left cursor-pointer"
                     >
-                      <div className="p-1.5 rounded-lg bg-slate-100 text-slate-500 flex-shrink-0">
+                      <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex-shrink-0">
                         <Settings size={13} />
                       </div>
                       Account Settings
                     </button>
                     <button
                       onClick={() => { setProfileOpen(false); logout(); navigate('/login', { replace: true }); }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition-all text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all text-left cursor-pointer"
                     >
-                      <div className="p-1.5 rounded-lg bg-rose-50 text-rose-500 flex-shrink-0">
+                      <div className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-500 dark:text-rose-400 flex-shrink-0">
                         <LogOut size={13} />
                       </div>
                       Sign Out

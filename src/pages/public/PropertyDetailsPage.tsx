@@ -12,6 +12,9 @@ import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { PropertyMap } from '@/components/public/PropertyMap';
 import { MediaLightbox } from '@/components/ui/MediaLightBox';
+import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
+import { VirtualTour360Viewer } from '@/components/properties/VirtualTour360Viewer';
+import { PropertyDetailsSkeleton } from '@/components/properties/PropertySkeletons';
 import { SiteVisitModal } from '@/components/dashboard/SiteVisitModal';
 import { MortgageCalculatorModal } from '@/components/dashboard/MortgageCalculatorModal';
 import * as listingsApi from '@/api/listings';
@@ -127,9 +130,14 @@ export const PropertyDetailsPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="px-6 lg:px-16 py-24 max-w-7xl mx-auto text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
-      </div>
+      <>
+        <SEO
+          title="Loading Property Details — GW Homes"
+          description="Fetching verified property and land listing details in Rwanda."
+          noIndex
+        />
+        <PropertyDetailsSkeleton />
+      </>
     );
   }
 
@@ -138,11 +146,12 @@ export const PropertyDetailsPage: React.FC = () => {
       <>
         <SEO
           title="Property Not Found — GW Homes"
-          description="The property you are looking for does not exist or has been removed."
+          description="The property listing you are looking for does not exist or has been removed from GW Homes."
+          noIndex
         />
         <div className="px-6 lg:px-16 py-24 max-w-7xl mx-auto text-center">
           <h2 className="text-2xl font-semibold text-brand-text mb-4">{t('propertyDetails.notFound')}</h2>
-          <Link to="/">
+          <Link to="/properties">
             <Button variant="primary">{t('propertyDetails.backToHome')}</Button>
           </Link>
         </div>
@@ -151,7 +160,7 @@ export const PropertyDetailsPage: React.FC = () => {
   }
 
   const gallery = property.images.length > 0 ? property.images : [property.imageUrl];
-  const extraPhotosCount = Math.max(gallery.length - 2, 0);
+  const extraPhotosCount = Math.max(gallery.length - 3, 0);
 
   // WhatsApp Pre-filled text for Rwandan brokers
   const whatsappNumber = (property.seller?.whatsapp || property.seller?.phone || '+250788000000').replace(/[^0-9]/g, '');
@@ -159,23 +168,57 @@ export const PropertyDetailsPage: React.FC = () => {
     `Muraho! I am inquiring about "${property.title}" in ${property.location} (UPI: ${property.upi || 'N/A'}) listed on GW Land. Is this parcel currently available for a site visit?`
   );
 
+  const dynamicSeoTitle = `${property.title} in ${property.location} (${formatSize(property.sizeValue, property.sizeUnit)}) | GW Homes`;
+  const dynamicSeoDescription = `Discover ${property.title} in ${property.location}, Rwanda. Size: ${formatSize(property.sizeValue, property.sizeUnit)}. Price: ${property.price ? 'RWF ' + property.price.toLocaleString() : 'Price on request'}${property.priceUsd ? ` (~$${property.priceUsd.toLocaleString()})` : ''}. ${property.upi ? `UPI: ${property.upi}. ` : ''}${property.description ? property.description.slice(0, 140) + '...' : 'Verified land title and zoning permits available on GW Homes.'}`;
+  const dynamicKeywords = [
+    property.title,
+    property.location,
+    `land in ${property.location}`,
+    `property in ${property.location}`,
+    property.upi ? `UPI ${property.upi}` : '',
+    property.landUse ? `${property.landUse} land Rwanda` : 'Rwanda land',
+    'GW Homes',
+    'buy land Rwanda',
+  ].filter(Boolean);
+
   return (
     <>
       <SEO
-        title={`${property.title} — GW Homes`}
-        description={property.description?.slice(0, 160) || `View details for ${property.title} in ${property.location}.`}
-        ogImage={property.imageUrl}
+        title={dynamicSeoTitle}
+        description={dynamicSeoDescription}
+        keywords={dynamicKeywords}
+        ogImage={gallery[0] || property.imageUrl}
+        ogImageAlt={`${property.title} in ${property.location}`}
+        ogType="article"
         canonical={`/properties/${property.slug}`}
+        priceAmount={property.price || undefined}
+        priceCurrency="RWF"
+        location={property.location}
+        twitterData={{
+          label1: 'Price',
+          data1: property.price ? `RWF ${property.price.toLocaleString()}` : 'Price on request',
+          label2: 'Location & Size',
+          data2: `${property.location} · ${formatSize(property.sizeValue, property.sizeUnit)}`,
+        }}
       />
       <RealEstateListingJsonLd
         title={property.title}
-        description={property.description || ''}
+        description={property.description || dynamicSeoDescription}
         url={`/properties/${property.slug}`}
-        image={property.imageUrl}
+        image={gallery}
         price={property.price}
         priceCurrency="RWF"
+        priceUsd={property.priceUsd}
         location={property.location}
-        area={formatSize(property.sizeValue, property.sizeUnit)}
+        district={property.location.split(',')[1]?.trim() || property.location}
+        upi={property.upi}
+        sizeValue={property.sizeValue}
+        sizeUnit={property.sizeUnit}
+        tenureType={property.tenureType ? TENURE_LABEL[property.tenureType] : undefined}
+        landUse={property.landUse ? LAND_USE_LABEL[property.landUse] : undefined}
+        latitude={property.lat}
+        longitude={property.lng}
+        seller={property.seller}
       />
       <BreadcrumbJsonLd items={[
         { label: 'Home', url: '/' },
@@ -183,9 +226,18 @@ export const PropertyDetailsPage: React.FC = () => {
         { label: property.title, url: `/properties/${property.slug}` },
       ]} />
 
-      {/* Gallery */}
-      <div className="mx-auto w-full bg-brand-surface dark:bg-slate-950 pt-6 md:py-6 space-y-8 md:space-y-10 transition-colors duration-300">
+      {/* Gallery & Breadcrumbs */}
+      <div className="mx-auto w-full bg-brand-surface dark:bg-slate-950 pt-4 md:pt-6 space-y-4 transition-colors duration-300">
         <div className="px-6 lg:px-16 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <BreadcrumbNav
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Properties', href: '/properties' },
+                { label: property.title },
+              ]}
+            />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
             <div className="sm:col-span-2 h-72 sm:h-[420px] rounded-2xl overflow-hidden bg-gray-100 dark:bg-slate-800 cursor-pointer" onClick={() => openLightbox(0)}>
               <img src={gallery[0]} alt={property.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
@@ -319,6 +371,11 @@ export const PropertyDetailsPage: React.FC = () => {
                       >
                         <Flag size={12} /> {t('propertyDetails.reportListing')}
                       </button>
+                    </div>
+
+                    {/* 360-Degree Virtual Tour Viewer Placeholder & Interactive Simulation */}
+                    <div className="mb-8">
+                      <VirtualTour360Viewer property={property} defaultOpen={true} />
                     </div>
 
                     <section className="mb-8">

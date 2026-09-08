@@ -5,6 +5,10 @@ import { CurrencyProvider } from '@/context/CurrencyContext'
 import './index.css'
 import './i18n'
 import App from './App'
+import { registerServiceWorker } from './registerServiceWorker'
+
+// Register PWA service worker
+registerServiceWorker();
 
 const rootElement = document.getElementById('root');
 

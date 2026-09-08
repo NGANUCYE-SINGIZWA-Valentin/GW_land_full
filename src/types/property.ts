@@ -1,3 +1,5 @@
+export type PropertyCategory = 'land' | 'house' | 'commercial';
+
 // Display-ready shape for a land listing, adapted from the backend's
 // ListingSummary/ListingDetail (see src/utils/listingAdapters.ts).
 export interface Property {
@@ -17,6 +19,8 @@ export interface Property {
   isVerifiedSeller: boolean;
   lat?: number;
   lng?: number;
+  category?: PropertyCategory;
+  landUse?: 'residential' | 'commercial' | 'agricultural' | 'mixed' | null;
 }
 
 export interface PropertyDetail extends Property {

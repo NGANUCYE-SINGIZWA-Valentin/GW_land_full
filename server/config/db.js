@@ -336,14 +336,144 @@ const mockListings = [
     created_at: new Date('2024-02-18T16:20:00Z').toISOString(),
     updated_at: new Date('2024-02-18T16:20:00Z').toISOString(),
   },
+  {
+    id: 'f6666666-ffff-ffff-ffff-ffffffffffff',
+    seller_id: '33333333-3333-3333-3333-333333333333',
+    title: 'Modern 4-Bedroom Luxury Villa in Gacuriro',
+    slug: 'modern-4-bedroom-luxury-villa-gacuriro-06',
+    description: 'Spectacular contemporary residence featuring 4 en-suite bedrooms, open-plan European kitchen, private swimming pool, sunlit terrace, and landscaped gardens. High security gated community with paved tarmac access, reliable WASAC water, and solar backup power.',
+    district_id: 1,
+    sector_id: 4,
+    latitude: -1.9215,
+    longitude: 30.0892,
+    price_rwf: 145000000,
+    price_usd: 115000,
+    size_value: 750,
+    size_unit: 'sqm',
+    upi: '1/02/04/08/6060',
+    upi_verified: true,
+    tenure_type: 'freehold',
+    land_use: 'residential',
+    has_road_access: true,
+    has_water: true,
+    has_electricity: true,
+    status: 'approved',
+    is_featured: true,
+    is_premium: true,
+    view_count: 890,
+    created_at: new Date('2024-02-22T08:00:00Z').toISOString(),
+    updated_at: new Date('2024-02-22T08:00:00Z').toISOString(),
+  },
+  {
+    id: 'g7777777-gggg-gggg-gggg-gggggggggggg',
+    seller_id: '33333333-3333-3333-3333-333333333333',
+    title: 'Contemporary Family Home with Garden in Rebero',
+    slug: 'contemporary-family-home-rebero-07',
+    description: 'Charming newly built 3-bedroom family home enjoying unobstructed panoramic views of Kigali hills. Offers spacious lounge with floor-to-ceiling windows, modern fitted kitchen, master suite with walk-in closet, fenced compound, parking for 3 cars, and lush green lawn.',
+    district_id: 2,
+    sector_id: 7,
+    latitude: -1.9840,
+    longitude: 30.0750,
+    price_rwf: 85000000,
+    price_usd: 68000,
+    size_value: 520,
+    size_unit: 'sqm',
+    upi: '2/04/07/02/7070',
+    upi_verified: true,
+    tenure_type: 'freehold',
+    land_use: 'residential',
+    has_road_access: true,
+    has_water: true,
+    has_electricity: true,
+    status: 'approved',
+    is_featured: true,
+    is_premium: false,
+    view_count: 645,
+    created_at: new Date('2024-02-25T11:20:00Z').toISOString(),
+    updated_at: new Date('2024-02-25T11:20:00Z').toISOString(),
+  },
+  {
+    id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh',
+    seller_id: '33333333-3333-3333-3333-333333333333',
+    title: 'Executive Residence & Grounds in Nyarutarama',
+    slug: 'executive-residence-grounds-nyarutarama-08',
+    description: 'Prestigious executive mansion situated in Kigali prime diplomatic neighborhood of Nyarutarama. Features 5 bedrooms, infinity swimming pool, expansive marble dining hall, outdoor entertainer patio, servant quarters, and mature botanical garden.',
+    district_id: 1,
+    sector_id: 5,
+    latitude: -1.9380,
+    longitude: 30.1010,
+    price_rwf: 280000000,
+    price_usd: 220000,
+    size_value: 1400,
+    size_unit: 'sqm',
+    upi: '1/01/05/11/8080',
+    upi_verified: true,
+    tenure_type: 'freehold',
+    land_use: 'residential',
+    has_road_access: true,
+    has_water: true,
+    has_electricity: true,
+    status: 'approved',
+    is_featured: true,
+    is_premium: true,
+    view_count: 1420,
+    created_at: new Date('2024-03-01T15:00:00Z').toISOString(),
+    updated_at: new Date('2024-03-01T15:00:00Z').toISOString(),
+  },
 ];
 
 const mockPhotos = [
-  { id: 1, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80', is_cover: true, display_order: 1 },
-  { id: 2, listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb', url: 'https://images.unsplash.com/photo-1524813686514-a57563d77965?auto=format&fit=crop&w=800&q=80', is_cover: true, display_order: 1 },
-  { id: 3, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80', is_cover: true, display_order: 1 },
-  { id: 4, listing_id: 'd4444444-dddd-dddd-dddd-dddddddddddd', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80', is_cover: true, display_order: 1 },
-  { id: 5, listing_id: 'e5555555-eeee-eeee-eeee-eeeeeeeeeeee', url: 'https://images.unsplash.com/photo-1524813686514-a57563d77965?auto=format&fit=crop&w=800&q=80', is_cover: true, display_order: 1 },
+  // ── Listing A: Prime Residential Plot & Villa in Kinyinya ──
+  { id: 1, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 2, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 3, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 4, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+  { id: 5, listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 5 },
+
+  // ── Listing B: Commercial Land & Glass Complex Near Convention Center ──
+  { id: 6, listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 7, listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb', url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 8, listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb', url: 'https://images.unsplash.com/photo-1524813686514-a57563d77965?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 9, listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb', url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+
+  // ── Listing C: Spacious Residential Property in Kanombe ──
+  { id: 10, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 11, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 12, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 13, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+  { id: 14, listing_id: 'c3333333-cccc-cccc-cccc-cccccccccccc', url: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 5 },
+
+  // ── Listing D: Agricultural Acreage in Nyamata - Bugesera ──
+  { id: 15, listing_id: 'd4444444-dddd-dddd-dddd-dddddddddddd', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 16, listing_id: 'd4444444-dddd-dddd-dddd-dddddddddddd', url: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 17, listing_id: 'd4444444-dddd-dddd-dddd-dddddddddddd', url: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+
+  // ── Listing E: Scenic Hillside Plot in Nyamirambo - Nyarugenge ──
+  { id: 18, listing_id: 'e5555555-eeee-eeee-eeee-eeeeeeeeeeee', url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 19, listing_id: 'e5555555-eeee-eeee-eeee-eeeeeeeeeeee', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 20, listing_id: 'e5555555-eeee-eeee-eeee-eeeeeeeeeeee', url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+
+  // ── Listing F: Modern 4-Bedroom Luxury Villa in Gacuriro ──
+  { id: 21, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 22, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 23, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 24, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+  { id: 25, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 5 },
+  { id: 26, listing_id: 'f6666666-ffff-ffff-ffff-ffffffffffff', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 6 },
+
+  // ── Listing G: Contemporary Family Home in Rebero ──
+  { id: 27, listing_id: 'g7777777-gggg-gggg-gggg-gggggggggggg', url: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 28, listing_id: 'g7777777-gggg-gggg-gggg-gggggggggggg', url: 'https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 29, listing_id: 'g7777777-gggg-gggg-gggg-gggggggggggg', url: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 30, listing_id: 'g7777777-gggg-gggg-gggg-gggggggggggg', url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+  { id: 31, listing_id: 'g7777777-gggg-gggg-gggg-gggggggggggg', url: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 5 },
+
+  // ── Listing H: Executive Residence & Grounds in Nyarutarama ──
+  { id: 32, listing_id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh', url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80', is_cover: true, display_order: 1 },
+  { id: 33, listing_id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 2 },
+  { id: 34, listing_id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh', url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 3 },
+  { id: 35, listing_id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh', url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 4 },
+  { id: 36, listing_id: 'h8888888-hhhh-hhhh-hhhh-hhhhhhhhhhhh', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80', is_cover: false, display_order: 5 },
 ];
 
 const mockFavorites = [
@@ -356,12 +486,71 @@ const mockMessages = [
     id: 'm1',
     listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     sender_id: '44444444-4444-4444-4444-444444444444',
+    receiver_id: '33333333-3333-3333-3333-333333333333',
     recipient_id: '33333333-3333-3333-3333-333333333333',
-    message: 'Hello, I am interested in this Kinyinya plot. Is the title deed ready for transfer?',
+    body: 'Hello, I am interested in this Kinyinya plot. Is the title deed ready for transfer and verified by the NLA?',
+    message: 'Hello, I am interested in this Kinyinya plot. Is the title deed ready for transfer and verified by the NLA?',
     sender_name: 'David Buyer',
     sender_email: 'buyer@test.com',
     sender_phone: '+250789999000',
-    created_at: new Date('2024-02-12T10:00:00Z').toISOString(),
+    receiver_name: 'Kigali Prime Real Estate',
+    receiver_email: 'seller@test.com',
+    listing_title: 'Prime Residential Plot in Kinyinya',
+    listing_slug: 'prime-residential-plot-kinyinya',
+    is_read: true,
+    created_at: new Date(Date.now() - 3600000 * 26).toISOString(),
+  },
+  {
+    id: 'm2',
+    listing_id: 'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    sender_id: '33333333-3333-3333-3333-333333333333',
+    receiver_id: '44444444-4444-4444-4444-444444444444',
+    recipient_id: '44444444-4444-4444-4444-444444444444',
+    body: 'Hello David! Yes, the UPI certificate (UPI 1/02/11/04/1234) is 100% verified and free of encumbrance. Would you like to schedule a site visit this Saturday morning?',
+    message: 'Hello David! Yes, the UPI certificate (UPI 1/02/11/04/1234) is 100% verified and free of encumbrance. Would you like to schedule a site visit this Saturday morning?',
+    sender_name: 'Kigali Prime Real Estate',
+    sender_email: 'seller@test.com',
+    receiver_name: 'David Buyer',
+    receiver_email: 'buyer@test.com',
+    listing_title: 'Prime Residential Plot in Kinyinya',
+    listing_slug: 'prime-residential-plot-kinyinya',
+    is_read: false,
+    created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
+  },
+  {
+    id: 'm3',
+    listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    sender_id: '44444444-4444-4444-4444-444444444444',
+    receiver_id: '33333333-3333-3333-3333-555555555555',
+    recipient_id: '33333333-3333-3333-3333-555555555555',
+    body: 'Hi Cedric, I would like to inquire about the master plan zoning classification for this commercial plot in Gacuriro. Is multi-story mixed-use allowed?',
+    message: 'Hi Cedric, I would like to inquire about the master plan zoning classification for this commercial plot in Gacuriro. Is multi-story mixed-use allowed?',
+    sender_name: 'David Buyer',
+    sender_email: 'buyer@test.com',
+    sender_phone: '+250789999000',
+    receiver_name: 'Cedric Mugisha (Agent)',
+    receiver_email: 'seller@gwland.com',
+    listing_title: 'Commercial Land with High Development Potential',
+    listing_slug: 'commercial-land-high-development-potential',
+    is_read: true,
+    created_at: new Date(Date.now() - 3600000 * 48).toISOString(),
+  },
+  {
+    id: 'm4',
+    listing_id: 'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    sender_id: '33333333-3333-3333-3333-555555555555',
+    receiver_id: '44444444-4444-4444-4444-444444444444',
+    recipient_id: '44444444-4444-4444-4444-444444444444',
+    body: 'Hi David! Yes, this parcel is zoned C1 Commercial according to the Kigali Master Plan 2050, allowing G+4 mixed commercial and residential developments.',
+    message: 'Hi David! Yes, this parcel is zoned C1 Commercial according to the Kigali Master Plan 2050, allowing G+4 mixed commercial and residential developments.',
+    sender_name: 'Cedric Mugisha (Agent)',
+    sender_email: 'seller@gwland.com',
+    receiver_name: 'David Buyer',
+    receiver_email: 'buyer@test.com',
+    listing_title: 'Commercial Land with High Development Potential',
+    listing_slug: 'commercial-land-high-development-potential',
+    is_read: false,
+    created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
   }
 ];
 
@@ -393,6 +582,33 @@ function enrichListing(l) {
   };
 }
 
+// Helper to format message with joined user & listing fields
+function enrichMessage(m) {
+  const sender = mockUsers.find((u) => u.id === m.sender_id);
+  const receiverId = m.receiver_id || m.recipient_id;
+  const receiver = mockUsers.find((u) => u.id === receiverId);
+  const listing = mockListings.find((l) => l.id === m.listing_id);
+  const text = m.body || m.message || '';
+  return {
+    id: m.id,
+    listing_id: m.listing_id || null,
+    sender_id: m.sender_id,
+    receiver_id: receiverId,
+    recipient_id: receiverId,
+    body: text,
+    message: text,
+    is_read: m.is_read !== undefined ? Boolean(m.is_read) : false,
+    created_at: m.created_at || new Date().toISOString(),
+    sender_name: sender ? sender.full_name : (m.sender_name || 'Buyer'),
+    sender_email: sender ? sender.email : (m.sender_email || ''),
+    sender_phone: sender ? (sender.phone || sender.whatsapp_number) : (m.sender_phone || ''),
+    receiver_name: receiver ? receiver.full_name : (m.receiver_name || 'Seller'),
+    receiver_email: receiver ? receiver.email : (m.receiver_email || ''),
+    listing_title: listing ? listing.title : (m.listing_title || 'Land Parcel Inquiry'),
+    listing_slug: listing ? listing.slug : (m.listing_slug || null),
+  };
+}
+
 // In-Memory Query Engine
 async function executeMockQuery(sqlText, params = []) {
   const text = sqlText.trim();
@@ -406,6 +622,13 @@ async function executeMockQuery(sqlText, params = []) {
   // 2. Provinces
   if (lower.includes('from provinces')) {
     return { rows: [...mockProvinces] };
+  }
+
+  // 2b. Location join
+  if (lower.includes('from districts d, sectors s')) {
+    const district = mockDistricts.find((d) => d.id === Number(params[0]));
+    const sector = mockSectors.find((s) => s.id === Number(params[1]));
+    return { rows: [{ district: district?.name || 'Gasabo', sector: sector?.name || 'Kinyinya' }] };
   }
 
   // 3. Districts
@@ -470,6 +693,13 @@ async function executeMockQuery(sqlText, params = []) {
   }
 
   // 6. Listings Queries
+  if (lower.includes('update listings') && lower.includes('view_count') && lower.includes('slug = $1')) {
+    const listing = mockListings.find((l) => l.slug === String(params[0]));
+    if (!listing) return { rows: [] };
+    listing.view_count = (listing.view_count || 0) + 1;
+    return { rows: [enrichListing(listing)] };
+  }
+
   if (lower.includes('select') && lower.includes('from listings') && lower.includes('slug = $1')) {
     const listing = mockListings.find((l) => l.slug === String(params[0]));
     if (!listing) return { rows: [] };
@@ -482,9 +712,30 @@ async function executeMockQuery(sqlText, params = []) {
     return { rows: listing ? [enrichListing(listing)] : [] };
   }
 
-  if (lower.includes('from listing_photos') && lower.includes('listing_id = $1')) {
-    const photos = mockPhotos.filter((p) => p.listing_id === String(params[0]));
-    return { rows: photos };
+  if ((lower.includes('from listing_photos') || lower.includes('from listing_images')) && lower.includes('listing_id = $1')) {
+    const targetId = String(params[0]);
+    const photos = mockPhotos.filter((p) => p.listing_id === targetId);
+    return { rows: photos.map((p) => ({ ...p, image_url: p.url })) };
+  }
+
+  if (lower.includes('from districts d, sectors s')) {
+    const district = mockDistricts.find((d) => d.id === Number(params[0]));
+    const sector = mockSectors.find((s) => s.id === Number(params[1]));
+    return { rows: [{ district: district?.name || 'Gasabo', sector: sector?.name || 'Kinyinya' }] };
+  }
+
+  if (lower.includes('from users') && lower.includes('id = $1') && lower.includes('select full_name')) {
+    const user = mockUsers.find((u) => u.id === String(params[0]));
+    return {
+      rows: [
+        {
+          full_name: user?.full_name || 'Kigali Prime Real Estate',
+          phone: user?.phone || '+250788123456',
+          whatsapp_number: user?.whatsapp_number || '+250788123456',
+          is_verified: user?.is_verified ?? true,
+        },
+      ],
+    };
   }
 
   if (lower.includes('insert into listings')) {
@@ -537,6 +788,18 @@ async function executeMockQuery(sqlText, params = []) {
 
   // 7. Favorites
   if (lower.includes('from favorites')) {
+    if (lower.includes('listing_id = $1') || lower.includes('f.listing_id = $1')) {
+      const listingId = String(params[0] || '');
+      const favUsers = mockFavorites
+        .filter((f) => String(f.listing_id) === listingId)
+        .map((f) => {
+          const u = mockUsers.find((user) => String(user.id) === String(f.user_id));
+          return u ? { id: u.id, full_name: u.full_name, email: u.email } : null;
+        })
+        .filter(Boolean);
+      return { rows: favUsers };
+    }
+
     if (lower.includes('user_id = $1') && params[0]) {
       const favs = mockFavorites.filter((f) => f.user_id === String(params[0]));
       if (lower.includes('listing_id')) {
@@ -565,23 +828,154 @@ async function executeMockQuery(sqlText, params = []) {
   }
 
   // 8. Messages
-  if (lower.includes('from messages')) {
-    if (params.length > 0) {
-      const filtered = mockMessages.filter((m) => m.recipient_id === params[0] || m.sender_id === params[0]);
-      return { rows: filtered };
+  if (lower.includes('update messages') && lower.includes('is_read = true')) {
+    // UPDATE messages SET is_read = true WHERE receiver_id = $1 AND sender_id = $2
+    const receiverId = String(params[0] || '');
+    const senderId = String(params[1] || '');
+    const listingId = params[2] ? String(params[2]) : null;
+    let count = 0;
+    mockMessages.forEach((m) => {
+      const mReceiver = String(m.receiver_id || m.recipient_id || '');
+      const mSender = String(m.sender_id || '');
+      if (mReceiver === receiverId && mSender === senderId) {
+        if (!listingId || m.listing_id === listingId) {
+          m.is_read = true;
+          count++;
+        }
+      }
+    });
+    return { rows: [], rowCount: count };
+  }
+
+  // Admin All Conversations: DISTINCT ON with message_count
+  if (lower.includes('distinct on') && lower.includes('from messages') && lower.includes('message_count')) {
+    const allEnriched = mockMessages.map(enrichMessage);
+    allEnriched.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const convMap = new Map();
+    for (const m of allEnriched) {
+      const pair = [m.sender_id, m.receiver_id].sort();
+      const pairKey = `${pair[0]}_${pair[1]}_${m.listing_id || 'no-listing'}`;
+      if (!convMap.has(pairKey)) {
+        const msgCount = allEnriched.filter((item) => {
+          const itemPair = [item.sender_id, item.receiver_id].sort();
+          return itemPair[0] === pair[0] && itemPair[1] === pair[1] && (item.listing_id || '') === (m.listing_id || '');
+        }).length;
+
+        convMap.set(pairKey, {
+          id: m.id,
+          listing_id: m.listing_id,
+          body: m.body,
+          message: m.body,
+          is_read: m.is_read,
+          created_at: m.created_at,
+          sender_id: m.sender_id,
+          receiver_id: m.receiver_id,
+          sender_name: m.sender_name,
+          receiver_name: m.receiver_name,
+          listing_title: m.listing_title,
+          listing_slug: m.listing_slug,
+          message_count: String(msgCount),
+        });
+      }
     }
-    return { rows: [...mockMessages] };
+    return { rows: Array.from(convMap.values()) };
+  }
+
+  // User Inbox: DISTINCT ON with unread_count
+  if (lower.includes('distinct on') && lower.includes('from messages')) {
+    const currentUserId = String(params[0] || '');
+    const userMsgs = mockMessages.map(enrichMessage).filter(
+      (m) => m.sender_id === currentUserId || m.receiver_id === currentUserId
+    );
+    userMsgs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const convMap = new Map();
+    for (const m of userMsgs) {
+      const otherId = m.sender_id === currentUserId ? m.receiver_id : m.sender_id;
+      const groupKey = `${otherId}_${m.listing_id || 'no-listing'}`;
+      if (!convMap.has(groupKey)) {
+        const unreadCount = userMsgs.filter(
+          (item) =>
+            item.receiver_id === currentUserId &&
+            item.sender_id === otherId &&
+            (item.listing_id || '') === (m.listing_id || '') &&
+            !item.is_read
+        ).length;
+
+        convMap.set(groupKey, {
+          id: m.id,
+          listing_id: m.listing_id,
+          body: m.body,
+          message: m.body,
+          is_read: m.is_read,
+          created_at: m.created_at,
+          sender_id: m.sender_id,
+          receiver_id: m.receiver_id,
+          sender_name: m.sender_name,
+          receiver_name: m.receiver_name,
+          listing_title: m.listing_title,
+          listing_slug: m.listing_slug,
+          unread_count: String(unreadCount),
+        });
+      }
+    }
+    return { rows: Array.from(convMap.values()) };
+  }
+
+  if (lower.includes('count(*)') && lower.includes('from messages') && !lower.includes('join users')) {
+    // SELECT COUNT(*) FROM messages WHERE receiver_id = $1 AND is_read = false
+    const receiverId = String(params[0] || '');
+    const unread = mockMessages.filter((m) => {
+      const mReceiver = String(m.receiver_id || m.recipient_id || '');
+      return mReceiver === receiverId && !m.is_read;
+    });
+    return { rows: [{ count: String(unread.length) }] };
+  }
+
+  // Conversation Thread between two users
+  if (lower.includes('from messages') && (lower.includes('receiver_id =') || lower.includes('sender_id =') || lower.includes('order by m.created_at') || params.length >= 2)) {
+    const u1 = String(params[0] || '');
+    const u2 = String(params[1] || '');
+    const listingId = params[2] ? String(params[2]) : null;
+
+    const threadMsgs = mockMessages
+      .map(enrichMessage)
+      .filter((m) => {
+        const matchUsers =
+          (m.sender_id === u1 && m.receiver_id === u2) ||
+          (m.sender_id === u2 && m.receiver_id === u1);
+        if (!matchUsers) return false;
+        if (listingId && m.listing_id && m.listing_id !== listingId) return false;
+        return true;
+      })
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    return { rows: threadMsgs, rowCount: threadMsgs.length };
+  }
+
+  if (lower.includes('from messages')) {
+    const all = mockMessages.map(enrichMessage);
+    if (params.length > 0) {
+      const p = String(params[0]);
+      return { rows: all.filter((m) => m.sender_id === p || m.receiver_id === p) };
+    }
+    return { rows: all };
   }
 
   if (lower.includes('insert into messages')) {
-    const newMsg = {
+    const listingId = params[0] || null;
+    const senderId = params[1];
+    const receiverId = params[2];
+    const bodyText = params[3] || '';
+    const newMsg = enrichMessage({
       id: crypto.randomUUID(),
-      listing_id: params[0],
-      sender_id: params[1],
-      recipient_id: params[2],
-      message: params[3],
+      listing_id: listingId,
+      sender_id: senderId,
+      receiver_id: receiverId,
+      recipient_id: receiverId,
+      body: bodyText,
+      message: bodyText,
+      is_read: false,
       created_at: new Date().toISOString(),
-    };
+    });
     mockMessages.push(newMsg);
     return { rows: [newMsg] };
   }

@@ -10,6 +10,13 @@ const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
 const { sendEmail } = require('../utils/email');
 const { logActivity } = require('../utils/activityLog');
+const { notifySellerNewInquiry } = require('../services/notification.service');
+let wsService = null;
+try {
+  wsService = require('../services/websocket.service');
+} catch (e) {
+  // Graceful fallback
+}
 const path = require('path');
 
 // ----------------------------------------------------------------------
@@ -31,7 +38,7 @@ async function contactForm(req, res) {
 
     if (listing_id) {
       const listingResult = await pool.query(
-        `SELECT l.title, l.slug, u.full_name AS seller_name, u.email AS seller_email
+        `SELECT l.id, l.title, l.slug, l.seller_id, u.full_name AS seller_name, u.email AS seller_email
          FROM listings l JOIN users u ON l.seller_id = u.id
          WHERE l.id = $1 AND l.status = 'approved'`,
         [listing_id]
@@ -41,17 +48,42 @@ async function contactForm(req, res) {
         return res.status(404).json({ error: 'Listing not found' });
       }
 
-      await sendEmail({
-        to: listing.seller_email,
-        subject: `New enquiry about your listing: ${listing.title}`,
-        text: `Hi ${listing.seller_name},\n\nYou have a new enquiry about your listing "${listing.title}".\n\nFrom: ${sender_name}\nEmail: ${sender_email}${sender_phone ? `\nPhone: ${sender_phone}` : ''}\n\nMessage:\n${message_body}\n\n---\nGW Land & Construction`,
+      // Automated email and real-time alert to seller
+      await notifySellerNewInquiry({
+        sellerId: listing.seller_id,
+        sellerName: listing.seller_name,
+        sellerEmail: listing.seller_email,
+        buyerName: sender_name,
+        buyerEmail: sender_email,
+        buyerPhone: sender_phone,
+        listingTitle: listing.title,
+        listingId: listing.id,
+        messageBody: message_body,
       });
 
+      // Confirmation email to buyer
       await sendEmail({
         to: sender_email,
-        subject: `We've sent your message to the seller`,
-        text: `Hi ${sender_name},\n\nYour message about "${listing.title}" has been delivered to the seller. They'll be in touch if interested.\n\nYour message:\n${message_body}\n\n---\nGW Land & Construction`,
-      });
+        subject: `We've sent your inquiry to the seller — GW Land`,
+        text: `Hi ${sender_name},\n\nYour inquiry about "${listing.title}" has been delivered directly to ${listing.seller_name}.\n\nYour message:\n"${message_body}"\n\nYou will receive a reply shortly in your email or GW Land dashboard.\n\n— The GW Land Team`,
+      }).catch((e) => console.warn('[Notifications] Confirmation email failed:', e.message));
+
+      // Also record message in mock database for dashboard thread visibility
+      try {
+        const userRes = await pool.query('SELECT id FROM users WHERE email = $1', [sender_email]);
+        const senderId = req.user ? req.user.id : (userRes.rows[0] ? userRes.rows[0].id : '44444444-4444-4444-4444-444444444444');
+        const insertMsg = await pool.query(
+          `INSERT INTO messages (listing_id, sender_id, receiver_id, body)
+           VALUES ($1, $2, $3, $4)
+           RETURNING *`,
+          [listing.id, senderId, listing.seller_id, message_body.trim()]
+        );
+        if (wsService && typeof wsService.notifyNewMessage === 'function') {
+          wsService.notifyNewMessage(insertMsg.rows[0]);
+        }
+      } catch (err) {
+        console.warn('[Messages] Could not insert contact message:', err.message);
+      }
 
       return res.json({ message: 'Your message has been sent to the seller.' });
     }

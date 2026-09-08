@@ -4,6 +4,7 @@ const pool = require('../config/db');
 const { generateUniqueSlug } = require('../utils/slug');
 const { notifyAdmins } = require('../utils/notifications');
 const { logActivity } = require('../utils/activityLog');
+const { notifyFavoritedBuyersPriceUpdate } = require('../services/notification.service');
 
 const SIZE_UNITS = ['sqm', 'hectare'];
 
@@ -176,6 +177,7 @@ async function getPublicListings(req, res) {
     const result = await pool.query(
       `SELECT l.id, l.title, l.slug, l.price_rwf, l.price_usd, l.size_value, l.size_unit,
               l.is_featured, l.is_premium, l.view_count, l.created_at,
+              l.latitude, l.longitude,
               d.name AS district, s.name AS sector,
               (SELECT image_url FROM listing_images WHERE listing_id = l.id ORDER BY display_order LIMIT 1) AS cover_image
        FROM listings l
@@ -321,8 +323,29 @@ async function updateListing(req, res) {
       ]
     );
 
+    const updatedListing = result.rows[0];
+
+    // Trigger automated email & websocket alerts to buyers who favorited this property
+    const oldPriceRwf = listing.price_rwf;
+    const oldPriceUsd = listing.price_usd;
+    const newPriceRwf = updatedListing.price_rwf;
+    const newPriceUsd = updatedListing.price_usd;
+    const priceChanged =
+      (price_rwf !== undefined && Number(price_rwf) !== Number(oldPriceRwf)) ||
+      (price_usd !== undefined && Number(price_usd) !== Number(oldPriceUsd));
+
+    if (priceChanged) {
+      notifyFavoritedBuyersPriceUpdate({
+        listingId: listing.id,
+        oldPriceRwf,
+        newPriceRwf,
+        oldPriceUsd,
+        newPriceUsd,
+      }).catch((e) => console.warn('[Notifications] Price alert failed:', e.message));
+    }
+
     res.json({
-      listing: result.rows[0],
+      listing: updatedListing,
       message: nextStatus === 'pending' && listing.status === 'approved'
         ? 'Listing updated and sent back for admin re-approval.'
         : 'Listing updated.',

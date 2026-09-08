@@ -6,31 +6,43 @@ import { Avatar } from '@/components/ui/Avatar';
 import {
     MessageSquareText, MailQuestion, Building2, CalendarDays,
     Send, CheckCheck, FileCheck, Calendar, DollarSign, Sparkles,
+    Radio,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthContext';
+import { useRealtime } from '@/context/RealtimeContext';
 import * as messagesApi from '@/api/messages';
 import { ApiError } from '@/api/client';
 import type { Conversation, Message } from '@/api/types';
 import { formatRelativeTime } from '@/utils/format';
 import { useInterval } from '@/hooks/useInterval';
 
-const INBOX_POLL_MS = 10000;
-const THREAD_POLL_MS = 5000;
+const INBOX_SYNC_MS = 30000; // Background fallback
 
 export const BuyerMessages: React.FC = () => {
     const { user } = useAuth();
+    const {
+        isConnected,
+        activeThreadMessages,
+        setActiveThreadMessages,
+        isOtherPartyTyping,
+        joinThread,
+        leaveThread,
+        sendTyping,
+        onInboxUpdated,
+    } = useRealtime();
+
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState<'all' | 'unread'>('all');
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
-    const [thread, setThread] = useState<Message[]>([]);
     const [threadLoading, setThreadLoading] = useState(false);
     const [replyBody, setReplyBody] = useState('');
     const [sending, setSending] = useState(false);
     const [sendError, setSendError] = useState('');
     const bottomRef = useRef<HTMLDivElement>(null);
+    const typingTimerRef = useRef<any>(null);
 
     const loadInbox = (silent = false) => {
         if (!silent) setLoading(true);
@@ -40,12 +52,28 @@ export const BuyerMessages: React.FC = () => {
             .finally(() => { if (!silent) setLoading(false); });
     };
 
-    useEffect(() => { loadInbox(); }, []);
-    useInterval(() => { if (!document.hidden) loadInbox(true); }, INBOX_POLL_MS);
+    useEffect(() => {
+        loadInbox();
+        // Subscribe to real-time inbox refresh
+        const unsub = onInboxUpdated ? onInboxUpdated(() => loadInbox(true)) : undefined;
+        return () => {
+            if (unsub) unsub();
+        };
+    }, [onInboxUpdated]);
+
+    useInterval(() => {
+        if (!document.hidden) loadInbox(true);
+    }, INBOX_SYNC_MS);
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [thread]);
+        if (isModalOpen) {
+            bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            const timer = setTimeout(() => {
+                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [activeThreadMessages, isOtherPartyTyping, isModalOpen]);
 
     const otherPartyId   = (c: Conversation) => (c.sender_id === user?.id ? c.receiver_id   : c.sender_id);
     const otherPartyName = (c: Conversation) => (c.sender_id === user?.id ? c.receiver_name : c.sender_name);
@@ -67,35 +95,70 @@ export const BuyerMessages: React.FC = () => {
         setThreadLoading(true);
         setSendError('');
         setReplyBody('');
+
+        const otherId = otherPartyId(conversation);
+        joinThread(otherId, conversation.listing_id);
+
         try {
-            const { messages } = await messagesApi.getThread(otherPartyId(conversation), conversation.listing_id || undefined);
-            setThread(messages);
-            loadInbox();
+            const { messages } = await messagesApi.getThread(otherId, conversation.listing_id || undefined);
+            setActiveThreadMessages(messages);
+            loadInbox(true);
         } finally {
             setThreadLoading(false);
         }
     };
 
-    useInterval(() => {
-        if (document.hidden || !isModalOpen || !selectedConversation) return;
-        messagesApi.getThread(otherPartyId(selectedConversation), selectedConversation.listing_id || undefined)
-            .then(({ messages }) => setThread(messages));
-    }, isModalOpen ? THREAD_POLL_MS : null);
+    const handleCloseModal = () => {
+        if (selectedConversation) {
+            leaveThread(otherPartyId(selectedConversation), selectedConversation.listing_id);
+        }
+        setIsModalOpen(false);
+        setSelectedConversation(null);
+        setActiveThreadMessages([]);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+    };
+
+    const handleInputChange = (text: string) => {
+        setReplyBody(text);
+        if (!selectedConversation) return;
+
+        sendTyping(otherPartyId(selectedConversation), true, selectedConversation.listing_id);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => {
+            sendTyping(otherPartyId(selectedConversation), false, selectedConversation.listing_id);
+        }, 1500);
+    };
 
     const handleReply = async (textToSend?: string) => {
         const messageText = textToSend || replyBody;
         if (!selectedConversation || !messageText.trim()) return;
-        setSending(true); setSendError('');
+        setSending(true);
+        setSendError('');
+
+        // Stop typing indicator
+        sendTyping(otherPartyId(selectedConversation), false, selectedConversation.listing_id);
+
         try {
-            await messagesApi.sendMessage({
-                receiver_id: otherPartyId(selectedConversation),
+            const receiverId = otherPartyId(selectedConversation);
+            const res = await messagesApi.sendMessage({
+                receiver_id: receiverId,
                 body: messageText.trim(),
                 listing_id: selectedConversation.listing_id || undefined,
             });
+
             if (!textToSend) setReplyBody('');
-            const { messages } = await messagesApi.getThread(otherPartyId(selectedConversation), selectedConversation.listing_id || undefined);
-            setThread(messages);
-            loadInbox();
+
+            // If returned created message, ensure it's in activeThreadMessages
+            if (res?.message) {
+                setActiveThreadMessages((prev) => {
+                    if (prev.some((m) => m.id === res.message.id)) return prev;
+                    return [...prev, res.message];
+                });
+            } else {
+                const { messages } = await messagesApi.getThread(receiverId, selectedConversation.listing_id || undefined);
+                setActiveThreadMessages(messages);
+            }
+            loadInbox(true);
         } catch (err) {
             setSendError(err instanceof ApiError ? err.message : 'Failed to send message.');
         } finally {
@@ -190,6 +253,12 @@ export const BuyerMessages: React.FC = () => {
                             <p className="text-[11px] font-bold text-blue-300 uppercase tracking-wider">Unread</p>
                             <p className="text-xl font-black text-blue-300">{kpiCounts.unread}</p>
                         </div>
+                        <div className="px-3.5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-2">
+                            <span className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                            <span className="text-xs font-bold text-slate-200">
+                                {isConnected ? 'Live' : 'Connecting'}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -211,9 +280,9 @@ export const BuyerMessages: React.FC = () => {
             {/* ── Centered Chat Modal ── */}
             <ChatModal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                onClose={handleCloseModal}
                 title={selectedConversation ? otherPartyName(selectedConversation) : 'Conversation'}
-                subtitle="Seller Discussion Thread"
+                subtitle={isConnected ? '⚡ Live Real-time Thread' : 'Seller Discussion Thread'}
                 icon={<MessageSquareText size={18} />}
                 footer={selectedConversation && (
                     <div className="space-y-3">
@@ -231,7 +300,7 @@ export const BuyerMessages: React.FC = () => {
                         </div>
                         {sendError && <p className="text-xs font-bold text-red-500">{sendError}</p>}
                         <div className="flex gap-2">
-                            <input type="text" value={replyBody} onChange={(e) => setReplyBody(e.target.value)}
+                            <input type="text" value={replyBody} onChange={(e) => handleInputChange(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleReply()}
                                 placeholder="Type your message to the seller..."
                                 className="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#54B5BB]/40 focus:border-[#54B5BB] transition-all" />
@@ -246,21 +315,26 @@ export const BuyerMessages: React.FC = () => {
             >
                 {selectedConversation && (
                     <div className="space-y-5">
-                        <div className="p-4 rounded-2xl border flex items-center gap-3"
+                        <div className="p-4 rounded-2xl border flex items-center justify-between gap-3"
                             style={{ background: 'rgba(27,57,95,0.05)', borderColor: 'rgba(27,57,95,0.12)' }}>
-                            <div className="p-2.5 rounded-xl flex-shrink-0" style={{ background: 'rgba(27,57,95,0.1)', color: '#1B395F' }}>
-                                <Building2 size={18} />
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="p-2.5 rounded-xl flex-shrink-0" style={{ background: 'rgba(27,57,95,0.1)', color: '#1B395F' }}>
+                                    <Building2 size={18} />
+                                </div>
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider block" style={{ color: '#1B395F' }}>Property Reference</span>
+                                    <h4 className="text-sm font-bold text-slate-900 truncate">{selectedConversation.listing_title || 'Land Parcel Inquiry'}</h4>
+                                </div>
                             </div>
-                            <div className="min-w-0">
-                                <span className="text-[10px] font-extrabold uppercase tracking-wider block" style={{ color: '#1B395F' }}>Property Reference</span>
-                                <h4 className="text-sm font-bold text-slate-900 truncate">{selectedConversation.listing_title || 'Land Parcel Inquiry'}</h4>
-                            </div>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                                <Radio size={12} className="animate-pulse" /> Real-time
+                            </span>
                         </div>
                         {threadLoading ? (
                             <div className="py-12 text-center text-sm text-slate-400 animate-pulse">Loading messages…</div>
-                        ) : thread.length === 0 ? (
-                            <div className="py-12 text-center text-sm text-slate-400">No messages yet.</div>
-                        ) : thread.map((m) => {
+                        ) : activeThreadMessages.length === 0 ? (
+                            <div className="py-12 text-center text-sm text-slate-400">No messages yet. Send a message to begin!</div>
+                        ) : activeThreadMessages.map((m) => {
                             const isMine = m.sender_id === user?.id;
                             return (
                                 <div key={m.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
@@ -271,12 +345,34 @@ export const BuyerMessages: React.FC = () => {
                                         style={isMine ? { background: 'linear-gradient(135deg, #1B395F 0%, #54B5BB 100%)' } : {}}>
                                         <p className="leading-relaxed font-medium">{m.body}</p>
                                     </div>
-                                    <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+                                    <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
                                         <CalendarDays size={11} /> {formatRelativeTime(m.created_at)}
-                                    </span>
+                                        {isMine && (
+                                            <span className="inline-flex items-center gap-0.5 ml-1">
+                                                {m.is_read ? (
+                                                    <CheckCheck size={12} className="text-emerald-500" />
+                                                ) : (
+                                                    <span className="text-slate-300">Delivered</span>
+                                                )}
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
                             );
                         })}
+
+                        {/* Live typing indicator */}
+                        {isOtherPartyTyping && (
+                            <div className="flex items-center gap-2 p-2 px-3 rounded-full bg-slate-100/80 border border-slate-200/60 w-fit text-xs text-slate-500 animate-pulse">
+                                <div className="flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 bg-[#54B5BB] rounded-full animate-bounce" />
+                                    <span className="w-1.5 h-1.5 bg-[#54B5BB] rounded-full animate-bounce [animation-delay:0.15s]" />
+                                    <span className="w-1.5 h-1.5 bg-[#54B5BB] rounded-full animate-bounce [animation-delay:0.3s]" />
+                                </div>
+                                <span className="font-medium text-slate-600">{otherPartyName(selectedConversation)} is typing...</span>
+                            </div>
+                        )}
+
                         <div ref={bottomRef} />
                     </div>
                 )}

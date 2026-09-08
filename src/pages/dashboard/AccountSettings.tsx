@@ -4,23 +4,10 @@ import {
     User, Lock, Palette, Mail, Phone, MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthContext';
+import { useTheme, Theme } from '@/context/ThemeContext';
 import { Avatar } from '@/components/ui/Avatar';
 import * as authApi from '@/api/auth';
 import { ApiError } from '@/api/client';
-
-/* ─── Dark/Light mode preference ──────────────────────────────── */
-type Theme = 'light' | 'dark' | 'system';
-function getStoredTheme(): Theme { return (localStorage.getItem('gw_theme') as Theme) || 'system'; }
-function applyTheme(theme: Theme) {
-    const root = document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
-    else if (theme === 'light') root.classList.remove('dark');
-    else {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        prefersDark ? root.classList.add('dark') : root.classList.remove('dark');
-    }
-    localStorage.setItem('gw_theme', theme);
-}
 
 const ROLE_LABEL: Record<string, string> = {
     Administrator: 'Administrator', SubAdmin: 'Sub Admin', Seller: 'Seller', Buyer: 'Buyer',
@@ -34,10 +21,11 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'appearance', label: 'Appearance',  icon: <Palette size={15} /> },
 ];
 
-const INPUT_CLS = 'w-full text-sm font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#54B5BB]/40 focus:border-[#54B5BB] transition-all placeholder-slate-400';
+const INPUT_CLS = 'w-full text-sm font-medium text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#54B5BB]/40 focus:border-[#54B5BB] transition-all placeholder-slate-400 dark:placeholder-slate-500';
 
 export const AccountSettings: React.FC = () => {
     const { user, refreshUser } = useAuth();
+    const { theme, setTheme } = useTheme();
     const [activeTab, setActiveTab] = useState<Tab>('profile');
 
     /* profile */
@@ -58,16 +46,13 @@ export const AccountSettings: React.FC = () => {
     const [passwordSuccess, setPasswordSuccess] = useState('');
     const [changingPassword, setChangingPassword] = useState(false);
 
-    /* theme */
-    const [theme, setTheme] = useState<Theme>(getStoredTheme);
-
     useEffect(() => {
         if (user) setEditForm({ fullName: user.fullName, phone: user.phone || '', whatsappNumber: user.whatsappNumber || '' });
     }, [user]);
 
     if (!user) return null;
 
-    const handleTheme = (t: Theme) => { setTheme(t); applyTheme(t); };
+    const handleTheme = (t: Theme) => { setTheme(t); };
 
     const startEditing = () => {
         setEditForm({ fullName: user.fullName, phone: user.phone || '', whatsappNumber: user.whatsappNumber || '' });
@@ -110,23 +95,23 @@ export const AccountSettings: React.FC = () => {
     };
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6 font-sans antialiased">
+        <div className="max-w-3xl mx-auto space-y-6 font-sans antialiased text-slate-800 dark:text-slate-100">
             {/* Page header */}
             <div>
-                <h1 className="text-2xl font-black tracking-tight" style={{ color: '#1B395F' }}>Account Settings</h1>
-                <p className="text-sm text-slate-500 mt-1">Manage your profile, security, and appearance preferences.</p>
+                <h1 className="text-2xl font-black tracking-tight text-[#1B395F] dark:text-white">Account Settings</h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your profile, security, and appearance preferences.</p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 {/* Tabs */}
-                <div className="border-b border-slate-100 px-4 pt-4 pb-0 flex gap-1">
+                <div className="border-b border-slate-100 dark:border-slate-800 px-4 pt-4 pb-0 flex gap-1 bg-slate-50/50 dark:bg-slate-900/50">
                     {TABS.map((tab) => {
                         const active = activeTab === tab.id;
                         return (
                             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 transition-all whitespace-nowrap ${active
-                                    ? 'border-[#1B395F] text-[#1B395F] bg-[#1B395F]/5'
-                                    : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50'}`}>
+                                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 transition-all whitespace-nowrap cursor-pointer ${active
+                                    ? 'border-[#1B395F] dark:border-[#54B5BB] text-[#1B395F] dark:text-[#54B5BB] bg-[#1B395F]/5 dark:bg-[#54B5BB]/10'
+                                    : 'border-transparent text-slate-400 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}>
                                 {tab.icon} {tab.label}
                             </button>
                         );
@@ -284,39 +269,43 @@ export const AccountSettings: React.FC = () => {
                     {activeTab === 'appearance' && (
                         <div className="space-y-6">
                             <div>
-                                <h3 className="text-sm font-bold text-slate-800 mb-1">Display Theme</h3>
-                                <p className="text-xs text-slate-400">Choose how the dashboard looks for you. Changes apply instantly.</p>
+                                <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-1">Display Theme</h3>
+                                <p className="text-xs text-slate-400 dark:text-slate-400">Choose how the interface looks for you. Changes apply across all pages instantly.</p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 {([
-                                    { key: 'light',  label: 'Light Mode',  icon: <Sun size={22} />,     desc: 'Clean white interface' },
-                                    { key: 'dark',   label: 'Dark Mode',   icon: <Moon size={22} />,    desc: 'Easy on the eyes at night' },
-                                    { key: 'system', label: 'System',      icon: <Monitor size={22} />, desc: 'Follows your OS setting' },
+                                    { key: 'light',  label: 'Light Mode',  icon: <Sun size={22} />,     desc: 'Clean, high-contrast light interface' },
+                                    { key: 'dark',   label: 'Dark Mode',   icon: <Moon size={22} />,    desc: 'Easy on the eyes in low-light environments' },
+                                    { key: 'system', label: 'System Sync', icon: <Monitor size={22} />, desc: 'Automatically matches your OS preference' },
                                 ] as { key: Theme; label: string; icon: React.ReactNode; desc: string }[]).map((opt) => {
                                     const active = theme === opt.key;
                                     return (
                                         <button key={opt.key} onClick={() => handleTheme(opt.key)}
-                                            className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer ${active ? 'border-[#1B395F] shadow-md' : 'border-slate-200 hover:border-slate-300'}`}
-                                            style={active ? { background: 'linear-gradient(135deg, rgba(27,57,95,0.06) 0%, rgba(84,181,187,0.08) 100%)' } : {}}>
-                                            <span style={{ color: active ? '#1B395F' : '#94a3b8' }}>{opt.icon}</span>
+                                            className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer ${
+                                                active
+                                                    ? 'border-[#1B395F] dark:border-[#54B5BB] shadow-md bg-gradient-to-br from-[#1B395F]/10 via-[#54B5BB]/10 to-transparent dark:from-[#54B5BB]/20 dark:to-transparent'
+                                                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'
+                                            }`}>
+                                            <span className={active ? 'text-[#1B395F] dark:text-[#54B5BB]' : 'text-slate-400 dark:text-slate-500'}>{opt.icon}</span>
                                             <div className="text-center">
-                                                <p className={`text-sm font-extrabold ${active ? 'text-[#1B395F]' : 'text-slate-600'}`}>{opt.label}</p>
-                                                <p className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</p>
+                                                <p className={`text-sm font-extrabold ${active ? 'text-[#1B395F] dark:text-[#54B5BB]' : 'text-slate-700 dark:text-slate-200'}`}>{opt.label}</p>
+                                                <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">{opt.desc}</p>
                                             </div>
                                             {active && (
-                                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white"
-                                                    style={{ background: '#1B395F' }}>Active</span>
+                                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white bg-[#1B395F] dark:bg-[#54B5BB] dark:text-slate-900">
+                                                    Active
+                                                </span>
                                             )}
                                         </button>
                                     );
                                 })}
                             </div>
 
-                            <div className="p-4 rounded-2xl border border-[#54B5BB]/20 bg-[#54B5BB]/5">
-                                <p className="text-xs font-semibold text-slate-600">
-                                    <span className="font-bold" style={{ color: '#1B395F' }}>Note: </span>
-                                    Dark mode support is being progressively rolled out across all dashboard pages.
+                            <div className="p-4 rounded-2xl border border-[#54B5BB]/20 bg-[#54B5BB]/5 dark:bg-[#54B5BB]/10">
+                                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                    <span className="font-bold text-[#1B395F] dark:text-[#54B5BB]">Theme Synchronization: </span>
+                                    Your selected mode is saved to your browser session and active across both the public marketplace and all dashboard workspaces.
                                 </p>
                             </div>
                         </div>

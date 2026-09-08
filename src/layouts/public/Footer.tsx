@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
+import { Mail, MapPin, Phone, Keyboard, type LucideIcon } from 'lucide-react';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import GWLogo from '@/assets/getway logo.png';
 import callImage from '@/assets/call_transparent.png';
@@ -231,7 +231,16 @@ export const Footer: React.FC = () => {
               <img src={GWLogo} alt="Gateway Connection" className="h-10 sm:h-12 w-auto object-contain brightness-110" />
             </a>
 
-            <div className="order-3 flex items-center gap-6 font-medium">
+            <div className="order-3 flex items-center gap-5 sm:gap-6 font-medium">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))}
+                className={`transition-colors duration-300 hover:text-[#54B5BB] flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+                title="View navigation keyboard shortcuts (or press Alt+/)"
+              >
+                <Keyboard size={13} className="text-[#54B5BB]" />
+                <span>Shortcuts</span>
+              </button>
               <Link
                 to="/terms-conditions"
                 onClick={scrollToTop}

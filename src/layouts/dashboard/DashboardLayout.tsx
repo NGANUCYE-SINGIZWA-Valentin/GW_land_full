@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Topbar from './Topbar';
 import { Sidebar } from './Sidebar';
 import { ImpersonationBanner } from './ImpersonationBanner';
+import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
 
 interface DashboardLayoutContextType {
   sidebarOpen: boolean;
@@ -75,7 +76,7 @@ export const DashboardLayout: React.FC = () => {
         toggleSidebarCollapse,
       }}
     >
-      <div className="flex h-screen w-full max-w-[100vw] bg-brand-bg text-slate-800 font-sans antialiased overflow-hidden">
+      <div className="flex h-screen w-full max-w-[100vw] bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
         {/* Collapsible Sidebar */}
         <Sidebar
           isOpen={sidebarOpen}
@@ -93,8 +94,9 @@ export const DashboardLayout: React.FC = () => {
             isSidebarCollapsed={sidebarCollapsed}
           />
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden bg-brand-bg min-w-0 w-full">
-            <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-5 lg:py-7">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden bg-brand-bg dark:bg-slate-950 min-w-0 w-full transition-colors duration-200">
+            <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 lg:py-6">
+              <BreadcrumbNav className="mb-3 sm:mb-4 px-1" />
               <Outlet />
             </div>
           </main>

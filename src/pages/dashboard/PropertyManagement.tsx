@@ -42,6 +42,8 @@ import { useAuth } from '@/components/auth/AuthContext';
 import * as adminApi from '@/api/admin';
 import { ApiError } from '@/api/client';
 import type { AdminListing, ListingStatus } from '@/api/types';
+import { ExportDropdown } from '@/components/dashboard/ExportDropdown';
+import { exportAdminProperties } from '@/utils/ExportUtility';
 
 type KpiFilter = 'all' | 'pending' | 'approved' | 'featured' | 'sold';
 type ViewMode = 'grid' | 'table';
@@ -324,6 +326,14 @@ export const PropertyManagement: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <ExportDropdown
+            label="Export Records"
+            count={filteredListings.length}
+            disabled={filteredListings.length === 0}
+            onExportCSV={() => exportAdminProperties(filteredListings, 'csv', activeKpiFilter)}
+            onExportPDF={() => exportAdminProperties(filteredListings, 'pdf', activeKpiFilter)}
+          />
+
           <DashboardButton
             variant="outline"
             size="sm"
@@ -504,6 +514,8 @@ export const PropertyManagement: React.FC = () => {
           columns={tableColumns}
           data={filteredListings}
           totalItems={filteredListings.length}
+          onExportCSV={() => exportAdminProperties(filteredListings, 'csv', activeKpiFilter)}
+          onExportPDF={() => exportAdminProperties(filteredListings, 'pdf', activeKpiFilter)}
         />
       )}
 

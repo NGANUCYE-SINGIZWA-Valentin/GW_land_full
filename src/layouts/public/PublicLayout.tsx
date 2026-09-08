@@ -8,6 +8,8 @@ import { MobileDrawer } from '@/layouts/public/MobileDrawer';
 import { ChatWidget } from '@/components/chatbot';
 import { NavLink, navLinks, TRANSPARENT_HERO_ROUTES } from '@/config/navigationLinks';
 import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 
 const LANGUAGES = [
   { code: 'en', name: 'English', label: 'EN' },
@@ -28,46 +30,12 @@ export const PublicLayout: React.FC = () => {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [pagesExpanded, setPagesExpanded] = useState(false);
 
   const currentLang = i18n.language;
-
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const currentTheme = localStorage.getItem('theme');
-    const targetTheme = darkMode ? 'dark' : 'light';
-    
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    
-    if (currentTheme !== targetTheme) {
-      localStorage.setItem('theme', targetTheme);
-      window.dispatchEvent(new Event('storage'));
-    }
-  }, [darkMode]);
-
-  // Synchronize dark mode on local storage updates
-  useEffect(() => {
-    const handleStorageUpdate = () => {
-      const isDark = document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-      setDarkMode(isDark);
-    };
-    window.addEventListener('storage', handleStorageUpdate);
-    return () => window.removeEventListener('storage', handleStorageUpdate);
-  }, []);
 
   const handleLangChange = (langCode: string) => {
     i18n.changeLanguage(langCode);
@@ -234,11 +202,11 @@ export const PublicLayout: React.FC = () => {
               <span className="text-xs font-bold text-gray-700 dark:text-slate-300">{t('common.darkMode')}</span>
               <button
                 type="button"
-                onClick={() => setDarkMode(!darkMode)}
+                onClick={toggleTheme}
                 className="p-2 rounded-full border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-center transition-colors"
                 aria-label="Toggle dark mode"
               >
-                {darkMode ? <Sun size={15} /> : <Moon size={15} />}
+                {isDark ? <Sun size={15} /> : <Moon size={15} />}
               </button>
             </div>
 
@@ -263,6 +231,11 @@ export const PublicLayout: React.FC = () => {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* PWA Install Button on mobile */}
+            <div className="pt-2">
+              <PWAInstallButton variant="standard" className="w-full" />
             </div>
           </div>
 

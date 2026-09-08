@@ -8,12 +8,14 @@ import {
   X, Store, Flag,
   Trophy, User, TrendingUp, Tag, Heart, Settings,
   ChevronLeft, ChevronRight, CheckCheck, Sparkles, LogOut,
-  PanelLeftClose, PanelLeftOpen
+  PanelLeftClose, PanelLeftOpen, Sun, Moon, ExternalLink
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/components/auth/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
+import { useTheme } from '@/context/ThemeContext';
 import { Tooltip } from '@/components/ui/Tooltip';
 
 interface SidebarLinkProps {
@@ -33,31 +35,24 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed,
         relative flex items-center ${isCollapsed ? 'justify-center px-2 py-3 mx-auto w-12 h-12' : 'gap-3 px-3.5 py-2.5 mx-2'}
         rounded-2xl transition-all duration-200 text-left group text-sm font-semibold
         ${isActive
-          ? 'bg-gradient-to-r from-brand-primary/15 via-brand-primary/10 to-transparent text-brand-primary dark:text-teal-400 shadow-xs'
+          ? 'bg-gradient-to-r from-[#1B395F]/15 via-[#1B395F]/10 to-transparent dark:from-[#54B5BB]/20 dark:via-[#54B5BB]/10 dark:to-transparent text-[#1B395F] dark:text-[#54B5BB] shadow-xs'
           : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
         }
       `}
-      style={({ isActive }) =>
-        isActive
-          ? { color: '#1B395F' }
-          : {}
-      }
     >
       {({ isActive }) => (
         <>
           {isActive && (
             <span
-              className={`absolute ${isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-7 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-6 w-1.5'} rounded-r-full shadow-sm`}
-              style={{ background: 'linear-gradient(to bottom, #1B395F, #54B5BB)' }}
+              className={`absolute ${isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-7 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-6 w-1.5'} rounded-r-full shadow-sm bg-gradient-to-b from-[#1B395F] to-[#54B5BB]`}
             />
           )}
           <span
             className={`${
               isActive
-                ? 'scale-110'
+                ? 'scale-110 text-[#54B5BB]'
                 : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300'
             } flex-shrink-0 transition-transform duration-200 flex items-center justify-center`}
-            style={isActive ? { color: '#54B5BB' } : {}}
           >
             {icon}
           </span>
@@ -161,7 +156,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
 }) => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme, isDark } = useTheme();
+  const { currency, setCurrency } = useCurrency();
   const role = user?.role ?? 'Seller';
+
+  const toggleCurrency = () => {
+    setCurrency(currency === 'RWF' ? 'USD' : 'RWF');
+  };
 
   // Support both controlled and uncontrolled collapse state
   const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
@@ -395,6 +396,89 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
+          {/* Quick Actions & Utilities migrated from Topbar */}
+          <div className="px-2 mb-2">
+            {(isSeller || isAdmin) && (
+              isCollapsed ? (
+                <div className="flex justify-center mb-2">
+                  <Tooltip position="right" variant="brand" content="Add Land Parcel">
+                    <Link
+                      to="/dashboard/properties/new"
+                      className="w-10 h-10 flex items-center justify-center rounded-2xl bg-gradient-to-r from-[#1B395F] to-[#54B5BB] text-white shadow-xs hover:opacity-95 transition-opacity"
+                    >
+                      <PlusCircle size={18} />
+                    </Link>
+                  </Tooltip>
+                </div>
+              ) : (
+                <Link
+                  to="/dashboard/properties/new"
+                  className="w-full mb-2.5 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#1B395F] to-[#54B5BB] text-white font-bold text-xs shadow-xs hover:opacity-95 transition-all"
+                >
+                  <PlusCircle size={15} />
+                  <span>Add Land Parcel</span>
+                </Link>
+              )
+            )}
+
+            {isCollapsed ? (
+              <div className="flex flex-col items-center gap-1.5 py-1">
+                <Tooltip position="right" variant="brand" content={`Currency: ${currency} (Click to switch)`}>
+                  <button
+                    type="button"
+                    onClick={toggleCurrency}
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    {currency === 'RWF' ? 'RWF' : '$'}
+                  </button>
+                </Tooltip>
+                <Tooltip position="right" variant="brand" content={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    {isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} />}
+                  </button>
+                </Tooltip>
+                <Tooltip position="right" variant="brand" content="Browse Public Marketplace">
+                  <Link
+                    to="/properties"
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    <ExternalLink size={14} />
+                  </Link>
+                </Tooltip>
+              </div>
+            ) : (
+              <div className="p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl flex items-center justify-between gap-1 text-xs">
+                <button
+                  type="button"
+                  onClick={toggleCurrency}
+                  className="flex-1 py-1.5 px-2 rounded-xl text-center font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
+                  title="Switch Currency (RWF / USD)"
+                >
+                  {currency}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
+                  title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                >
+                  {isDark ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-slate-600" />}
+                </button>
+                <Link
+                  to="/properties"
+                  className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
+                  title="Browse Public Marketplace"
+                >
+                  <ExternalLink size={15} />
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Navigation Links */}
           <div className="px-2 space-y-4 overflow-y-auto flex-1 custom-scrollbar pb-4 pt-1">
             {links.map((section, index) => (
@@ -464,7 +548,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={handleToggle}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-brand-primary rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-brand-primary dark:hover:text-[#54B5BB] rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   >
                     <ChevronLeft size={13} /> Collapse
                   </button>

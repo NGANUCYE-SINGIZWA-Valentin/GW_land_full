@@ -16,6 +16,7 @@ interface PropertyCardProps {
   onHover?: (id: string | null) => void;
   size?: 'sm' | 'md';
   highlight?: string;
+  isActive?: boolean;
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({
@@ -26,6 +27,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   onHover,
   size,
   highlight = '',
+  isActive = false,
 }) => {
   const isDashboard = variant === 'dashboard';
   const { user } = useAuth();
@@ -35,10 +37,15 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
   const cardContent = (
     <div
-      className={`bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 transition-all duration-300 group ${isDashboard
+      className={`bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border transition-all duration-300 group ${
+        isActive
+          ? 'border-[#54B5BB] ring-2 ring-[#54B5BB]/40 shadow-lg -translate-y-1'
+          : 'border-slate-200/90 dark:border-slate-800'
+      } ${
+        isDashboard
           ? 'flex flex-col sm:flex-row h-auto sm:h-48'
           : 'hover:border-brand-secondary/40 hover:-translate-y-1'
-        }`}
+      }`}
       onMouseEnter={() => onHover?.(property.id)}
       onMouseLeave={() => onHover?.(null)}
     >

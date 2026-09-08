@@ -36,6 +36,8 @@ import { useCurrency } from '@/context/CurrencyContext';
 import * as listingsApi from '@/api/listings';
 import { ApiError } from '@/api/client';
 import type { MyListing, ListingStatus } from '@/api/types';
+import { ExportDropdown } from '@/components/dashboard/ExportDropdown';
+import { exportSellerProperties } from '@/utils/ExportUtility';
 
 type KpiFilter = 'all' | 'pending' | 'approved' | 'sold';
 type ViewMode = 'grid' | 'table';
@@ -293,6 +295,14 @@ export const SellerPropertyManagement: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <ExportDropdown
+            label="Export Listings"
+            count={filteredListings.length}
+            disabled={filteredListings.length === 0}
+            onExportCSV={() => exportSellerProperties(filteredListings, 'csv', activeKpiFilter)}
+            onExportPDF={() => exportSellerProperties(filteredListings, 'pdf', activeKpiFilter)}
+          />
+
           <DashboardButton
             variant="outline"
             size="sm"
@@ -449,6 +459,8 @@ export const SellerPropertyManagement: React.FC = () => {
           columns={tableColumns}
           data={filteredListings}
           totalItems={filteredListings.length}
+          onExportCSV={() => exportSellerProperties(filteredListings, 'csv', activeKpiFilter)}
+          onExportPDF={() => exportSellerProperties(filteredListings, 'pdf', activeKpiFilter)}
         />
       )}
 

@@ -40,6 +40,8 @@ export function deleteAnyListing(id: string) {
   return apiRequest<{ message: string }>(`/admin/listings/${id}`, { method: 'DELETE', auth: true });
 }
 
+export const deleteListing = deleteAnyListing;
+
 export function setFeatured(id: string, featured: boolean) {
   return apiRequest<{ listing: AdminListing }>(`/admin/listings/${id}/feature`, {
     method: 'PATCH',

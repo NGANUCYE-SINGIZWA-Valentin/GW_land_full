@@ -92,6 +92,8 @@ export interface ListingSummary {
   district: string;
   sector: string;
   cover_image: string | null;
+  latitude?: string | number | null;
+  longitude?: string | number | null;
 }
 
 export interface ListingDetail {
@@ -236,6 +238,9 @@ export interface Analytics {
   most_viewed_listings: { id: string; title: string; slug: string; view_count: number }[];
   listings_by_day: DailyCount[];
   users_by_day: DailyCount[];
+  inquiries_by_day?: DailyCount[];
+  views_by_day?: DailyCount[];
+  total_views?: number;
   total_messages: number;
   total_reports: number;
   total_favorites: number;

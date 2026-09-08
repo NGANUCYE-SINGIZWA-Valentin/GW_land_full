@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -19,6 +20,7 @@ const messagesRoutes = require('./server/routes/messages.routes');
 const miscRoutes = require('./server/routes/misc.routes');
 const favoritesRoutes = require('./server/routes/favorites.routes');
 const paymentsRoutes = require('./server/routes/payments.routes');
+const { initWebSocket } = require('./server/services/websocket.service');
 
 async function startServer() {
   const app = express();
@@ -89,7 +91,15 @@ async function startServer() {
     res.status(500).json({ error: 'Internal server error' });
   });
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = http.createServer(app);
+
+  try {
+    initWebSocket(server);
+  } catch (err: any) {
+    console.warn('Could not initialize WebSocket server:', err.message);
+  }
+
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 GW Land Platform running on http://0.0.0.0:${PORT}`);
   });
 }

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Search, SlidersHorizontal, Columns2, Check, X, Inbox } from 'lucide-react';
+import { Search, SlidersHorizontal, Columns2, Check, X, Inbox, Download, FileSpreadsheet, FileText, ChevronDown } from 'lucide-react';
 import { Tooltip } from '@/components/ui/Tooltip';
 
 export interface ColumnConfig<T> {
@@ -47,6 +47,8 @@ interface TableBlueprintProps<T> {
     onNextPage?: () => void;
     hasPrevPage?: boolean;
     hasNextPage?: boolean;
+    onExportCSV?: () => void;
+    onExportPDF?: () => void;
 }
 
 export function TableBlueprint<T extends { id: string | number }>({
@@ -64,6 +66,8 @@ export function TableBlueprint<T extends { id: string | number }>({
     hasPrevPage = false,
     hasNextPage = false,
     emptyMessage = "No data found.",
+    onExportCSV,
+    onExportPDF,
 }: TableBlueprintProps<T>) {
     const safeData = Array.isArray(data) ? data : [];
     const safeColumns = Array.isArray(columns) ? columns : [];
@@ -94,8 +98,10 @@ export function TableBlueprint<T extends { id: string | number }>({
 
     const [isColumnMenuOpen, setIsColumnMenuOpen] = useState(false);
     const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
+    const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
     const columnMenuRef = useRef<HTMLDivElement>(null);
     const filterMenuRef = useRef<HTMLDivElement>(null);
+    const exportMenuRef = useRef<HTMLDivElement>(null);
 
     // Filtrer les colonnes visibles
     const visibleColumns = safeColumns.filter((_, index) => columnVisibility[index] !== false);
@@ -147,12 +153,15 @@ export function TableBlueprint<T extends { id: string | number }>({
             if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
                 setIsFilterMenuOpen(false);
             }
+            if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+                setIsExportMenuOpen(false);
+            }
         };
-        if (isColumnMenuOpen || isFilterMenuOpen) {
+        if (isColumnMenuOpen || isFilterMenuOpen || isExportMenuOpen) {
             document.addEventListener('mousedown', handleClickOutside);
         }
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isColumnMenuOpen, isFilterMenuOpen]);
+    }, [isColumnMenuOpen, isFilterMenuOpen, isExportMenuOpen]);
 
     const toggleColumnVisibility = (index: number) => {
         setColumnVisibility(prev => ({
@@ -324,7 +333,7 @@ export function TableBlueprint<T extends { id: string | number }>({
                                                     <button
                                                         key={optIndex}
                                                         onClick={() => toggleFilterOption(accessorKey, option.value)}
-                                                        className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                                                        className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                                                     >
                                                         <span className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${isChecked
                                                             ? 'bg-brand-primary border-brand-primary'
@@ -342,6 +351,63 @@ export function TableBlueprint<T extends { id: string | number }>({
                             </div>
                         )}
                     </div>
+
+                    {/* 📥 BOUTON EXPORT (CSV / PDF) */}
+                    {(onExportCSV || onExportPDF) && (
+                        <div className="relative" ref={exportMenuRef}>
+                            <button
+                                onClick={() => setIsExportMenuOpen(prev => !prev)}
+                                className="flex items-center gap-1.5 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-all cursor-pointer shadow-xs hover:border-[#1B395F]/30"
+                                title="Export Table Records to CSV or PDF"
+                            >
+                                <Download size={14} className="text-[#54B5BB]" />
+                                <span>Export</span>
+                                <ChevronDown size={12} className={`text-slate-400 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+                            </button>
+
+                            {isExportMenuOpen && (
+                                <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-2xl z-50 py-2 overflow-hidden">
+                                    <div className="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                        Export Options
+                                    </div>
+                                    {onExportCSV && (
+                                        <button
+                                            onClick={() => {
+                                                setIsExportMenuOpen(false);
+                                                onExportCSV();
+                                            }}
+                                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors text-left cursor-pointer"
+                                        >
+                                            <div className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                <FileSpreadsheet size={13} />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <span className="block font-bold">Export to CSV</span>
+                                                <span className="block text-[10px] text-slate-400">Excel / Spreadsheets</span>
+                                            </div>
+                                        </button>
+                                    )}
+                                    {onExportPDF && (
+                                        <button
+                                            onClick={() => {
+                                                setIsExportMenuOpen(false);
+                                                onExportPDF();
+                                            }}
+                                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors text-left cursor-pointer"
+                                        >
+                                            <div className="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                                <FileText size={13} />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <span className="block font-bold">Export to PDF</span>
+                                                <span className="block text-[10px] text-slate-400">Official Dossier (.pdf)</span>
+                                            </div>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                 </div>
             </div>
