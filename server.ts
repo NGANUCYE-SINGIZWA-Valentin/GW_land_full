@@ -32,6 +32,7 @@ async function startServer() {
       contentSecurityPolicy: false,
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       crossOriginEmbedderPolicy: false,
+      frameguard: false,
     })
   );
   app.use(cors());
