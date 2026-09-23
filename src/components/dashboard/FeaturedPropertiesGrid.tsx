@@ -25,57 +25,84 @@ export const FeaturedPropertiesGrid: React.FC<FeaturedPropertiesGridProps> = ({
   onViewAll,
   onPrev,
   onNext,
-  onCardClick
+  onCardClick,
 }) => {
   const safeProperties = Array.isArray(properties) ? properties : [];
 
   return (
-    <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm w-full min-w-0">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
-        <h2 className="text-sm sm:text-base text-base font-medium tracking-tight antialiased text-slate-700 truncate">{title}</h2>
-        <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-          <button
-            onClick={onViewAll}
-            className="text-xs font-semibold text-brand-primary hover:text-brand-primary-hover hover:underline"
-          >
-            View All
-          </button>
+    <div className="bg-white dark:bg-[#111A29] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+        <div>
+          <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+            {title}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Certified land parcels promoted across Rwanda
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+          {onViewAll && (
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors"
+            >
+              View All
+            </button>
+          )}
           <div className="flex gap-1">
             <button
+              type="button"
               onClick={onPrev}
-              className="p-1.5 border border-slate-200 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+              className="p-1.5 border border-slate-200/90 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={15} />
             </button>
             <button
+              type="button"
               onClick={onNext}
-              className="p-1.5 border border-slate-200 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+              className="p-1.5 border border-slate-200/90 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={15} />
             </button>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 w-full min-w-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full min-w-0">
         {safeProperties.map((item, i) => (
           <div
             key={i}
             onClick={() => onCardClick?.(item.id)}
-            className="group border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md transition-all cursor-pointer min-w-0 w-full bg-white"
+            className="group border border-slate-200/80 dark:border-slate-800/80 rounded-xl overflow-hidden hover:shadow-md transition-all cursor-pointer min-w-0 w-full bg-white dark:bg-[#0E1726]"
           >
-            <div className="relative h-40 xs:h-44 bg-slate-100 overflow-hidden">
-              <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <div className="relative h-36 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <img
+                src={item.image}
+                alt={item.title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <span className="absolute top-2 left-2 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#0E2038] text-white">
+                {item.tag}
+              </span>
             </div>
-            <div className="p-4 space-y-1 min-w-0">
-              <span className="text-[10px] text-base font-medium tracking-tight antialiased uppercase tracking-wider text-slate-400 block truncate">{item.tag}</span>
-              <h3 className="text-sm text-base font-medium tracking-tight antialiased text-slate-700 truncate">{item.title}</h3>
-              <p className="text-xs text-slate-400 truncate">{item.location}</p>
-              <div className="flex justify-between items-center pt-2 gap-2">
-                <span className="text-sm text-base font-medium tracking-tight antialiased font-black text-slate-700 truncate">{item.price}</span>
-                <button className="p-1.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-lg transition-colors flex-shrink-0">
+
+            <div className="p-3.5 space-y-1 min-w-0">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                {item.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{item.location}</p>
+
+              <div className="flex justify-between items-center pt-2 gap-2 border-t border-slate-100 dark:border-slate-800/80">
+                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate tabular-nums">
+                  {item.price}
+                </span>
+                <span className="p-1.5 rounded-lg text-teal-600 dark:text-teal-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform flex-shrink-0">
                   <ArrowUpRight size={14} />
-                </button>
+                </span>
               </div>
             </div>
           </div>
@@ -84,3 +111,5 @@ export const FeaturedPropertiesGrid: React.FC<FeaturedPropertiesGridProps> = ({
     </div>
   );
 };
+
+export default FeaturedPropertiesGrid;

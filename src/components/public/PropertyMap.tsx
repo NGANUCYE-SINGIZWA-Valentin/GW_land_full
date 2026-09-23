@@ -7,29 +7,26 @@ import { Property, PropertyCategory } from '@/types/property';
 import { formatCompactPrice } from '@/utils/format';
 import { formatSize } from '@/utils/listingAdapters';
 import { useCurrency } from '@/context/CurrencyContext';
+import { CATEGORY_CONFIG } from '@/constants/propertyCategories';
+export { CATEGORY_CONFIG };
 import {
   Navigation,
   Layers,
   Maximize2,
   Minimize2,
-  Trees,
-  Home,
-  Building2,
-  Check,
   AlertCircle,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
   Map as MapIcon,
   Globe,
   Plus,
   Minus,
   Crosshair,
-  X,
   Ruler,
 } from 'lucide-react';
 import { MapMeasureTool } from './MapMeasureTool';
 import { MapClusteredMarkers, LocatedProperty } from './MapClusteredMarkers';
+import { MapSearchBar } from './MapSearchBar';
+import { MapFloatingLegend } from './MapFloatingLegend';
+import { MapZoningOverlay } from './MapZoningOverlay';
 
 export interface PropertyMapProps {
   properties: Property[];
@@ -42,84 +39,18 @@ export interface PropertyMapProps {
   onResetCategories?: () => void;
   showLegend?: boolean;
   defaultLegendOpen?: boolean;
+  showFloatingLegend?: boolean;
   showGeolocation?: boolean;
   enableClustering?: boolean;
   enableMeasureTool?: boolean;
+  enableSearchBar?: boolean;
+  onLocationSearch?: (coords: [number, number], label: string) => void;
   className?: string;
   height?: string;
 }
 
 // Rwanda default center (Central Kigali)
 const RWANDA_CENTER: [number, number] = [-1.9441, 30.0619];
-
-// Category color mappings
-export const CATEGORY_CONFIG: Record<PropertyCategory, {
-  label: string;
-  color: string;
-  badgeBg: string;
-  badgeText: string;
-  borderColor: string;
-  icon: typeof Trees;
-}> = {
-  land: {
-    label: 'Land',
-    color: '#10B981', // Emerald green
-    badgeBg: 'bg-emerald-50 dark:bg-emerald-950/50',
-    badgeText: 'text-emerald-700 dark:text-emerald-300',
-    borderColor: 'border-emerald-500',
-    icon: Trees,
-  },
-  house: {
-    label: 'House',
-    color: '#54B5BB', // GW Land Teal
-    badgeBg: 'bg-teal-50 dark:bg-teal-950/50',
-    badgeText: 'text-[#127277] dark:text-[#54B5BB]',
-    borderColor: 'border-[#54B5BB]',
-    icon: Home,
-  },
-  commercial: {
-    label: 'Commercial',
-    color: '#1B395F', // GW Land Navy
-    badgeBg: 'bg-indigo-50 dark:bg-indigo-950/50',
-    badgeText: 'text-[#1B395F] dark:text-indigo-300',
-    borderColor: 'border-[#1B395F]',
-    icon: Building2,
-  },
-};
-
-// Generate custom modern HTML pin icon for map
-const buildCustomPinIcon = (
-  property: LocatedProperty,
-  isActive: boolean,
-  currency: string
-) => {
-  const cat = property.category || 'land';
-  const config = CATEGORY_CONFIG[cat] || CATEGORY_CONFIG.land;
-  const pinColor = config.color;
-
-  const displayPrice = currency === 'USD' && property.priceUsd
-    ? `$${formatCompactPrice(property.priceUsd)}`
-    : `${formatCompactPrice(property.price)} RWF`;
-
-  const borderStyle = isActive
-    ? `border: 3px solid #ffffff; box-shadow: 0 0 0 4px ${pinColor}, 0 10px 20px -3px rgba(0,0,0,0.4); transform: translate(-50%, -100%) scale(1.18);`
-    : `border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(15,23,42,0.25); transform: translate(-50%, -100%) scale(1);`;
-
-  return L.divIcon({
-    className: 'custom-property-pin-wrapper',
-    html: `
-      <div style="display:inline-flex;flex-direction:column;align-items:center;transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);cursor:pointer;${borderStyle}" class="group">
-        <div style="background:${pinColor};color:#ffffff;padding:4px 9px;border-radius:9999px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;letter-spacing:0.02em;white-space:nowrap;user-select:none;">
-          <span>${displayPrice}</span>
-        </div>
-        <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${pinColor};margin-top:-1px;"></div>
-      </div>
-    `,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-    popupAnchor: [0, -28],
-  });
-};
 
 // User Location radar pulse icon
 const buildUserLocationIcon = () => {
@@ -133,6 +64,26 @@ const buildUserLocationIcon = () => {
     `,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
+  });
+};
+
+// Searched Location target pulse icon with floating pill label
+const buildSearchPinIcon = (label: string) => {
+  return L.divIcon({
+    className: 'custom-search-target-pin',
+    html: `
+      <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);">
+        <div class="search-target-pulse" style="position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(84,181,187,0.35);border:1.5px solid rgba(84,181,187,0.8);"></div>
+        <div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%) translateY(-6px);background:#0F172A;color:#ffffff;padding:4px 9px;border-radius:10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,0.35);border:1.5px solid #54B5BB;white-space:nowrap;pointer-events:none;z-index:10;">
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#54B5BB;"></span>
+          <span>${label}</span>
+        </div>
+        <div style="width:14px;height:14px;background:#54B5BB;border:3px solid #ffffff;border-radius:50%;box-shadow:0 2px 8px rgba(84,181,187,0.8);z-index:2;"></div>
+      </div>
+    `,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+    popupAnchor: [0, -28],
   });
 };
 
@@ -253,9 +204,12 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
   onResetCategories: propOnResetCategories,
   showLegend = true,
   defaultLegendOpen = false,
+  showFloatingLegend = true,
   showGeolocation = true,
   enableClustering = true,
   enableMeasureTool = true,
+  enableSearchBar = true,
+  onLocationSearch,
   className = '',
   height = '100%',
 }) => {
@@ -267,6 +221,9 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
 
   // Distance Measurement / Ruler Tool state
   const [isMeasuring, setIsMeasuring] = useState(false);
+
+  // Rwanda Master Plan Zoning GIS Overlay state
+  const [showZoningOverlay, setShowZoningOverlay] = useState(false);
 
   // Marker Clustering state (enabled by default for optimal performance and clutter reduction)
   const [clusteringEnabled, setClusteringEnabled] = useState(enableClustering);
@@ -453,6 +410,45 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
     );
   }, []);
 
+  // Search target highlight pin state
+  const [searchTarget, setSearchTarget] = useState<{
+    coords: [number, number];
+    label: string;
+    key: number;
+  } | null>(null);
+
+  // Clear search target pin automatically after 10s of inactivity
+  useEffect(() => {
+    if (!searchTarget) return;
+    const timer = setTimeout(() => {
+      setSearchTarget(null);
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, [searchTarget]);
+
+  // Handle predictive address selection & flyTo
+  const handleLocationSelect = useCallback(
+    (coords: [number, number], zoom: number, label: string, propertyId?: string) => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.flyTo(coords, zoom, {
+          animate: true,
+          duration: 1.2,
+        });
+      }
+      setSearchTarget({ coords, label, key: Date.now() });
+
+      if (onLocationSearch) {
+        onLocationSearch(coords, label);
+      }
+
+      if (propertyId) {
+        if (onSelect) onSelect(propertyId);
+        if (onHover) onHover(propertyId);
+      }
+    },
+    [onLocationSearch, onSelect, onHover]
+  );
+
   return (
     <div
       ref={mapContainerRef}
@@ -544,12 +540,63 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
           clusteringEnabled={clusteringEnabled}
         />
 
+        {/* 📍 Searched Location Target Highlight Pin */}
+        {searchTarget && (
+          <>
+            <Circle
+              center={searchTarget.coords}
+              radius={240}
+              pathOptions={{
+                color: '#54B5BB',
+                fillColor: '#54B5BB',
+                fillOpacity: 0.16,
+                weight: 2,
+                dashArray: '4, 4',
+              }}
+            />
+            <Marker
+              position={searchTarget.coords}
+              icon={buildSearchPinIcon(searchTarget.label)}
+            >
+              <Popup>
+                <div className="p-1.5 text-center text-xs">
+                  <p className="font-bold text-[#1B395F] dark:text-[#54B5BB] flex items-center justify-center gap-1">
+                    <span>📍</span>
+                    <span>{searchTarget.label}</span>
+                  </p>
+                  <p className="text-slate-500 mt-0.5 text-[11px]">
+                    {searchTarget.coords[0].toFixed(4)}, {searchTarget.coords[1].toFixed(4)}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          </>
+        )}
+
+        {/* 🗺️ Rwanda Master Plan Zoning GIS Layer */}
+        <MapZoningOverlay isVisible={showZoningOverlay} />
+
         {/* 📏 Interactive Distance Measurement & Ruler Tool */}
         <MapMeasureTool
           isActive={isMeasuring}
           onClose={() => setIsMeasuring(false)}
         />
       </MapContainer>
+
+      {/* 🔍 Predictive Address & Location Search Overlay */}
+      {enableSearchBar && (
+        <div
+          className={`absolute ${
+            isFullscreen ? 'top-16 left-4' : 'top-3 left-3 sm:left-4'
+          } z-[1000] flex flex-col gap-2 max-w-[calc(100vw-8rem)] sm:max-w-[340px] md:max-w-[380px]`}
+        >
+          <MapSearchBar
+            onLocationSelect={handleLocationSelect}
+            properties={properties}
+            placeholder="Search location, district, sector, or property..."
+          />
+        </div>
+      )}
 
       {/* 📺 Immersive Fullscreen Top Status Banner */}
       {isFullscreen && (
@@ -616,12 +663,35 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
             </button>
           </div>
 
-          {/* Categories Filter Option Toggle */}
+          {/* Master Plan Zoning Overlay Toggle */}
+          <button
+            type="button"
+            onClick={() => setShowZoningOverlay((prev) => !prev)}
+            title={
+              showZoningOverlay
+                ? 'Hide Rwanda Master Plan Zoning Overlay'
+                : 'Show Rwanda Master Plan Zoning Overlay — View official R1/R2, Commercial C1, and Industrial zones'
+            }
+            aria-pressed={showZoningOverlay}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-md ${
+              showZoningOverlay
+                ? 'bg-teal-700 text-white shadow-lg ring-2 ring-teal-400/50'
+                : 'bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:text-teal-600 border border-slate-200/90 dark:border-slate-700/80'
+            }`}
+          >
+            <Layers
+              size={13}
+              className={showZoningOverlay ? 'text-white' : 'text-teal-600 dark:text-teal-400'}
+            />
+            <span className="hidden sm:inline">Zoning Plan</span>
+          </button>
+
+          {/* Categories / Legend Option Toggle */}
           {showLegend && (
             <button
               type="button"
               onClick={() => setIsLegendOpen((prev) => !prev)}
-              title={isLegendOpen ? 'Hide Categories Filter' : 'Filter by Category (Land, House, Commercial)'}
+              title={isLegendOpen ? 'Hide Map Legend & Filters' : 'Show Map Legend & Category Filters'}
               aria-pressed={isLegendOpen}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-md ${
                 isLegendOpen
@@ -630,7 +700,7 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
               }`}
             >
               <Layers size={13} className={isLegendOpen ? 'text-white' : 'text-[#54B5BB]'} />
-              <span className="hidden sm:inline">Categories</span>
+              <span className="hidden sm:inline">Legend</span>
               {activeCategories.length < 3 && (
                 <span
                   className="w-2 h-2 rounded-full bg-amber-400 shrink-0"
@@ -747,89 +817,32 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
         </div>
       </div>
 
-      {/* 🏷️ Optional Category Legend (Only shown when explicitly toggled open so it does not distract the map) */}
-      {showLegend && isLegendOpen && (
-        <div className="absolute top-14 right-3 z-[1000] w-[310px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
-          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-xl ring-1 ring-black/5">
-            <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                <Layers size={13} className="text-[#54B5BB]" />
-                <span>Categories</span>
-                <span className="text-[10px] font-semibold text-slate-400">
-                  ({locatedProperties.length} mapped)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleResetAllCategories}
-                  className="text-[11px] font-semibold text-[#54B5BB] hover:underline cursor-pointer"
-                >
-                  Show All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsLegendOpen(false)}
-                  title="Close categories filter"
-                  aria-label="Close categories filter"
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Toggle Buttons */}
-            <div className="flex flex-wrap sm:flex-nowrap gap-1.5">
-              {(['land', 'house', 'commercial'] as PropertyCategory[]).map((catKey) => {
-                const config = CATEGORY_CONFIG[catKey];
-                const IconComp = config.icon;
-                const isSelected = activeCategories.includes(catKey);
-                const count = categoryCounts[catKey];
-
-                return (
-                  <button
-                    key={catKey}
-                    type="button"
-                    onClick={() => handleToggleCategory(catKey)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border shadow-xs'
-                        : 'opacity-40 hover:opacity-75 bg-slate-100 dark:bg-slate-800 border-transparent text-slate-500 dark:text-slate-400'
-                    }`}
-                    style={
-                      isSelected
-                        ? {
-                            backgroundColor: `${config.color}15`,
-                            borderColor: config.color,
-                            color: config.color,
-                          }
-                        : undefined
-                    }
-                    title={`Click to ${isSelected ? 'hide' : 'show'} ${config.label} (${count})`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: config.color }}
-                    />
-                    <IconComp size={12} className="shrink-0" />
-                    <span>{config.label}</span>
-                    <span className="text-[10px] opacity-75 font-semibold">({count})</span>
-                    {isSelected && <Check size={11} className="ml-0.5 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* 🔔 Geolocation Notice Toast */}
       {geoNotice && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1001] bg-slate-900/95 text-white backdrop-blur-md px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xl border border-slate-700 flex items-center gap-2 animate-fade-in">
           <AlertCircle size={14} className="text-[#54B5BB]" />
           <span>{geoNotice}</span>
         </div>
+      )}
+
+      {/* 🗺️ Floating Map Legend (Property Types, Marker Guide & Active Filters) */}
+      {showFloatingLegend && (
+        <MapFloatingLegend
+          activeCategories={activeCategories}
+          onToggleCategory={handleToggleCategory}
+          onResetCategories={handleResetAllCategories}
+          categoryCounts={categoryCounts}
+          totalPropertiesCount={properties.length}
+          visiblePropertiesCount={locatedProperties.length}
+          clusteringEnabled={clusteringEnabled}
+          onToggleClustering={() => setClusteringEnabled((prev) => !prev)}
+          isMeasuring={isMeasuring}
+          onToggleMeasuring={enableMeasureTool ? () => setIsMeasuring((prev) => !prev) : undefined}
+          activeSearchQuery={searchTarget ? searchTarget.label : null}
+          isExpanded={isLegendOpen}
+          onToggleExpanded={setIsLegendOpen}
+          defaultExpanded={defaultLegendOpen}
+        />
       )}
     </div>
   );

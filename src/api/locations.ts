@@ -14,3 +14,37 @@ export function getDistricts(province_id?: number) {
 export function getSectors(district_id: number) {
   return apiRequest<{ sectors: Sector[] }>(`/locations/sectors/${district_id}`);
 }
+
+export interface UpiParseResult {
+  isValid: boolean;
+  canonicalUpi: string;
+  rawInput?: string;
+  error?: string;
+  hierarchy?: {
+    provinceCode: string;
+    provinceName: string;
+    provinceId: number;
+    districtCode: string;
+    districtName: string;
+    districtId: number | null;
+    sectorCode: string;
+    sectorName: string;
+    sectorId: number | null;
+    cellCode: string;
+    parcelNumber: string;
+  };
+  cadastralOffice?: string;
+  lawCompliance?: string;
+  estimatedZoning?: string;
+  estimatedLandUse?: string;
+  tenureTypeRecommended?: string;
+  status?: string;
+}
+
+export function parseUpi(upi: string) {
+  return apiRequest<UpiParseResult>('/locations/upi/parse', {
+    method: 'POST',
+    body: { upi },
+  });
+}
+

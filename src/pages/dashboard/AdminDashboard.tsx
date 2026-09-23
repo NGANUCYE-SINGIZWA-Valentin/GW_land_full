@@ -171,13 +171,22 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6 w-full min-w-0 overflow-x-hidden">
-      {/* Top Welcome Hero Banner (Landing Page Navy & Teal Gradient) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#122844] via-[#1B395F] to-[#122844] p-6 sm:p-8 text-white shadow-xl border border-slate-800">
-        <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-96 h-96 bg-[#54B5BB]/15 rounded-full blur-3xl pointer-events-none" />
+      {/* Top Welcome Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1526] via-[#102038] to-[#0A121E] p-6 sm:p-8 text-white border border-slate-800/90 shadow-sm">
+        <div
+          className="absolute inset-0 opacity-[0.03] pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
+            backgroundSize: '24px 24px',
+          }}
+        />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#54B5BB]/20 text-[#54B5BB] text-xs font-bold border border-[#54B5BB]/30 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-[#54B5BB] animate-pulse" /> Executive Operations Center
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-teal-400">
+              <span className="w-2 h-2 rounded-full bg-teal-400" />
+              <span>Executive Operations Center</span>
+              <span className="text-slate-500">·</span>
+              <span className="text-slate-400">Cadastral Moderation & Revenue</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
               GW Land Real Estate Management
@@ -187,13 +196,12 @@ export const AdminDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
             <DashboardButton
               variant="outline"
               size="md"
-              pill
               onClick={handleExportAll}
-              icon={<Download size={15} />}
+              icon={<Download size={14} />}
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white"
             >
               Export Catalog
@@ -202,9 +210,8 @@ export const AdminDashboard: React.FC = () => {
             <DashboardButton
               variant="outline"
               size="md"
-              pill
               onClick={() => navigate('/admin/audit-logs')}
-              icon={<ShieldAlert size={15} />}
+              icon={<ShieldAlert size={14} />}
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white"
             >
               Audit Logs
@@ -213,13 +220,12 @@ export const AdminDashboard: React.FC = () => {
             <DashboardButton
               variant="teal"
               size="md"
-              pill
               onClick={() => {
                 const el = document.getElementById('admin-listing-access-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                 else navigate('/admin/properties');
               }}
-              icon={<Layers size={15} />}
+              icon={<Layers size={14} />}
             >
               Manage Properties
             </DashboardButton>
@@ -325,10 +331,10 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Direct Listing Access, Search & Instant Moderation Section */}
-      <div id="admin-listing-access-section" className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] space-y-4">
+      <div id="admin-listing-access-section" className="p-5 rounded-2xl bg-white dark:bg-[#111A29] border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-extrabold text-slate-800 dark:text-white">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Land & Property Catalog Direct Access
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -336,15 +342,17 @@ export const AdminDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Segmented Filter Control */}
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl overflow-x-auto custom-scrollbar">
             {(['all', 'pending', 'approved', 'sold'] as const).map((st) => (
               <button
                 key={st}
+                type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3.5 py-1.5 rounded-2xl text-xs font-extrabold capitalize transition-all duration-200 cursor-pointer shadow-xs hover:-translate-y-0.5 active:translate-y-0 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
                   statusFilter === st
-                    ? 'bg-[#1B395F] text-white shadow-sm shadow-[#1B395F]/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-[#1B395F]'
+                    ? 'bg-white dark:bg-[#0E2038] text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {st} ({listings.filter((l) => st === 'all' || l.status === st).length})
@@ -355,13 +363,13 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Search Bar */}
         <div className="relative">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search parcels by Title, UPI, District (Gasabo, Kicukiro, Nyarugenge, Rubavu, Musanze...), or Seller..."
-            className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#54B5BB] shadow-xs"
+            placeholder="Search parcels by Title, UPI, District (Gasabo, Kicukiro, Nyarugenge...), or Seller..."
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40"
           />
         </div>
 

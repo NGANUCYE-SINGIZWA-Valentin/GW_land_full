@@ -6,7 +6,7 @@ import Supercluster from 'supercluster';
 import { Property, PropertyCategory } from '@/types/property';
 import { formatCompactPrice } from '@/utils/format';
 import { formatSize } from '@/utils/listingAdapters';
-import { CATEGORY_CONFIG } from './PropertyMap';
+import { getCategoryConfig } from '@/constants/propertyCategories';
 import { Sparkles, ShieldCheck } from 'lucide-react';
 
 export type LocatedProperty = Property & { lat: number; lng: number };
@@ -60,8 +60,7 @@ const buildPropertyPinIcon = (
   isActive: boolean,
   currency: string
 ) => {
-  const cat = property.category || 'land';
-  const config = CATEGORY_CONFIG[cat] || CATEGORY_CONFIG.land;
+  const config = getCategoryConfig(property.category);
   const pinColor = config.color;
 
   const displayPrice =

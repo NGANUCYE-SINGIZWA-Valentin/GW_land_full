@@ -3,7 +3,9 @@ import { Field, Input, Select } from '@/components/wizard/FormField';
 import { LocationPickerMap } from '@/components/wizard/LocationPickerMap';
 import { LocationPriceData } from '@/types/addProperty';
 import { useLocationPicker } from '@/hooks/useLocations';
-import { CheckCircle2, AlertCircle, ArrowRightLeft, Sparkles, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowRightLeft, Sparkles, ShieldCheck, Calculator, Search, Loader2 } from 'lucide-react';
+import { parseUpi, UpiParseResult } from '@/api/locations';
+import { LandValuationModal } from '@/components/valuation/LandValuationModal';
 
 interface LocationPriceStepProps {
   data: LocationPriceData;
@@ -15,6 +17,10 @@ const RWF_PER_USD = 1350;
 
 export const LocationPriceStep: React.FC<LocationPriceStepProps> = ({ data, onChange }) => {
   const picker = useLocationPicker();
+  const [resolvingUpi, setResolvingUpi] = useState(false);
+  const [upiResult, setUpiResult] = useState<UpiParseResult | null>(null);
+  const [upiError, setUpiError] = useState<string | null>(null);
+  const [isValuationOpen, setIsValuationOpen] = useState(false);
 
   const update = <K extends keyof LocationPriceData>(key: K, value: LocationPriceData[K]) => {
     onChange({ ...data, [key]: value });
@@ -25,6 +31,48 @@ export const LocationPriceStep: React.FC<LocationPriceStepProps> = ({ data, onCh
     if (!upi.trim()) return false;
     const clean = upi.trim();
     return /^[1-5]\/\d{2}\/\d{2}\/\d{2}\/\d{1,6}$/.test(clean);
+  };
+
+  const handleResolveUpi = async (customUpi?: string) => {
+    const targetUpi = customUpi || data.upi;
+    if (!targetUpi || !targetUpi.trim()) return;
+
+    setResolvingUpi(true);
+    setUpiError(null);
+
+    try {
+      const res = await parseUpi(targetUpi);
+      if (res.isValid && res.hierarchy) {
+        setUpiResult(res);
+        // Automatically populate location and zoning
+        const updates: Partial<LocationPriceData> = {
+          upi: res.canonicalUpi,
+        };
+
+        if (res.hierarchy.provinceId) {
+          picker.selectProvince(res.hierarchy.provinceId);
+        }
+        if (res.hierarchy.districtId) {
+          picker.selectDistrict(res.hierarchy.districtId);
+          updates.districtId = res.hierarchy.districtId;
+        }
+        if (res.hierarchy.sectorId) {
+          picker.selectSector(res.hierarchy.sectorId);
+          updates.sectorId = res.hierarchy.sectorId;
+        }
+        if (res.estimatedLandUse && !data.landUse) {
+          updates.landUse = res.estimatedLandUse as any;
+        }
+
+        onChange({ ...data, ...updates });
+      } else {
+        setUpiError(res.error || 'Invalid Rwandan UPI format.');
+      }
+    } catch {
+      setUpiError('Unable to resolve UPI with registry service.');
+    } finally {
+      setResolvingUpi(false);
+    }
   };
 
   const autoConvertRwfToUsd = () => {
@@ -135,11 +183,21 @@ export const LocationPriceStep: React.FC<LocationPriceStepProps> = ({ data, onCh
 
       {/* Pricing with Dual Conversion */}
       <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
             Price — provide RWF and/or USD <span className="text-rose-500">*</span>
           </label>
-          <span className="text-[11px] text-slate-500">Benchmark: 1 USD ≈ 1,350 RWF</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsValuationOpen(true)}
+              className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:text-teal-800 flex items-center gap-1.5 cursor-pointer bg-teal-50 dark:bg-teal-950/40 px-2.5 py-1 rounded-xl border border-teal-200 dark:border-teal-800 transition-all"
+            >
+              <Calculator size={13} />
+              <span>Institutional Land Appraisal Tool</span>
+            </button>
+            <span className="text-[11px] text-slate-500">1 USD ≈ 1,350 RWF</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

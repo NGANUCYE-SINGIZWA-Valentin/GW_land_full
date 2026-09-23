@@ -1,22 +1,46 @@
-import React, { ReactElement, useState, useEffect } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef, ReactElement } from 'react';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users,
-  Building2, Wallet,
-  MessageSquare,
+  Store,
+  Building2,
   PlusCircle,
-  X, Store, Flag,
-  Trophy, User, TrendingUp, Tag, Heart, Settings,
-  ChevronLeft, ChevronRight, CheckCheck, Sparkles, LogOut,
-  PanelLeftClose, PanelLeftOpen, Sun, Moon, ExternalLink
+  MessageSquare,
+  TrendingUp,
+  Tag,
+  User,
+  Users,
+  Flag,
+  Trophy,
+  LayoutDashboard,
+  Wallet,
+  CheckCheck,
+  Settings,
+  Heart,
+  ChevronLeft,
+  ChevronRight,
+  Sun,
+  Moon,
+  ExternalLink,
+  X,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Calendar,
+  Calculator,
+  ArrowRightLeft,
+  Search,
+  Bell,
+  LogOut,
+  Compass,
+  CheckCircle2,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { Avatar } from '@/components/ui/Avatar';
-import { useAuth } from '@/components/auth/AuthContext';
-import { useCurrency } from '@/context/CurrencyContext';
-import { useTheme } from '@/context/ThemeContext';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { useAuth } from '@/components/auth/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
+import { useCurrency } from '@/context/CurrencyContext';
+import { useRealtime } from '@/context/RealtimeContext';
+import * as messagesApi from '@/api/messages';
 
 interface SidebarLinkProps {
   icon: ReactElement;
@@ -24,19 +48,30 @@ interface SidebarLinkProps {
   to: string;
   isCollapsed: boolean;
   sectionTitle?: string;
+  badge?: string | number;
 }
 
-const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed, sectionTitle }) => {
+const SidebarLink: React.FC<SidebarLinkProps> = ({
+  icon,
+  label,
+  to,
+  isCollapsed,
+  sectionTitle,
+  badge,
+}) => {
   const content = (
     <NavLink
       to={to}
       end
       className={({ isActive }) => `
-        relative flex items-center ${isCollapsed ? 'justify-center px-2 py-3 mx-auto w-12 h-12' : 'gap-3 px-3.5 py-2.5 mx-2'}
-        rounded-2xl transition-all duration-200 text-left group text-sm font-semibold
-        ${isActive
-          ? 'bg-gradient-to-r from-[#1B395F]/15 via-[#1B395F]/10 to-transparent dark:from-[#54B5BB]/20 dark:via-[#54B5BB]/10 dark:to-transparent text-[#1B395F] dark:text-[#54B5BB] shadow-xs'
-          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+        relative flex items-center ${
+          isCollapsed ? 'justify-center px-2 py-2 mx-auto w-10 h-10' : 'gap-2.5 px-3 py-2 mx-1.5'
+        }
+        rounded-xl transition-all duration-150 text-left group text-xs font-semibold
+        ${
+          isActive
+            ? 'bg-slate-100 dark:bg-slate-800 text-[#0E2038] dark:text-white font-bold shadow-xs'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
         }
       `}
     >
@@ -44,19 +79,33 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed,
         <>
           {isActive && (
             <span
-              className={`absolute ${isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-7 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-6 w-1.5'} rounded-r-full shadow-sm bg-gradient-to-b from-[#1B395F] to-[#54B5BB]`}
+              className={`absolute ${
+                isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-5 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-4 w-1'
+              } rounded-r-full bg-teal-600 dark:bg-teal-400`}
             />
           )}
           <span
             className={`${
               isActive
-                ? 'scale-110 text-[#54B5BB]'
+                ? 'text-teal-600 dark:text-teal-400'
                 : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300'
-            } flex-shrink-0 transition-transform duration-200 flex items-center justify-center`}
+            } flex-shrink-0 transition-transform duration-150 flex items-center justify-center relative`}
           >
             {icon}
+            {isCollapsed && badge !== undefined && (
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
+            )}
           </span>
-          {!isCollapsed && <span className="truncate min-w-0 font-semibold">{label}</span>}
+          {!isCollapsed && (
+            <span className="truncate min-w-0 font-bold flex-1">
+              {label}
+            </span>
+          )}
+          {!isCollapsed && badge !== undefined && (
+            <span className="ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
+              {badge}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -64,7 +113,7 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed,
 
   if (isCollapsed) {
     return (
-      <div className="flex justify-center my-1">
+      <div className="flex justify-center my-0.5">
         <Tooltip
           position="right"
           variant="brand"
@@ -72,6 +121,11 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed,
           content={
             <div className="space-y-0.5">
               <span className="font-bold text-white text-xs">{label}</span>
+              {badge !== undefined && (
+                <span className="ml-1 text-[10px] bg-rose-500 text-white px-1.5 py-0.2 rounded-full font-bold">
+                  {badge}
+                </span>
+              )}
               {sectionTitle && (
                 <span className="block text-[10px] text-[#54B5BB] uppercase tracking-wider font-extrabold">
                   {sectionTitle}
@@ -91,31 +145,35 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ icon, label, to, isCollapsed,
 
 interface SidebarSectionProps {
   title: string;
-  links: Array<{ icon: ReactElement; label: string; to: string }>;
+  links: {
+    icon: ReactElement;
+    label: string;
+    to: string;
+    badge?: string | number;
+  }[];
   isCollapsed: boolean;
 }
 
 const SidebarSection: React.FC<SidebarSectionProps> = ({ title, links, isCollapsed }) => (
-  <div className="mb-4">
-    {!isCollapsed ? (
-      <p className="px-4 text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
+  <div className="space-y-0.5 mb-3">
+    {!isCollapsed && (
+      <h3 className="px-3 text-[10px] font-extrabold text-slate-400 dark:text-slate-400 uppercase tracking-widest mb-1.5">
         {title}
-      </p>
-    ) : (
-      <div className="w-8 mx-auto my-2 border-t border-slate-200/80 dark:border-slate-800" />
+      </h3>
     )}
-    <nav className="space-y-0.5">
-      {links.map((link, index) => (
+    <div className="space-y-0.5">
+      {links.map((link, idx) => (
         <SidebarLink
-          key={index}
-          to={link.to}
+          key={idx}
           icon={link.icon}
           label={link.label}
+          to={link.to}
           isCollapsed={isCollapsed}
           sectionTitle={title}
+          badge={link.badge}
         />
       ))}
-    </nav>
+    </div>
   </div>
 );
 
@@ -126,26 +184,22 @@ export interface SidebarProps {
   onToggleCollapse?: () => void;
 }
 
-const ROLE_BADGE: Record<string, { label: string; shortLabel: string; className: string }> = {
-  Administrator: {
-    label: 'Admin Portal',
-    shortLabel: 'Admin',
-    className: 'bg-[#1B395F]/10 text-[#1B395F] dark:text-teal-400 border border-[#1B395F]/20',
-  },
-  SubAdmin: {
-    label: 'Sub-Admin Portal',
-    shortLabel: 'Sub',
-    className: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20',
-  },
-  Seller: {
-    label: 'Seller Portal',
-    shortLabel: 'Seller',
-    className: 'bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20',
-  },
+const ROLE_BADGE: Record<string, { label: string; className: string }> = {
   Buyer: {
     label: 'Buyer Portal',
-    shortLabel: 'Buyer',
-    className: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20',
+    className: 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/60',
+  },
+  Seller: {
+    label: 'Verified Seller',
+    className: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60',
+  },
+  Administrator: {
+    label: 'Administrator',
+    className: 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700',
+  },
+  SubAdmin: {
+    label: 'Sub-Administrator',
+    className: 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60',
   },
 };
 
@@ -155,16 +209,49 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed: controlledCollapsed,
   onToggleCollapse,
 }) => {
+  const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const { currency, setCurrency } = useCurrency();
-  const role = user?.role ?? 'Seller';
+  const { notifications, dismissNotification } = useRealtime();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [unreadMessages, setUnreadMessages] = useState<number>(0);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const role = user?.role ?? 'Buyer';
 
   const toggleCurrency = () => {
     setCurrency(currency === 'RWF' ? 'USD' : 'RWF');
   };
 
-  // Support both controlled and uncontrolled collapse state
+  // Close notifications popover on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Poll for unread message counts
+  useEffect(() => {
+    messagesApi
+      .getInbox()
+      .then((res) => {
+        const count = (res?.conversations || []).reduce(
+          (sum: number, c: any) => sum + Number(c.unread_count || 0),
+          0
+        );
+        setUnreadMessages(count);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Support controlled or local collapse state
   const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
     try {
       const stored = localStorage.getItem('gw_sidebar_collapsed');
@@ -192,65 +279,111 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    navigate(`/properties?q=${encodeURIComponent(searchQuery.trim())}`);
+    setSearchQuery('');
+  };
+
+  const handleSignOut = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
   const isAdmin = role === 'Administrator';
   const isSubAdmin = role === 'SubAdmin';
   const isSeller = role === 'Seller';
   const isBuyer = role === 'Buyer';
 
-  const sellerLinks = [
+  // Navigation Links tailored to roles with all features
+  const buyerLinks = [
     {
       section: 'Main',
       links: [
-        { icon: <Store size={18} />, label: 'Dashboard', to: '/seller/dashboard' },
+        { icon: <LayoutDashboard size={17} />, label: 'Overview', to: '/dashboard' },
+        { icon: <Compass size={17} />, label: 'Browse Parcels', to: '/properties' },
+        { icon: <Heart size={17} />, label: 'Favorites', to: '/favorites' },
+        {
+          icon: <MessageSquare size={17} />,
+          label: 'Messages',
+          to: '/messages',
+          badge: unreadMessages > 0 ? unreadMessages : undefined,
+        },
       ],
     },
     {
-      section: 'Properties',
+      section: 'Buyer Tools',
       links: [
-        { icon: <Building2 size={18} />, label: 'My Properties', to: '/seller/properties' },
-        { icon: <PlusCircle size={18} />, label: 'Add Property', to: '/dashboard/properties/new' },
-      ],
-    },
-    {
-      section: 'Activity & Growth',
-      links: [
-        { icon: <MessageSquare size={18} />, label: 'Buyer Inquiries', to: '/seller/inquiries' },
-        { icon: <TrendingUp size={18} />, label: 'Top Performing', to: '/seller/top-performing' },
-        { icon: <Tag size={18} />, label: 'Pricing Plans', to: '/seller/pricing' },
+        { icon: <Calendar size={17} />, label: 'Schedule Visit', to: '/dashboard?tool=visit' },
+        { icon: <Calculator size={17} />, label: 'Loan Estimator', to: '/dashboard?tool=mortgage' },
+        { icon: <ArrowRightLeft size={17} />, label: 'Compare Plots', to: '/dashboard?tool=compare' },
       ],
     },
     {
       section: 'Account',
+      links: [{ icon: <User size={17} />, label: 'Account Profile', to: '/account' }],
+    },
+  ];
+
+  const sellerLinks = [
+    {
+      section: 'Main',
       links: [
-        { icon: <User size={18} />, label: 'Account Profile', to: '/account' },
+        { icon: <Store size={17} />, label: 'Dashboard', to: '/seller/dashboard' },
+        { icon: <PlusCircle size={17} />, label: 'Add Property', to: '/dashboard/properties/new' },
       ],
+    },
+    {
+      section: 'Listings',
+      links: [
+        { icon: <Building2 size={17} />, label: 'My Properties', to: '/seller/properties' },
+        { icon: <Compass size={17} />, label: 'Public Parcels', to: '/properties' },
+      ],
+    },
+    {
+      section: 'Sales & Growth',
+      links: [
+        {
+          icon: <MessageSquare size={17} />,
+          label: 'Buyer Inquiries',
+          to: '/seller/inquiries',
+          badge: unreadMessages > 0 ? unreadMessages : undefined,
+        },
+        { icon: <TrendingUp size={17} />, label: 'Top Performing', to: '/seller/top-performing' },
+        { icon: <Tag size={17} />, label: 'Pricing Plans', to: '/seller/pricing' },
+      ],
+    },
+    {
+      section: 'Account',
+      links: [{ icon: <User size={17} />, label: 'Account Profile', to: '/account' }],
     },
   ];
 
   const adminLinks = [
     {
-      section: 'Analytics',
+      section: 'Analytics & Users',
       links: [
-        { icon: <LayoutDashboard size={18} />, label: 'Dashboard', to: '/admin/dashboard' },
-        { icon: <Users size={18} />, label: 'User Management', to: '/admin/users' },
-        { icon: <Flag size={18} />, label: 'Reported Content', to: '/admin/reported-content' },
-        { icon: <Trophy size={18} />, label: 'Top Agents', to: '/admin/top-agents' },
-        { icon: <MessageSquare size={18} />, label: 'Messages', to: '/admin/messages' },
+        { icon: <LayoutDashboard size={17} />, label: 'Dashboard', to: '/admin/dashboard' },
+        { icon: <Users size={17} />, label: 'User Management', to: '/admin/users' },
+        { icon: <Flag size={17} />, label: 'Reported Content', to: '/admin/reported-content' },
+        { icon: <Trophy size={17} />, label: 'Top Agents', to: '/admin/top-agents' },
+        { icon: <MessageSquare size={17} />, label: 'Messages', to: '/admin/messages' },
       ],
     },
     {
-      section: 'Platform Data',
+      section: 'Platform Inventory',
       links: [
-        { icon: <Building2 size={18} />, label: 'All Properties', to: '/admin/properties' },
-        { icon: <Wallet size={18} />, label: 'Revenue & Plans', to: '/admin/revenue' },
-        { icon: <CheckCheck size={18} />, label: 'Audit Trail', to: '/admin/audit-logs' },
+        { icon: <Building2 size={17} />, label: 'All Properties', to: '/admin/properties' },
+        { icon: <Wallet size={17} />, label: 'Revenue & Plans', to: '/admin/revenue' },
+        { icon: <CheckCheck size={17} />, label: 'Audit Trail', to: '/admin/audit-logs' },
       ],
     },
     {
       section: 'System',
       links: [
-        { icon: <Settings size={18} />, label: 'Settings & Config', to: '/admin/settings' },
-        { icon: <User size={18} />, label: 'Account Profile', to: '/account' },
+        { icon: <Settings size={17} />, label: 'Settings & Config', to: '/admin/settings' },
+        { icon: <User size={17} />, label: 'Account Profile', to: '/account' },
       ],
     },
   ];
@@ -259,42 +392,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       section: 'Management',
       links: [
-        { icon: <LayoutDashboard size={18} />, label: 'Dashboard', to: '/admin/sub-dashboard' },
-        { icon: <Users size={18} />, label: 'User Management', to: '/admin/users' },
-        { icon: <Flag size={18} />, label: 'Reported Content', to: '/admin/reported-content' },
-        { icon: <Trophy size={18} />, label: 'Top Agents', to: '/admin/top-agents' },
-        { icon: <MessageSquare size={18} />, label: 'Messages', to: '/admin/messages' },
+        { icon: <LayoutDashboard size={17} />, label: 'Dashboard', to: '/admin/sub-dashboard' },
+        { icon: <Users size={17} />, label: 'User Management', to: '/admin/users' },
+        { icon: <Flag size={17} />, label: 'Reported Content', to: '/admin/reported-content' },
+        { icon: <Trophy size={17} />, label: 'Top Agents', to: '/admin/top-agents' },
+        { icon: <MessageSquare size={17} />, label: 'Messages', to: '/admin/messages' },
       ],
     },
     {
       section: 'Data',
       links: [
-        { icon: <Building2 size={18} />, label: 'Properties', to: '/admin/properties' },
-        { icon: <CheckCheck size={18} />, label: 'Audit Trail', to: '/admin/audit-logs' },
+        { icon: <Building2 size={17} />, label: 'Properties', to: '/admin/properties' },
+        { icon: <CheckCheck size={17} />, label: 'Audit Trail', to: '/admin/audit-logs' },
       ],
     },
     {
       section: 'Account',
-      links: [
-        { icon: <User size={18} />, label: 'Account Profile', to: '/account' },
-      ],
-    },
-  ];
-
-  const buyerLinks = [
-    {
-      section: 'Main',
-      links: [
-        { icon: <LayoutDashboard size={18} />, label: 'Overview', to: '/dashboard' },
-        { icon: <Heart size={18} />, label: 'Favorites', to: '/favorites' },
-        { icon: <MessageSquare size={18} />, label: 'Messages', to: '/messages' },
-      ],
-    },
-    {
-      section: 'Account',
-      links: [
-        { icon: <User size={18} />, label: 'Account Profile', to: '/account' },
-      ],
+      links: [{ icon: <User size={17} />, label: 'Account Profile', to: '/account' }],
     },
   ];
 
@@ -308,10 +422,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const links = getLinksForRole();
   const badge = ROLE_BADGE[role];
+  const notifCount = notifications.length;
 
   return (
     <>
-      {/* Backdrop/Overlay mobile */}
+      {/* Mobile Backdrop */}
       <div
         onClick={onClose}
         className={`fixed inset-0 bg-slate-950/60 backdrop-blur-md z-40 lg:hidden transition-opacity duration-300 ${
@@ -319,19 +434,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       />
 
-      {/* Sidebar Panel */}
+      {/* The Single Unified Sidebar */}
       <aside
         className={`
-        fixed inset-y-0 left-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between h-full
+        fixed inset-y-0 left-0 z-50 bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between h-full
         transition-all duration-300 ease-in-out
-        lg:relative lg:translate-x-0 lg:z-0 flex-shrink-0 shadow-lg lg:shadow-none
+        lg:relative lg:translate-x-0 lg:z-0 flex-shrink-0 shadow-xl lg:shadow-none
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         ${isCollapsed ? 'lg:w-20 w-64' : 'w-64'}
       `}
       >
         <div className="flex flex-col h-full min-h-0">
-
-          {/* Header / Logo + Collapse Toggle */}
+          {/* 1. Header / Logo + Collapse Toggle */}
           <div
             className={`p-3.5 flex items-center ${
               isCollapsed ? 'justify-center' : 'justify-between'
@@ -367,14 +481,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Mobile close button */}
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl lg:hidden flex-shrink-0"
+              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl lg:hidden flex-shrink-0 cursor-pointer"
               aria-label="Close menu"
             >
               <X size={18} />
             </button>
           </div>
 
-          {/* Role badge */}
+          {/* 2. Role Portal Badge */}
           {badge && (
             <div className={`px-3 pb-2 pt-0.5 ${isCollapsed ? 'flex justify-center' : ''}`}>
               {isCollapsed ? (
@@ -387,7 +501,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </Tooltip>
               ) : (
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badge.className}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${badge.className}`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                   {badge.label}
@@ -396,11 +510,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
-          {/* Quick Actions & Utilities migrated from Topbar */}
+          {/* 3. Global Quick Search */}
+          <div className="px-2.5 mb-2">
+            {isCollapsed ? (
+              <div className="flex justify-center">
+                <Tooltip position="right" variant="brand" content="Search Land Parcels (Click to expand)">
+                  <button
+                    type="button"
+                    onClick={handleToggle}
+                    className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-[#1B395F] dark:hover:text-[#54B5BB] flex items-center justify-center transition-colors"
+                  >
+                    <Search size={16} />
+                  </button>
+                </Tooltip>
+              </div>
+            ) : (
+              <form onSubmit={handleSearch} className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search verified land..."
+                  className="w-full pl-8 pr-3 py-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#54B5BB]"
+                />
+              </form>
+            )}
+          </div>
+
+          {/* 4. Action Button (Add Land or Browse) */}
           <div className="px-2 mb-2">
-            {(isSeller || isAdmin) && (
+            {isSeller || isAdmin ? (
               isCollapsed ? (
-                <div className="flex justify-center mb-2">
+                <div className="flex justify-center mb-1">
                   <Tooltip position="right" variant="brand" content="Add Land Parcel">
                     <Link
                       to="/dashboard/properties/new"
@@ -413,17 +555,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ) : (
                 <Link
                   to="/dashboard/properties/new"
-                  className="w-full mb-2.5 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#1B395F] to-[#54B5BB] text-white font-bold text-xs shadow-xs hover:opacity-95 transition-all"
+                  className="w-full mb-1.5 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#1B395F] to-[#54B5BB] text-white font-bold text-xs shadow-xs hover:opacity-95 transition-all"
                 >
                   <PlusCircle size={15} />
                   <span>Add Land Parcel</span>
                 </Link>
               )
+            ) : (
+              isCollapsed ? (
+                <div className="flex justify-center mb-1">
+                  <Tooltip position="right" variant="brand" content="Browse Parcels on Map">
+                    <Link
+                      to="/properties"
+                      className="w-10 h-10 flex items-center justify-center rounded-2xl bg-gradient-to-r from-[#1B395F] to-[#54B5BB] text-white shadow-xs hover:opacity-95 transition-opacity"
+                    >
+                      <Compass size={18} />
+                    </Link>
+                  </Tooltip>
+                </div>
+              ) : (
+                <Link
+                  to="/properties"
+                  className="w-full mb-1.5 flex items-center justify-center gap-2 py-2 px-3 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-[#1B395F] dark:text-teal-300 font-bold text-xs hover:bg-teal-100/70 transition-all"
+                >
+                  <Compass size={15} className="text-[#54B5BB]" />
+                  <span>Explore Rwanda Map</span>
+                </Link>
+              )
             )}
+          </div>
 
+          {/* 5. Utility Bar: Currency, Theme, Notifications & Marketplace */}
+          <div className="px-2 mb-2 relative" ref={notifRef}>
             {isCollapsed ? (
               <div className="flex flex-col items-center gap-1.5 py-1">
-                <Tooltip position="right" variant="brand" content={`Currency: ${currency} (Click to switch)`}>
+                <Tooltip position="right" variant="brand" content={`Currency: ${currency} (Switch)`}>
                   <button
                     type="button"
                     onClick={toggleCurrency}
@@ -432,7 +598,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {currency === 'RWF' ? 'RWF' : '$'}
                   </button>
                 </Tooltip>
-                <Tooltip position="right" variant="brand" content={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+
+                <Tooltip position="right" variant="brand" content={isDark ? 'Switch to Light' : 'Switch to Dark'}>
                   <button
                     type="button"
                     onClick={toggleTheme}
@@ -441,9 +608,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} />}
                   </button>
                 </Tooltip>
-                <Tooltip position="right" variant="brand" content="Browse Public Marketplace">
+
+                <Tooltip position="right" variant="brand" content="Notifications">
+                  <button
+                    type="button"
+                    onClick={() => setIsNotifOpen((v) => !v)}
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors relative"
+                  >
+                    <Bell size={14} />
+                    {notifCount > 0 && (
+                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500" />
+                    )}
+                  </button>
+                </Tooltip>
+
+                <Tooltip position="right" variant="brand" content="Open Public Marketplace">
                   <Link
-                    to="/properties"
+                    to="/"
+                    target="_blank"
                     className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                   >
                     <ExternalLink size={14} />
@@ -452,14 +634,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             ) : (
               <div className="p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl flex items-center justify-between gap-1 text-xs">
+                {/* Currency Switcher */}
                 <button
                   type="button"
                   onClick={toggleCurrency}
-                  className="flex-1 py-1.5 px-2 rounded-xl text-center font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
+                  className="flex-1 py-1 px-2 rounded-xl text-center font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
                   title="Switch Currency (RWF / USD)"
                 >
                   {currency}
                 </button>
+
+                {/* Theme Toggle */}
                 <button
                   type="button"
                   onClick={toggleTheme}
@@ -468,8 +653,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   {isDark ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-slate-600" />}
                 </button>
+
+                {/* Notifications Bell */}
+                <button
+                  type="button"
+                  onClick={() => setIsNotifOpen((v) => !v)}
+                  className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs relative cursor-pointer"
+                  title="View Notifications"
+                >
+                  <Bell size={15} />
+                  {notifCount > 0 && (
+                    <span className="absolute 1 top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">
+                      {notifCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* Public Site Link */}
                 <Link
-                  to="/properties"
+                  to="/"
+                  target="_blank"
                   className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs"
                   title="Browse Public Marketplace"
                 >
@@ -477,10 +680,59 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </Link>
               </div>
             )}
+
+            {/* Interactive Notifications Popover */}
+            {isNotifOpen && (
+              <div
+                className={`absolute ${
+                  isCollapsed ? 'left-full top-0 ml-2' : 'left-0 top-full mt-2'
+                } w-72 sm:w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-3 z-50 overflow-hidden animate-in fade-in duration-200`}
+              >
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-1.5">
+                    <Bell size={14} className="text-[#54B5BB]" />
+                    <span className="text-xs font-bold text-slate-800 dark:text-white">
+                      Notifications
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    {notifCount} new
+                  </span>
+                </div>
+
+                <div className="py-2 space-y-2 max-h-56 overflow-y-auto custom-scrollbar">
+                  {notifications.length === 0 ? (
+                    <div className="py-6 text-center text-xs text-slate-400">
+                      No unread alerts at the moment.
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 text-xs space-y-1 relative"
+                      >
+                        <button
+                          onClick={() => dismissNotification(n.id)}
+                          className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-600"
+                        >
+                          <X size={12} />
+                        </button>
+                        <p className="font-bold text-slate-800 dark:text-white pr-4">
+                          {n.listing_title || 'System Notification'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {n.buyer_name ? `From: ${n.buyer_name}` : n.snippet}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Navigation Links */}
-          <div className="px-2 space-y-4 overflow-y-auto flex-1 custom-scrollbar pb-4 pt-1">
+          {/* 6. Navigation Sections */}
+          <div className="px-2 space-y-3 overflow-y-auto flex-1 custom-scrollbar pb-3 pt-1">
             {links.map((section, index) => (
               <SidebarSection
                 key={index}
@@ -491,8 +743,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ))}
           </div>
 
-          {/* User Profile Footer */}
-          <div className="border-t border-slate-200/80 dark:border-slate-800 p-2">
+          {/* 7. Unified User Profile & Sign Out Footer */}
+          <div className="border-t border-slate-200/80 dark:border-slate-800 p-2 shrink-0">
             {isCollapsed ? (
               <div className="flex flex-col items-center gap-2 py-1">
                 <Tooltip
@@ -514,10 +766,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </Link>
                 </Tooltip>
 
+                <Tooltip position="right" variant="dark" content="Sign Out">
+                  <button
+                    onClick={handleSignOut}
+                    className="p-2 text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                  >
+                    <LogOut size={16} />
+                  </button>
+                </Tooltip>
+
                 <Tooltip position="right" variant="dark" content="Expand Sidebar">
                   <button
                     onClick={handleToggle}
-                    className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   >
                     <ChevronRight size={15} />
                   </button>
@@ -527,28 +788,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="space-y-2">
                 <Link
                   to="/account"
-                  className="p-2.5 rounded-2xl flex items-center gap-3 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors group"
+                  className="p-2 rounded-2xl flex items-center gap-2.5 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors group"
                 >
                   <div className="relative flex-shrink-0">
-                    <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="md" />
+                    <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="sm" />
                     <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
                   </div>
                   <div className="overflow-hidden min-w-0 flex-1">
                     <h4 className="text-xs font-bold text-slate-800 dark:text-white truncate group-hover:text-brand-primary dark:group-hover:text-teal-400 transition-colors">
                       {user?.fullName ?? 'User'}
                     </h4>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{user?.email ?? ''}</p>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{user?.email ?? ''}</p>
                   </div>
                 </Link>
 
-                <div className="flex items-center justify-between px-2 pt-1">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Compact view
-                  </span>
+                <div className="flex items-center justify-between px-1 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <LogOut size={13} />
+                    <span>Sign Out</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleToggle}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-brand-primary dark:hover:text-[#54B5BB] rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-brand-primary dark:hover:text-[#54B5BB] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     <ChevronLeft size={13} /> Collapse
                   </button>

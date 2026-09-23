@@ -175,20 +175,9 @@ export const Topbar: React.FC<TopbarProps> = ({
             </span>
           </Link>
 
-          {/* Breadcrumbs / Page context */}
-          <div className="hidden sm:flex items-center gap-2 min-w-0 border-l border-slate-200 dark:border-slate-800 pl-3">
-            <span className="text-xs font-semibold text-slate-400 dark:text-slate-400 truncate">
-              {breadcrumb.section}
-            </span>
-            <span className="text-slate-300 dark:text-slate-600 text-xs">/</span>
-            <span className="text-xs font-extrabold text-[#1B395F] dark:text-[#54B5BB] truncate">
-              {breadcrumb.page}
-            </span>
-          </div>
-
           {/* Quick Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative max-w-xs lg:max-w-sm w-full ml-2">
-            <Search size={14} className="absolute left-3 text-slate-400 pointer-events-none" />
+          <form onSubmit={handleSearchSubmit} className="hidden sm:flex items-center relative max-w-sm lg:max-w-md w-full">
+            <Search size={14} className="absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}

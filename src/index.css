@@ -11,6 +11,7 @@ html {
   font-optical-sizing: auto;
   overflow-x: hidden;
   max-width: 100vw;
+  height: 100%;
 }
 
 body {
@@ -18,6 +19,15 @@ body {
   font-optical-sizing: auto;
   overflow-x: hidden;
   max-width: 100vw;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 @import "tailwindcss";
@@ -178,6 +188,20 @@ body {
   }
   100% {
     transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.search-target-pulse {
+  animation: search-target-ripple 1.8s infinite ease-out;
+}
+@keyframes search-target-ripple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
     opacity: 0;
   }
 }

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, createContext, useContext } from 'react';
-import { Outlet } from 'react-router-dom';
-import Topbar from './Topbar';
+import { Outlet, Link } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ImpersonationBanner } from './ImpersonationBanner';
 import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
+import GWLandLogo from '@/components/ui/GWLandLogo';
 
 interface DashboardLayoutContextType {
   sidebarOpen: boolean;
@@ -76,7 +77,7 @@ export const DashboardLayout: React.FC = () => {
         toggleSidebarCollapse,
       }}
     >
-      <div className="flex h-screen w-full max-w-[100vw] bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
+      <div className="flex h-full min-h-0 w-full max-w-[100vw] bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
         {/* Collapsible Sidebar */}
         <Sidebar
           isOpen={sidebarOpen}
@@ -88,11 +89,24 @@ export const DashboardLayout: React.FC = () => {
         {/* Main Content Area */}
         <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
           <ImpersonationBanner />
-          <Topbar
-            onToggleMobileSidebar={() => setSidebarOpen((v) => !v)}
-            onToggleCollapseSidebar={toggleSidebarCollapse}
-            isSidebarCollapsed={sidebarCollapsed}
-          />
+
+          {/* Minimal Mobile Header (Only visible on mobile screens where sidebar is hidden) */}
+          <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="p-2 -ml-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer"
+              aria-label="Open sidebar"
+            >
+              <Menu size={22} />
+            </button>
+            <Link to="/" className="flex items-center gap-2">
+              <GWLandLogo className="h-7 w-auto" />
+              <span className="text-base font-black text-[#1B395F] dark:text-white">
+                GW<span className="text-[#54B5BB]">LAND</span>
+              </span>
+            </Link>
+            <div className="w-8" />
+          </div>
 
           <main className="flex-1 overflow-y-auto overflow-x-hidden bg-brand-bg dark:bg-slate-950 min-w-0 w-full transition-colors duration-200">
             <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 lg:py-6">

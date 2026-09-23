@@ -20,6 +20,8 @@ const messagesRoutes = require('./server/routes/messages.routes');
 const miscRoutes = require('./server/routes/misc.routes');
 const favoritesRoutes = require('./server/routes/favorites.routes');
 const paymentsRoutes = require('./server/routes/payments.routes');
+const offersRoutes = require('./server/routes/offers.routes');
+const valuationRoutes = require('./server/routes/valuation.routes');
 const { initWebSocket } = require('./server/services/websocket.service');
 
 async function startServer() {
@@ -36,7 +38,11 @@ async function startServer() {
     })
   );
   app.use(cors());
-  app.use(morgan('dev'));
+  app.use(
+    morgan('dev', {
+      skip: (req) => !req.originalUrl.startsWith('/api'),
+    })
+  );
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
@@ -52,6 +58,8 @@ async function startServer() {
   app.use('/api/messages', messagesRoutes);
   app.use('/api/favorites', favoritesRoutes);
   app.use('/api/payments', paymentsRoutes);
+  app.use('/api/offers', offersRoutes);
+  app.use('/api/valuation', valuationRoutes);
   app.use('/api', miscRoutes);
 
   // Health checks

@@ -17,6 +17,9 @@ import { VirtualTour360Viewer } from '@/components/properties/VirtualTour360View
 import { PropertyDetailsSkeleton } from '@/components/properties/PropertySkeletons';
 import { SiteVisitModal } from '@/components/dashboard/SiteVisitModal';
 import { MortgageCalculatorModal } from '@/components/dashboard/MortgageCalculatorModal';
+import { CadastralDueDiligenceShield } from '@/components/properties/CadastralDueDiligenceShield';
+import { MobileStickyTransactionBar } from '@/components/properties/MobileStickyTransactionBar';
+import { useCompare } from '@/context/CompareContext';
 import * as listingsApi from '@/api/listings';
 import * as miscApi from '@/api/misc';
 import { ApiError } from '@/api/client';
@@ -49,6 +52,7 @@ const REPORT_REASONS: { value: ReportReasonCategory; labelKey: string }[] = [
 export const PropertyDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
+  const { addToCompare, removeFromCompare, isInCompare, setIsCompareDrawerOpen } = useCompare();
   const [property, setProperty] = useState<PropertyDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -307,59 +311,63 @@ export const PropertyDetailsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Rwandan Land Authority UPI & Verification Badge */}
-                    {property.upi && (
-                      <div className="mb-6 p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold ${
-                            property.upiVerified ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
-                          }`}>
-                            <ShieldCheck size={18} />
-                          </div>
-                          <div>
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              National Land Authority UPI
-                            </span>
-                            <span className="font-mono text-sm font-extrabold text-slate-800 dark:text-white">
-                              {property.upi}
-                            </span>
-                          </div>
-                        </div>
+                    {/* Comprehensive Rwanda Cadastral Due Diligence & Tenure Shield */}
+                    <div className="mb-6">
+                      <CadastralDueDiligenceShield property={property} />
+                    </div>
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={handleCopyUpi}
-                            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                          >
-                            {copiedUpi ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                            {copiedUpi ? 'Copied!' : 'Copy UPI'}
-                          </button>
-                          {property.upiVerified && (
-                            <span className="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">
-                              ✓ Registry Verified
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Action Bar (Site Visit + Loan Estimator) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                    {/* Action Bar (Site Visit + Loan Estimator + Compare) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
                       <button
                         onClick={() => setSiteVisitOpen(true)}
-                        className="py-3 px-4 rounded-2xl text-xs font-extrabold text-white shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all hover:opacity-95"
-                        style={{ background: 'linear-gradient(135deg, #1B395F 0%, #54B5BB 100%)' }}
+                        className="py-3 px-4 rounded-xl text-xs font-bold text-white shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all bg-gradient-to-r from-[#0E2038] to-[#163860] hover:opacity-95"
                       >
-                        <Calendar size={16} />
-                        <span>Schedule Land Site Visit</span>
+                        <Calendar size={15} />
+                        <span>Schedule Site Visit</span>
                       </button>
 
                       <button
                         onClick={() => setMortgageOpen(true)}
-                        className="py-3 px-4 rounded-2xl text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                        className="py-3 px-4 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center gap-2 cursor-pointer transition-all"
                       >
-                        <Calculator size={16} className="text-teal-600" />
-                        <span>Calculate Loan &amp; Down Payment</span>
+                        <Calculator size={15} className="text-teal-600" />
+                        <span>Calculate Loan</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          if (isInCompare(property.id)) {
+                            setIsCompareDrawerOpen(true);
+                          } else {
+                            addToCompare({
+                              id: property.id,
+                              slug: property.slug,
+                              title: property.title,
+                              price: property.price,
+                              price_rwf: property.price,
+                              price_usd: property.priceUsd,
+                              location: property.location,
+                              sizeValue: property.sizeValue,
+                              sizeUnit: property.sizeUnit,
+                              imageUrl: property.imageUrl || property.images?.[0],
+                              upi: property.upi,
+                              zoning: property.landUse,
+                              tenureType: property.tenureType,
+                              hasRoadAccess: property.hasRoadAccess,
+                              hasWater: property.hasWater,
+                              hasElectricity: property.hasElectricity,
+                            });
+                            setIsCompareDrawerOpen(true);
+                          }
+                        }}
+                        className={`py-3 px-4 rounded-xl text-xs font-bold border shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                          isInCompare(property.id)
+                            ? 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border-teal-300 dark:border-teal-700'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <ArrowRightLeft size={15} className="text-teal-600" />
+                        <span>{isInCompare(property.id) ? 'View in Comparison Matrix' : 'Compare Plot'}</span>
                       </button>
                     </div>
 
@@ -598,6 +606,12 @@ export const PropertyDetailsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Mobile Sticky Transaction Bar */}
+      <MobileStickyTransactionBar
+        property={property}
+        onOpenSiteVisit={() => setSiteVisitOpen(true)}
+      />
     </>
   );
 };

@@ -46,6 +46,8 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { FavoritesProvider } from '@/components/favorites/FavoritesContext';
 import { RealtimeProvider } from '@/context/RealtimeContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { CompareProvider } from '@/context/CompareContext';
+import { CompareFloatingBar } from '@/components/properties/CompareFloatingBar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { GlobalNavigationShortcuts } from '@/components/navigation/GlobalNavigationShortcuts';
 import { OfflineIndicator } from '@/components/pwa/OfflineIndicator';
@@ -106,7 +108,7 @@ const AnimatedAppRoutes: React.FC = () => {
         initial="initial"
         animate="animate"
         exit="exit"
-        className="w-full flex-1 flex flex-col min-h-screen"
+        className="w-full flex-1 flex flex-col min-h-full h-full"
       >
         <Routes location={location}>
           {/* PUBLIC PAGES */}
@@ -194,14 +196,17 @@ const App: React.FC = () => {
       <ThemeProvider>
         <AuthProvider>
           <FavoritesProvider>
-            <RealtimeProvider>
-              <BrowserRouter>
-                <ScrollToTopOnNavigate />
-                <GlobalNavigationShortcuts />
-                <OfflineIndicator />
-                <AnimatedAppRoutes />
-              </BrowserRouter>
-            </RealtimeProvider>
+            <CompareProvider>
+              <RealtimeProvider>
+                <BrowserRouter>
+                  <ScrollToTopOnNavigate />
+                  <GlobalNavigationShortcuts />
+                  <OfflineIndicator />
+                  <CompareFloatingBar />
+                  <AnimatedAppRoutes />
+                </BrowserRouter>
+              </RealtimeProvider>
+            </CompareProvider>
           </FavoritesProvider>
         </AuthProvider>
       </ThemeProvider>

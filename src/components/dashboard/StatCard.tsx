@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ArrowDownRight, TrendingUp, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
 
 export interface StatCardProps {
   title: string;
@@ -16,48 +16,41 @@ export interface StatCardProps {
   comparisonLabel?: string;
 }
 
-const ACCENT_STYLES = {
+const ACCENT_STYLES: Record<string, { iconBg: string; borderAccent: string; activeRing: string }> = {
   navy: {
-    iconBg: 'bg-[#1B395F]/10 text-[#1B395F] border-[#1B395F]/20',
-    topBorder: 'bg-[#1B395F]',
-    hoverBorder: 'group-hover:border-[#1B395F]/40',
-    glow: 'group-hover:shadow-[#1B395F]/5',
+    iconBg: 'bg-[#0E2038]/5 text-[#0E2038] dark:bg-sky-500/10 dark:text-sky-300 border-slate-200/80 dark:border-slate-700/60',
+    borderAccent: 'group-hover:border-[#0E2038]/40 dark:group-hover:border-sky-500/40',
+    activeRing: 'ring-2 ring-[#0E2038] dark:ring-sky-400',
   },
   teal: {
-    iconBg: 'bg-[#54B5BB]/15 text-[#3FA2A8] border-[#54B5BB]/30',
-    topBorder: 'bg-[#54B5BB]',
-    hoverBorder: 'group-hover:border-[#54B5BB]/40',
-    glow: 'group-hover:shadow-[#54B5BB]/10',
+    iconBg: 'bg-teal-500/10 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300 border-teal-200/60 dark:border-teal-800/50',
+    borderAccent: 'group-hover:border-teal-500/40 dark:group-hover:border-teal-400/40',
+    activeRing: 'ring-2 ring-teal-500',
   },
   emerald: {
-    iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-200/60',
-    topBorder: 'bg-emerald-500',
-    hoverBorder: 'group-hover:border-emerald-500/40',
-    glow: 'group-hover:shadow-emerald-500/5',
+    iconBg: 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/50',
+    borderAccent: 'group-hover:border-emerald-500/40 dark:group-hover:border-emerald-400/40',
+    activeRing: 'ring-2 ring-emerald-500',
   },
   amber: {
-    iconBg: 'bg-amber-50 text-amber-600 border-amber-200/60',
-    topBorder: 'bg-amber-500',
-    hoverBorder: 'group-hover:border-amber-500/40',
-    glow: 'group-hover:shadow-amber-500/5',
+    iconBg: 'bg-amber-500/10 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/50',
+    borderAccent: 'group-hover:border-amber-500/40 dark:group-hover:border-amber-400/40',
+    activeRing: 'ring-2 ring-amber-500',
   },
   indigo: {
-    iconBg: 'bg-indigo-50 text-indigo-600 border-indigo-200/60',
-    topBorder: 'bg-indigo-600',
-    hoverBorder: 'group-hover:border-indigo-500/40',
-    glow: 'group-hover:shadow-indigo-500/5',
+    iconBg: 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/50',
+    borderAccent: 'group-hover:border-indigo-500/40 dark:group-hover:border-indigo-400/40',
+    activeRing: 'ring-2 ring-indigo-500',
   },
   cyan: {
-    iconBg: 'bg-cyan-50 text-cyan-600 border-cyan-200/60',
-    topBorder: 'bg-cyan-500',
-    hoverBorder: 'group-hover:border-cyan-500/40',
-    glow: 'group-hover:shadow-cyan-500/5',
+    iconBg: 'bg-cyan-500/10 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300 border-cyan-200/60 dark:border-cyan-800/50',
+    borderAccent: 'group-hover:border-cyan-500/40 dark:group-hover:border-cyan-400/40',
+    activeRing: 'ring-2 ring-cyan-500',
   },
   purple: {
-    iconBg: 'bg-purple-50 text-purple-600 border-purple-200/60',
-    topBorder: 'bg-purple-600',
-    hoverBorder: 'group-hover:border-purple-500/40',
-    glow: 'group-hover:shadow-purple-500/5',
+    iconBg: 'bg-purple-500/10 text-purple-700 dark:bg-purple-400/10 dark:text-purple-300 border-purple-200/60 dark:border-purple-800/50',
+    borderAccent: 'group-hover:border-purple-500/40 dark:group-hover:border-purple-400/40',
+    activeRing: 'ring-2 ring-purple-500',
   },
 };
 
@@ -72,7 +65,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   accentGradient = 'navy',
   onClick,
   badgeText,
-  comparisonLabel = 'vs last month'
+  comparisonLabel = 'vs last month',
 }) => {
   const reduceMotion = useReducedMotion();
   const style = ACCENT_STYLES[accentGradient] || ACCENT_STYLES.navy;
@@ -80,61 +73,65 @@ export const StatCard: React.FC<StatCardProps> = ({
   return (
     <motion.div
       onClick={onClick}
-      whileHover={reduceMotion ? undefined : { y: -3, scale: 1.01 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-      className={`relative bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] hover:shadow-lg flex flex-col justify-between cursor-pointer group min-w-0 w-full min-h-[140px] transition-all duration-300 ${style.hoverBorder} ${
-        isActive ? 'ring-2 ring-[#54B5BB] shadow-md shadow-[#54B5BB]/10' : ''
-      }`}
+      whileHover={reduceMotion ? undefined : { y: -2 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+      className={`relative bg-white dark:bg-[#111A29] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md flex flex-col justify-between cursor-pointer group min-w-0 w-full min-h-[135px] transition-all duration-200 ${
+        style.borderAccent
+      } ${isActive ? style.activeRing : ''}`}
     >
-      {/* Subtle top indicator on hover */}
-      <div className={`absolute top-0 left-5 right-5 h-[2px] ${style.topBorder} opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full`} />
-
       {/* Header: Title & Icon Container */}
       <div className="flex items-start justify-between gap-3 w-full">
-        <div className="flex flex-col space-y-1 min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">
+        <div className="flex flex-col space-y-1.5 min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
             {title}
           </span>
-          <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-800 dark:text-white leading-tight truncate">
+          <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate tabular-nums">
             {value}
           </span>
         </div>
 
-        {/* Micro-badge icon container */}
-        <div className={`w-11 h-11 rounded-2xl border ${style.iconBg} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-sm`}>
+        {/* Micro icon container */}
+        <div
+          className={`w-10 h-10 rounded-xl border ${style.iconBg} flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105`}
+        >
           {icon}
         </div>
       </div>
 
-      {/* Footer: Trend chip / comparison or custom badge */}
-      {showSubtext ? (
-        <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800/80 w-full">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold">
-            <span
-              className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border text-[10.5px] ${
-                changeType === 'positive'
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800/50 font-bold'
-                  : changeType === 'negative'
-                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/50 font-bold'
-                  : 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700 font-semibold'
-              }`}
-            >
-              {changeType === 'positive' && <ArrowUpRight size={12} className="stroke-[2.5]" />}
-              {changeType === 'negative' && <ArrowDownRight size={12} className="stroke-[2.5]" />}
-              {change}
+      {/* Footer: Zero-Pill trend & comparison metadata */}
+      {showSubtext && (
+        <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 w-full text-xs">
+          <div className="flex items-center gap-1.5 font-semibold">
+            {changeType === 'positive' && (
+              <span className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 tabular-nums">
+                <ArrowUpRight size={13} className="stroke-[2.5]" />
+                {change}
+              </span>
+            )}
+            {changeType === 'negative' && (
+              <span className="flex items-center gap-0.5 text-rose-600 dark:text-rose-400 tabular-nums">
+                <ArrowDownRight size={13} className="stroke-[2.5]" />
+                {change}
+              </span>
+            )}
+            {changeType === 'neutral' && (
+              <span className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 tabular-nums">
+                <Minus size={13} />
+                {change}
+              </span>
+            )}
+            <span className="text-slate-400 dark:text-slate-500 font-normal">
+              · {comparisonLabel}
             </span>
-            <span className="text-slate-400 dark:text-slate-500 font-medium truncate">{comparisonLabel}</span>
           </div>
 
           {badgeText && (
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full truncate">
+            <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
               {badgeText}
             </span>
           )}
         </div>
-      ) : (
-        <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3" />
       )}
     </motion.div>
   );
