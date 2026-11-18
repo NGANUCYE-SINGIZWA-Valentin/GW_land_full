@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Container } from '@/components/ui/Container';
 import { BlogCard } from '@/components/ui/BlogCard';
-import { blogPosts, BlogPost } from '@/data/blog';
+import { blogPosts } from '@/data/blog';
 import { SEO } from '@/components/seo/SEO';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { Search, BookOpen, Calendar, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
+import { Search, BookOpen, Calendar } from 'lucide-react';
 import blogHeroImage from '@/assets/blog.jpg';
 
 const CATEGORIES = [
@@ -59,6 +59,14 @@ export const BlogPage: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-900/30 to-slate-950/70" />
 
         <Container className="relative z-10 text-center">
+          <BreadcrumbNav
+            variant="overlay"
+            className="mb-4 justify-center"
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Journal' },
+            ]}
+          />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white max-w-2xl mx-auto leading-tight mb-2 drop-shadow-md">
             GW Homes Real Estate Journal
           </h1>

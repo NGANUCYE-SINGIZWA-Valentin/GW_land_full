@@ -14,6 +14,8 @@ import {
 import { StatCard } from '@/components/dashboard/StatCard';
 import { MessagesList } from '@/components/dashboard/MessagesList';
 import { PropertyCard } from '@/components/ui/Card';
+import { PropertyGridSkeleton } from '@/components/properties/PropertySkeletons';
+import { StatGridSkeleton, MessagesListSkeleton } from '@/components/dashboard/DashboardSkeletons';
 import { PropertyCompareModal } from '@/components/dashboard/PropertyCompareModal';
 import { MortgageCalculatorModal } from '@/components/dashboard/MortgageCalculatorModal';
 import { SiteVisitModal } from '@/components/dashboard/SiteVisitModal';
@@ -84,10 +86,8 @@ export const BuyerDashboard: React.FC = () => {
   const filteredProperties = useMemo(() => {
     let list = allListings;
     if (selectedDistrict !== 'all') {
-      list = list.filter(
-        (p) =>
-          (p.location?.district || '').toLowerCase() ===
-          selectedDistrict.toLowerCase()
+      list = list.filter((p) =>
+        (p.location || '').toLowerCase().includes(selectedDistrict.toLowerCase())
       );
     }
     if (searchQuery.trim()) {
@@ -95,8 +95,8 @@ export const BuyerDashboard: React.FC = () => {
       list = list.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
-          (p.location?.district || '').toLowerCase().includes(q) ||
-          (p.location?.sector || '').toLowerCase().includes(q)
+          (p.location || '').toLowerCase().includes(q) ||
+          (p.landUse || '').toLowerCase().includes(q)
       );
     }
     return list;
@@ -199,34 +199,38 @@ export const BuyerDashboard: React.FC = () => {
       </div>
 
       {/* 2. Stat Cards with Tabular Numerals & Zero-Pill Design */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full min-w-0">
-        <StatCard
-          title="Active Inquiries"
-          value={String(conversations.length)}
-          accentGradient="teal"
-          icon={<MessageSquareText size={18} />}
-          onClick={() => navigate('/messages')}
-          comparisonLabel="seller conversations"
-        />
-        <StatCard
-          title="Unread Messages"
-          value={String(unread)}
-          changeType={unread > 0 ? 'positive' : 'neutral'}
-          change={unread > 0 ? `${unread} new` : 'All read'}
-          accentGradient="amber"
-          icon={<MessageSquareText size={18} />}
-          onClick={() => navigate('/messages')}
-          comparisonLabel="communications"
-        />
-        <StatCard
-          title="Saved Favorites"
-          value="4"
-          accentGradient="navy"
-          icon={<Heart size={18} />}
-          comparisonLabel="bookmarked parcels"
-          onClick={() => navigate('/favorites')}
-        />
-      </div>
+      {loading ? (
+        <StatGridSkeleton count={3} cols="grid-cols-1 sm:grid-cols-3" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full min-w-0">
+          <StatCard
+            title="Active Inquiries"
+            value={String(conversations.length)}
+            accentGradient="teal"
+            icon={<MessageSquareText size={18} />}
+            onClick={() => navigate('/messages')}
+            comparisonLabel="seller conversations"
+          />
+          <StatCard
+            title="Unread Messages"
+            value={String(unread)}
+            changeType={unread > 0 ? 'positive' : 'neutral'}
+            change={unread > 0 ? `${unread} new` : 'All read'}
+            accentGradient="amber"
+            icon={<MessageSquareText size={18} />}
+            onClick={() => navigate('/messages')}
+            comparisonLabel="communications"
+          />
+          <StatCard
+            title="Saved Favorites"
+            value="4"
+            accentGradient="navy"
+            icon={<Heart size={18} />}
+            comparisonLabel="bookmarked parcels"
+            onClick={() => navigate('/favorites')}
+          />
+        </div>
+      )}
 
       {/* 3. Rwandan Land Catalog Section with Clean Segmented Control */}
       <div className="w-full bg-white dark:bg-[#111A29] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
@@ -284,13 +288,12 @@ export const BuyerDashboard: React.FC = () => {
 
         {/* Listings Grid */}
         {loading ? (
-          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-56 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"
-              />
-            ))}
+          <div className="p-5">
+            <PropertyGridSkeleton
+              count={6}
+              size="sm"
+              columnsClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            />
           </div>
         ) : (filteredProperties || []).length === 0 ? (
           <div className="p-12 text-center text-xs text-slate-400 font-medium">
@@ -308,10 +311,14 @@ export const BuyerDashboard: React.FC = () => {
       {/* 4. Lower Two-Column Section: Inquiries & Concierge Services */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         <div className="h-full">
-          <MessagesList
-            messages={messages}
-            onViewAll={() => navigate('/messages')}
-          />
+          {loading ? (
+            <MessagesListSkeleton count={4} />
+          ) : (
+            <MessagesList
+              messages={messages}
+              onViewAll={() => navigate('/messages')}
+            />
+          )}
         </div>
 
         {/* Buyer Land Concierge Panel */}

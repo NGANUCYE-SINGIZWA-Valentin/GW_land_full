@@ -3,7 +3,6 @@ import { TableBlueprint, ColumnConfig } from '@/components/dashboard/TableBluepr
 import { DashboardButton } from '@/components/ui/DashboardButton';
 import { CheckCircle2, Clock, XCircle, Star, Repeat, Smartphone, CreditCard, Landmark, Info } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
-import { useNavigate } from 'react-router-dom';
 import * as paymentsApi from '@/api/payments';
 import * as listingsApi from '@/api/listings';
 import { ApiError } from '@/api/client';
@@ -31,7 +30,6 @@ interface PayModalState {
 }
 
 export const SellerPricing: React.FC = () => {
-    const navigate = useNavigate();
     const { formatCurrency } = useCurrency();
 
     const [plans, setPlans] = useState<PricingPlan[]>([]);

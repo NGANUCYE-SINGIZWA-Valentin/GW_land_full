@@ -4,6 +4,7 @@ import { PropertyCard } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { ArrowRight } from 'lucide-react';
+import { PublicPropertyCardSkeleton } from '@/components/properties/PropertySkeletons';
 import * as listingsApi from '@/api/listings';
 import { adaptListingSummary } from '@/utils/listingAdapters';
 import type { Property } from '@/types/property';
@@ -55,7 +56,7 @@ export const LatestListings: React.FC = () => {
           <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {loading
               ? Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-64 animate-pulse rounded-3xl bg-slate-200/70" />
+                  <PublicPropertyCardSkeleton key={i} />
                 ))
               : (properties || []).slice(0, 8).map((property) => (
                   <PropertyCard key={property.id} property={property} variant="public" />

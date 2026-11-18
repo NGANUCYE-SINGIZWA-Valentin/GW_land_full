@@ -22,11 +22,17 @@ import { FeaturedPropertiesGrid } from '@/components/dashboard/FeaturedPropertie
 import { DocumentVaultModal } from '@/components/dashboard/DocumentVaultModal';
 import { ChatModal } from '@/components/dashboard/ChatModal';
 import { DashboardButton } from '@/components/ui/DashboardButton';
+import {
+  StatGridSkeleton,
+  PropertyCompactListSkeleton,
+  TopPerformingListSkeleton,
+  MessagesListSkeleton,
+} from '@/components/dashboard/DashboardSkeletons';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import * as listingsApi from '@/api/listings';
 import * as messagesApi from '@/api/messages';
-import type { Listing, Conversation } from '@/api/types';
+import type { MyListing, Conversation } from '@/api/types';
 import { formatRelativeTime, initials } from '@/utils/format';
 import { exportToCSV } from '@/utils/ExportUtility';
 
@@ -34,8 +40,9 @@ export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { formatCurrency } = useCurrency();
-  const [listings, setListings] = useState<Listing[]>([]);
+  const [listings, setListings] = useState<MyListing[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isVaultOpen, setIsVaultOpen] = useState(false);
   const [chatUser, setChatUser] = useState<string | null>(null);
 
@@ -48,6 +55,7 @@ export const SellerDashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const loadData = () => {
+    setLoading(true);
     Promise.all([
       listingsApi.getMyListings(),
       messagesApi.getInbox(),
@@ -56,7 +64,8 @@ export const SellerDashboard: React.FC = () => {
         setListings(listingsRes?.listings || []);
         setConversations(inboxRes?.conversations || []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -68,7 +77,7 @@ export const SellerDashboard: React.FC = () => {
   const totalViews = listings.reduce((sum, l) => sum + (l.view_count || 0), 0);
   const unread = conversations.reduce((sum, c) => sum + Number(c.unread_count || 0), 0);
 
-  const priceLabel = (l: Listing) => {
+  const priceLabel = (l: MyListing) => {
     const rwf = l.price_rwf ?? 0;
     return formatCurrency(rwf);
   };
@@ -146,7 +155,7 @@ export const SellerDashboard: React.FC = () => {
       UPI: l.upi || 'N/A',
       District: l.district,
       Sector: l.sector,
-      Size_Sqm: l.size_sqm || 'N/A',
+      Size: l.size_value ? `${l.size_value} ${l.size_unit || 'sqm'}` : 'N/A',
       Price_RWF: l.price_rwf || 0,
       Status: l.status,
       Views: l.view_count || 0,
@@ -219,50 +228,54 @@ export const SellerDashboard: React.FC = () => {
       </div>
 
       {/* 2. Main KPI Stat Cards with Tabular Numerals */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full min-w-0">
-        <StatCard
-          title="Total Properties"
-          value={String(total)}
-          icon={<Layers size={18} />}
-          accentGradient="teal"
-          change="+15.2%"
-          comparisonLabel="portfolio count"
-          onClick={() => {
-            setStatusFilter('all');
-            const el = document.getElementById('seller-listings-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-        <StatCard
-          title="Live & Verified"
-          value={String(approved)}
-          icon={<CheckSquare size={18} />}
-          accentGradient="emerald"
-          comparisonLabel="active on site"
-          onClick={() => {
-            setStatusFilter('approved');
-            const el = document.getElementById('seller-listings-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-        <StatCard
-          title="Total Viewers"
-          value={totalViews.toLocaleString()}
-          icon={<Eye size={18} />}
-          accentGradient="navy"
-          change="+28.4%"
-          comparisonLabel="client impressions"
-        />
-        <StatCard
-          title="Active Leads"
-          value={String(conversations.length)}
-          icon={<MessageSquareText size={18} />}
-          accentGradient="amber"
-          badgeText={unread > 0 ? `${unread} unread` : undefined}
-          comparisonLabel="buyer conversations"
-          onClick={() => navigate('/messages')}
-        />
-      </div>
+      {loading ? (
+        <StatGridSkeleton count={4} cols="grid-cols-2 sm:grid-cols-4" />
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full min-w-0">
+          <StatCard
+            title="Total Properties"
+            value={String(total)}
+            icon={<Layers size={18} />}
+            accentGradient="teal"
+            change="+15.2%"
+            comparisonLabel="portfolio count"
+            onClick={() => {
+              setStatusFilter('all');
+              const el = document.getElementById('seller-listings-section');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+          <StatCard
+            title="Live & Verified"
+            value={String(approved)}
+            icon={<CheckSquare size={18} />}
+            accentGradient="emerald"
+            comparisonLabel="active on site"
+            onClick={() => {
+              setStatusFilter('approved');
+              const el = document.getElementById('seller-listings-section');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+          <StatCard
+            title="Total Viewers"
+            value={totalViews.toLocaleString()}
+            icon={<Eye size={18} />}
+            accentGradient="navy"
+            change="+28.4%"
+            comparisonLabel="client impressions"
+          />
+          <StatCard
+            title="Active Leads"
+            value={String(conversations.length)}
+            icon={<MessageSquareText size={18} />}
+            accentGradient="amber"
+            badgeText={unread > 0 ? `${unread} unread` : undefined}
+            comparisonLabel="buyer conversations"
+            onClick={() => navigate('/messages')}
+          />
+        </div>
+      )}
 
       {/* 3. Quick Land Valuation Estimator Tool */}
       <div className="p-5 rounded-2xl bg-white dark:bg-[#111A29] border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
@@ -383,6 +396,9 @@ export const SellerDashboard: React.FC = () => {
         </div>
 
         {/* Listings List with Clean High-Density Rows */}
+        {loading ? (
+          <PropertyCompactListSkeleton count={4} variant="compact" />
+        ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-800/80 border border-slate-100 dark:border-slate-800/80 rounded-xl overflow-hidden">
           {filteredListings.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-400 font-medium">
@@ -455,20 +471,28 @@ export const SellerDashboard: React.FC = () => {
             ))
           )}
         </div>
+        )}
       </div>
 
       {/* 5. Top Performing & Messages Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
-        <TopPerformingList
-          items={topListings}
-          onViewAll={() => navigate('/seller/properties')}
-        />
-        <MessagesList
-          messages={messages}
-          onViewAll={() => navigate('/seller/inquiries')}
-          onReply={(name) => setChatUser(name)}
-        />
-      </div>
+      {loading ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
+          <TopPerformingListSkeleton count={4} />
+          <MessagesListSkeleton count={4} />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
+          <TopPerformingList
+            items={topListings}
+            onViewAll={() => navigate('/seller/properties')}
+          />
+          <MessagesList
+            messages={messages}
+            onViewAll={() => navigate('/seller/inquiries')}
+            onReply={(name) => setChatUser(name)}
+          />
+        </div>
+      )}
 
       {/* 6. Lead Pipeline Kanban */}
       <LeadKanban />
@@ -487,7 +511,7 @@ export const SellerDashboard: React.FC = () => {
       <DocumentVaultModal
         isOpen={isVaultOpen}
         onClose={() => setIsVaultOpen(false)}
-        properties={listings.map((l) => ({ id: l.id, title: l.title }))}
+        propertyTitle={listings[0]?.title || 'Land Portfolio'}
       />
 
       {/* Chat Modal */}
@@ -495,8 +519,25 @@ export const SellerDashboard: React.FC = () => {
         <ChatModal
           isOpen={Boolean(chatUser)}
           onClose={() => setChatUser(null)}
-          recipientName={chatUser}
-        />
+          title={`Conversation with ${chatUser}`}
+          subtitle="Direct buyer inquiry"
+          footer={
+            <DashboardButton
+              variant="teal"
+              fullWidth
+              onClick={() => {
+                setChatUser(null);
+                navigate('/seller/inquiries');
+              }}
+            >
+              Open Inquiries Inbox
+            </DashboardButton>
+          }
+        >
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Continue your real-time conversation with <span className="font-bold">{chatUser}</span> in the Seller Inquiries inbox.
+          </p>
+        </ChatModal>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SEO } from '@/components/seo/SEO';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
 import { Container } from '@/components/ui/Container';
 import {
   ShieldCheck, Headset, MapPin,
@@ -122,6 +123,14 @@ export const AboutPage: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/20" />
 
         <div className="relative z-10 w-full max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-12 mx-auto text-center py-14 sm:py-20 md:py-24">
+          <BreadcrumbNav
+            variant="overlay"
+            className="mb-4 justify-center"
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'About Us' },
+            ]}
+          />
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight max-w-3xl mx-auto mb-3 sm:mb-4 antialiased">
             Redefining Real Estate Across <span className="text-brand-secondary">Rwanda</span>
           </h1>

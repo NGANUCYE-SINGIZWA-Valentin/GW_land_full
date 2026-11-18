@@ -50,6 +50,7 @@ import { CompareProvider } from '@/context/CompareContext';
 import { CompareFloatingBar } from '@/components/properties/CompareFloatingBar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { GlobalNavigationShortcuts } from '@/components/navigation/GlobalNavigationShortcuts';
+import { TopProgressBar } from '@/components/navigation/TopProgressBar';
 import { OfflineIndicator } from '@/components/pwa/OfflineIndicator';
 
 /**
@@ -65,7 +66,7 @@ const pageVariants = {
     y: 0,
     transition: {
       duration: 0.24,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
   exit: {
@@ -73,7 +74,7 @@ const pageVariants = {
     y: -6,
     transition: {
       duration: 0.16,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
 };
@@ -200,6 +201,7 @@ const App: React.FC = () => {
             <CompareProvider>
               <RealtimeProvider>
                 <BrowserRouter>
+                  <TopProgressBar />
                   <GlobalNavigationShortcuts />
                   <OfflineIndicator />
                   <CompareFloatingBar />

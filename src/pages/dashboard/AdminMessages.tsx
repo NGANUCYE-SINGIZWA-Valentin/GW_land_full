@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { TableBlueprint, ColumnConfig } from '@/components/dashboard/TableBlueprint';
 import { ChatModal } from '@/components/dashboard/ChatModal';
 import { Avatar } from '@/components/ui/Avatar';
-import { MessagesSquare, Users, Building2, CalendarDays, Eye, Shield, Sparkles } from 'lucide-react';
+import { MessagesSquare, Users, Building2, CalendarDays, Eye, Shield } from 'lucide-react';
 import * as adminApi from '@/api/admin';
 import type { AdminConversation, Message } from '@/api/types';
 import { formatRelativeTime } from '@/utils/format';

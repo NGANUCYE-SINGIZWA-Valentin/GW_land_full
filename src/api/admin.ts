@@ -90,8 +90,11 @@ export function deleteUser(id: string) {
   return apiRequest<{ message: string }>(`/admin/users/${id}`, { method: 'DELETE', auth: true });
 }
 
-export function getNotifications() {
-  return apiRequest<{ notifications: AdminNotification[] }>('/admin/notifications', { auth: true });
+export function getNotifications(options?: { silent?: boolean }) {
+  return apiRequest<{ notifications: AdminNotification[] }>('/admin/notifications', {
+    auth: true,
+    silent: options?.silent,
+  });
 }
 
 export function markNotificationRead(id: string) {

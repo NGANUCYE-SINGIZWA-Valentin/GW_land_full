@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Star, UserCheck, Flag, CheckSquare, ShieldAlert, Layers, Clock, Building2,
-  Search, CheckCircle2, XCircle, Eye, FileText, Filter, Sparkles, MapPin, Download, RefreshCw, ExternalLink
+  Star, UserCheck, Flag, CheckSquare, Clock,
+  Search, CheckCircle2, XCircle, Eye, Sparkles, MapPin, Download, RefreshCw, ExternalLink
 } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
 import { StatCard } from '@/components/dashboard/StatCard';
@@ -12,10 +12,9 @@ import { FeaturedPropertiesGrid } from '@/components/dashboard/FeaturedPropertie
 import { DashboardButton } from '@/components/ui/DashboardButton';
 import { DrawerBlueprint } from '@/components/dashboard/DrawerBlueprint';
 import {
-  StatCardSkeleton,
   StatGridSkeleton,
   PendingApprovalsCardSkeleton,
-  PropertyGridSkeleton,
+  PropertyCompactListSkeleton,
 } from '@/components/dashboard/DashboardSkeletons';
 import { exportToCSV } from '@/utils/ExportUtility';
 import * as adminApi from '@/api/admin';
@@ -63,7 +62,7 @@ export const SubAdminDashboard: React.FC = () => {
 
   const pendingUsers = (users || []).filter((u) => u.status === 'pending').length;
   const pendingListings = Number(analytics?.listings?.pending ?? (listings || []).filter(l => l.status === 'pending').length ?? 0) || 0;
-  const approvedListings = Number(analytics?.listings?.approved ?? (listings || []).filter(l => l.status === 'approved').length ?? 0) || 0;
+  const approvedListings = Number(analytics?.listings?.active ?? (listings || []).filter(l => l.status === 'approved').length ?? 0) || 0;
   const featuredCount = (listings || []).filter((l) => l.is_featured).length;
 
   const filteredListings = useMemo(() => {
@@ -367,23 +366,7 @@ export const SubAdminDashboard: React.FC = () => {
 
         {/* Listings List */}
         {loading ? (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden p-2 space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="p-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse shrink-0" />
-                  <div className="space-y-2">
-                    <div className="h-4 w-44 rounded-md bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-3 w-32 rounded-md bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <div className="h-8 w-20 rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                  <div className="h-8 w-8 rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <PropertyCompactListSkeleton count={5} />
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden">
             {(filteredListings || []).length === 0 ? (

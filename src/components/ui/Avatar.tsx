@@ -14,7 +14,7 @@ const PALETTE = [
 function colorFor(name?: string | null): string {
   const safeName = typeof name === 'string' ? name : '';
   let hash = 0;
-  for (let i = 0; i < safeName.length; i++) hash = safeName.charCodeAt(i) + ((hash << 5) - safeName);
+  for (let i = 0; i < safeName.length; i++) hash = safeName.charCodeAt(i) + ((hash << 5) - hash);
   return PALETTE[Math.abs(hash) % PALETTE.length];
 }
 

@@ -10,6 +10,7 @@ import { Container } from '@/components/ui/Container';
 import { PropertyCard } from '@/components/ui/Card';
 import { PropertyMap } from '@/components/public/PropertyMap';
 import { PropertyGridSkeleton } from '@/components/properties/PropertySkeletons';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { PropertiesNewsletter } from '@/components/ui/Newsletter';
 import { PRICE_RANGES, SIZE_RANGES } from '@/data/filters';
 import { useLocations } from '@/hooks/useLocations';
@@ -17,14 +18,8 @@ import * as listingsApi from '@/api/listings';
 import { adaptListingSummary } from '@/utils/listingAdapters';
 import type { Property, PropertyCategory } from '@/types/property';
 
-export const Highlight: React.FC<{ text?: string; query?: string }> = ({ text = '', query = '' }) => {
-  if (!text) return null;
-  if (!query || !query.trim()) return <>{text}</>;
-  const safeText = String(text);
-  const index = safeText.toLowerCase().indexOf(query.toLowerCase());
-  if (index === -1) return <>{safeText}</>;
-  return <>{safeText.slice(0, index)}<mark className="rounded bg-[#fff0df] px-0.5 text-[#b35b08]">{safeText.slice(index, index + query.length)}</mark>{safeText.slice(index + query.length)}</>;
-};
+import { Highlight } from '@/components/ui/Highlight';
+export { Highlight };
 
 interface FilterFormProps {
   textQuery: string;
@@ -358,8 +353,21 @@ export const PropertiesPage: React.FC = () => {
           <BreadcrumbNav
             items={[
               { label: 'Home', href: '/' },
-              { label: 'Properties', href: activeDistrictName ? '/properties' : undefined },
-              ...(activeDistrictName ? [{ label: activeDistrictName }] : []),
+              {
+                label: 'Properties',
+                href: activeDistrictName || featuredOnly ? '/properties' : undefined,
+                onClick: activeDistrictName || featuredOnly ? clearFilters : undefined,
+              },
+              ...(activeDistrictName
+                ? [
+                    {
+                      label: activeDistrictName,
+                      href: featuredOnly ? `/properties?district_id=${districtId}` : undefined,
+                      onClick: featuredOnly ? () => setFeaturedOnly(false) : undefined,
+                    },
+                  ]
+                : []),
+              ...(featuredOnly ? [{ label: 'Featured Parcels' }] : []),
             ]}
           />
         </div>
@@ -370,7 +378,9 @@ export const PropertiesPage: React.FC = () => {
               <h2 className="text-2xl font-extrabold text-[#0a1f44] dark:text-white md:text-3xl tracking-tight">
                 {t('properties.exploreTitle')}
               </h2>
-              {!loading && (
+              {loading ? (
+                <Skeleton className="mt-1.5 h-4 w-40 rounded-md" />
+              ) : (
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
                   <span>{t('properties.listingsFound', { count: total })}</span>
                   {displayProperties.length !== properties.length && (
@@ -490,7 +500,7 @@ export const PropertiesPage: React.FC = () => {
               {/* Properties Cards List (flows naturally with page so there is no nested vertical scrollbar) */}
               <div className="min-w-0">
                 {loading ? (
-                  <PropertyGridSkeleton count={4} />
+                  <PropertyGridSkeleton count={4} layout="split" />
                 ) : displayProperties.length ? (
                   <div className="space-y-4">
                     {displayProperties.map((property) => (
@@ -596,7 +606,15 @@ export const PropertiesPage: React.FC = () => {
                 </div>
 
                 {/* Horizontal Quick Preview Strip of Mapped Properties */}
-                {displayProperties.length > 0 && (
+                {loading ? (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <Skeleton className="h-4 w-32 rounded-md" />
+                      <Skeleton className="h-4 w-32 rounded-md" />
+                    </div>
+                    <PropertyGridSkeleton count={4} layout="horizontal" />
+                  </div>
+                ) : displayProperties.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
@@ -657,7 +675,9 @@ export const PropertiesPage: React.FC = () => {
               {/* Main Properties Grid */}
               <div className="min-w-0">
                 {/* Quick Map banner in Grid View */}
-                {properties.length > 0 && (
+                {loading ? (
+                  <Skeleton className="mb-5 h-[62px] w-full rounded-2xl" animation="wave" />
+                ) : properties.length > 0 && (
                   <div className="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-teal-50 dark:from-slate-800 dark:to-slate-800/80 border border-teal-100 dark:border-slate-700/60 flex items-center justify-between gap-3 shadow-xs">
                     <div className="flex items-center gap-2.5">
                       <div className="p-2 rounded-xl bg-gradient-to-br from-[#1B395F] to-[#54B5BB] text-white">

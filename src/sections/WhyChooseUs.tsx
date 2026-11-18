@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Container } from '@/components/ui/Container';
 import { Check, ArrowRight } from 'lucide-react';
-import { motion, useMotionValue, useTransform, animate, useInView } from 'framer-motion';
+import { animate, useInView } from 'framer-motion';
 
 const AnimatedCounter: React.FC<{ value: number; suffix?: string }> = ({ value, suffix = '' }) => {
   const ref = useRef<HTMLSpanElement>(null);

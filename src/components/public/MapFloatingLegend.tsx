@@ -11,6 +11,7 @@ import {
   CircleDot,
   Info,
   Sparkles,
+  Trees,
 } from 'lucide-react';
 import { PropertyCategory } from '../../types/property';
 import { CATEGORY_CONFIG, CATEGORY_KEYS } from '@/constants/propertyCategories';

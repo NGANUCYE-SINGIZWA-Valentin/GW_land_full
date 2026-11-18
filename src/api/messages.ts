@@ -9,8 +9,11 @@ export function getInbox() {
   return apiRequest<{ conversations: Conversation[] }>('/messages/inbox', { auth: true });
 }
 
-export function getUnreadCount() {
-  return apiRequest<{ unread_count: number }>('/messages/unread-count', { auth: true });
+export function getUnreadCount(options?: { silent?: boolean }) {
+  return apiRequest<{ unread_count: number }>('/messages/unread-count', {
+    auth: true,
+    silent: options?.silent,
+  });
 }
 
 export function getThread(otherUserId: string, listingId?: string) {

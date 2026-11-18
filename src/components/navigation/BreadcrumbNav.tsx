@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight, Home, MoreHorizontal } from 'lucide-react';
+import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
 
 export interface BreadcrumbItem {
   label: string;
   href?: string;
   icon?: React.ComponentType<{ size?: number; className?: string }>;
+  onClick?: () => void;
 }
 
 interface BreadcrumbNavProps {
   items?: BreadcrumbItem[];
   className?: string;
   showHomeIcon?: boolean;
+  variant?: 'default' | 'overlay';
 }
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -20,126 +23,267 @@ const ROUTE_LABELS: Record<string, string> = {
   'properties': 'Properties',
   'about': 'About Us',
   'contact': 'Contact Us',
-  'blog': 'Market Insights',
-  'privacy': 'Privacy Policy',
-  'terms': 'Terms of Service',
+  'blog': 'Journal',
+  'privacy-policy': 'Privacy Policy',
+  'terms-conditions': 'Terms & Conditions',
+  'unauthorized': 'Access Restricted',
   'login': 'Sign In',
   'register': 'Create Account',
   'forgot-password': 'Reset Password',
 
   // Buyer
-  'dashboard': 'My Dashboard',
+  'dashboard': 'Buyer Hub',
   'messages': 'Messages & Inquiries',
   'favorites': 'Saved Properties',
   'account': 'Account Settings',
 
   // Seller
   'seller': 'Seller Portal',
-  'properties/new': 'List New Property',
-  'inquiries': 'Client Inquiries',
-  'pricing': 'Subscription & Featured Ads',
-  'performance': 'Performance Analytics',
+  'inquiries': 'Buyer Inquiries',
+  'pricing': 'Boosts & Pricing',
+  'top-performing': 'Top Performing Listings',
 
   // Admin
-  'admin': 'Administration',
+  'admin': 'Admin Portal',
+  'sub-dashboard': 'Moderator Portal',
   'users': 'User Management',
   'audit-logs': 'System Audit Logs',
-  'reported': 'Reported Listings',
-  'revenue': 'Platform Revenue',
-  'agents': 'Agent Network',
-  'settings': 'System Settings',
+  'reported-content': 'Reported Listings',
+  'revenue': 'Revenue & Plans',
+  'top-agents': 'Top Performing Agents',
+  'settings': 'Platform Settings',
 };
+
+function getPortalRoot(role?: string): { label: string; href: string } {
+  if (role === 'Administrator') return { label: 'Admin Portal', href: '/admin/dashboard' };
+  if (role === 'SubAdmin') return { label: 'Moderator Portal', href: '/admin/sub-dashboard' };
+  if (role === 'Seller') return { label: 'Seller Portal', href: '/seller/dashboard' };
+  const roleKey = (role && role in ROLE_REDIRECTS ? role : 'Buyer') as keyof typeof ROLE_REDIRECTS;
+  return { label: 'Buyer Hub', href: ROLE_REDIRECTS[roleKey] || '/dashboard' };
+}
+
+function buildHierarchyFromPath(pathname: string, role?: string): BreadcrumbItem[] {
+  const home: BreadcrumbItem = { label: 'Home', href: '/' };
+  const portalRoot = getPortalRoot(role);
+
+  // Explicit dashboard & nested portal hierarchies so parent links always resolve to real routes
+  const exactMap: Record<string, BreadcrumbItem[]> = {
+    // Admin / Moderator
+    '/admin/dashboard': [home, { label: 'Admin Portal' }],
+    '/admin/sub-dashboard': [home, { label: 'Moderator Portal' }],
+    '/admin/properties': [home, portalRoot, { label: 'Registry & Properties' }],
+    '/admin/users': [home, portalRoot, { label: 'User Management' }],
+    '/admin/revenue': [home, portalRoot, { label: 'Revenue & Plans' }],
+    '/admin/reported-content': [home, portalRoot, { label: 'Reported Listings' }],
+    '/admin/top-agents': [home, portalRoot, { label: 'Top Performing Agents' }],
+    '/admin/audit-logs': [home, portalRoot, { label: 'System Audit Logs' }],
+    '/admin/messages': [home, portalRoot, { label: 'Admin Messages' }],
+    '/admin/settings': [home, portalRoot, { label: 'Platform Settings' }],
+
+    // Seller
+    '/seller/dashboard': [home, { label: 'Seller Portal' }],
+    '/seller/properties': [home, { label: 'Seller Portal', href: '/seller/dashboard' }, { label: 'My Land Listings' }],
+    '/dashboard/properties/new': [
+      home,
+      { label: 'Seller Portal', href: '/seller/dashboard' },
+      { label: 'My Land Listings', href: '/seller/properties' },
+      { label: 'List New Property' },
+    ],
+    '/seller/inquiries': [home, { label: 'Seller Portal', href: '/seller/dashboard' }, { label: 'Buyer Inquiries' }],
+    '/seller/top-performing': [
+      home,
+      { label: 'Seller Portal', href: '/seller/dashboard' },
+      { label: 'Top Performing Listings' },
+    ],
+    '/seller/pricing': [home, { label: 'Seller Portal', href: '/seller/dashboard' }, { label: 'Boosts & Pricing' }],
+
+    // Buyer
+    '/dashboard': [home, { label: 'Buyer Hub' }],
+    '/favorites': [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: 'Saved Properties' }],
+    '/messages': [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: 'Messages & Inquiries' }],
+
+    // Account (shared across roles)
+    '/account': [home, portalRoot, { label: 'Account Settings' }],
+  };
+
+  if (exactMap[pathname]) {
+    return exactMap[pathname];
+  }
+
+  // Handle dynamic edit route e.g. /dashboard/properties/edit/:id
+  if (pathname.startsWith('/dashboard/properties/edit/')) {
+    return [
+      home,
+      { label: 'Seller Portal', href: '/seller/dashboard' },
+      { label: 'My Land Listings', href: '/seller/properties' },
+      { label: 'Edit Property' },
+    ];
+  }
+
+  const segments = pathname.split('/').filter(Boolean);
+  const generated: BreadcrumbItem[] = [home];
+  let currentPath = '';
+
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    currentPath += `/${seg}`;
+    const label =
+      ROUTE_LABELS[seg] ||
+      decodeURIComponent(seg)
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const isLast = i === segments.length - 1;
+
+    generated.push({
+      label,
+      href: isLast ? undefined : currentPath,
+    });
+  }
+
+  return generated;
+}
 
 export const BreadcrumbNav: React.FC<BreadcrumbNavProps> = ({
   items,
   className = '',
   showHomeIcon = true,
+  variant = 'default',
 }) => {
   const location = useLocation();
+  const { user } = useAuth();
+  const [expandedMobile, setExpandedMobile] = useState(false);
 
-  // If explicit items provided, use them; otherwise auto-generate from path
+  // Reset mobile expansion when navigating to a new path
+  React.useEffect(() => {
+    setExpandedMobile(false);
+  }, [location.pathname]);
+
   const breadcrumbs: BreadcrumbItem[] = React.useMemo(() => {
     if (items && items.length > 0) {
       return items;
     }
-
-    const segments = location.pathname.split('/').filter(Boolean);
-    const generated: BreadcrumbItem[] = [
-      { label: 'Home', href: '/' }
-    ];
-
-    let currentPath = '';
-    for (let i = 0; i < segments.length; i++) {
-      const seg = segments[i];
-      currentPath += `/${seg}`;
-
-      // Check for compound key or single segment
-      const label = ROUTE_LABELS[seg] || seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const isLast = i === segments.length - 1;
-
-      generated.push({
-        label,
-        href: isLast ? undefined : currentPath,
-      });
-    }
-
-    return generated;
-  }, [items, location.pathname]);
+    return buildHierarchyFromPath(location.pathname, user?.role);
+  }, [items, location.pathname, user?.role]);
 
   if (breadcrumbs.length <= 1) {
     return null;
   }
 
+  const isOverlay = variant === 'overlay';
+  const hasCollapsibleMiddle = breadcrumbs.length > 3 && !expandedMobile;
+
+  const linkClasses = isOverlay
+    ? 'text-white/80 hover:text-white hover:bg-white/15'
+    : 'text-slate-500 dark:text-slate-400 hover:text-brand-primary dark:hover:text-brand-secondary hover:bg-slate-100 dark:hover:bg-slate-800/80';
+
+  const currentClasses = isOverlay
+    ? 'text-white font-bold'
+    : 'text-slate-900 dark:text-slate-100 font-bold';
+
+  const chevronClasses = isOverlay
+    ? 'text-white/50'
+    : 'text-slate-400 dark:text-slate-600';
+
+  const staticTextClasses = isOverlay
+    ? 'text-white/75'
+    : 'text-slate-500 dark:text-slate-400';
+
   return (
     <nav
       aria-label="Breadcrumb"
       id="breadcrumb-navigation"
-      className={`flex items-center text-xs font-semibold overflow-x-auto py-2 px-1 no-scrollbar select-none ${className}`}
+      className={`flex items-center text-xs font-semibold overflow-x-auto py-1.5 px-1 no-scrollbar select-none ${className}`}
     >
-      <ol className="flex items-center space-x-1.5 min-w-max">
+      <ol className="flex items-center flex-wrap gap-y-1">
         {breadcrumbs.map((crumb, idx) => {
           const isFirst = idx === 0;
           const isLast = idx === breadcrumbs.length - 1;
+          const isSecondToLast = idx === breadcrumbs.length - 2;
+          const isMiddleHiddenOnMobile =
+            hasCollapsibleMiddle && !isFirst && !isLast && !isSecondToLast;
+          const showEllipsisBeforeParent = hasCollapsibleMiddle && isSecondToLast;
           const Icon = crumb.icon;
 
           return (
-            <li key={idx} className="flex items-center">
-              {!isFirst && (
-                <ChevronRight
-                  size={12}
-                  className="mx-1 text-slate-400 dark:text-slate-600 flex-shrink-0"
-                  aria-hidden="true"
-                />
+            <React.Fragment key={`${crumb.label}-${idx}`}>
+              {showEllipsisBeforeParent && (
+                <li className="flex items-center sm:hidden">
+                  <ChevronRight
+                    size={12}
+                    className={`mx-1 flex-shrink-0 ${chevronClasses}`}
+                    aria-hidden="true"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setExpandedMobile(true)}
+                    aria-label="Show full breadcrumb path"
+                    title="Show full path"
+                    className={`inline-flex items-center justify-center rounded-md px-1.5 py-0.5 transition-colors cursor-pointer ${linkClasses}`}
+                  >
+                    <MoreHorizontal size={13} />
+                  </button>
+                </li>
               )}
 
-              {isLast ? (
-                <span
-                  className="text-slate-900 dark:text-slate-100 font-bold max-w-[200px] sm:max-w-[320px] truncate"
-                  aria-current="page"
-                  title={crumb.label}
-                >
-                  {isFirst && showHomeIcon && (
-                    <Home size={13} className="inline mr-1 text-brand-primary dark:text-brand-secondary align-text-bottom" />
-                  )}
-                  {Icon && <Icon size={13} className="inline mr-1 align-text-bottom" />}
-                  {crumb.label}
-                </span>
-              ) : crumb.href ? (
-                <Link
-                  to={crumb.href}
-                  className="text-slate-500 dark:text-slate-400 hover:text-brand-primary dark:hover:text-brand-secondary transition-colors duration-150 flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  {isFirst && showHomeIcon && <Home size={13} className="flex-shrink-0" />}
-                  {Icon && <Icon size={13} className="flex-shrink-0" />}
-                  <span className="max-w-[160px] truncate">{crumb.label}</span>
-                </Link>
-              ) : (
-                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  {Icon && <Icon size={13} className="flex-shrink-0" />}
-                  <span>{crumb.label}</span>
-                </span>
-              )}
-            </li>
+              <li
+                className={`items-center ${
+                  isMiddleHiddenOnMobile ? 'hidden sm:flex' : 'flex'
+                }`}
+              >
+                {!isFirst && (
+                  <ChevronRight
+                    size={12}
+                    className={`mx-1 flex-shrink-0 ${chevronClasses}`}
+                    aria-hidden="true"
+                  />
+                )}
+
+                {isLast ? (
+                  <span
+                    className={`max-w-[200px] sm:max-w-[340px] truncate px-1 py-0.5 ${currentClasses}`}
+                    aria-current="page"
+                    title={crumb.label}
+                  >
+                    {isFirst && showHomeIcon && (
+                      <Home
+                        size={13}
+                        className={`inline mr-1 align-text-bottom ${
+                          isOverlay
+                            ? 'text-white'
+                            : 'text-brand-primary dark:text-brand-secondary'
+                        }`}
+                      />
+                    )}
+                    {Icon && <Icon size={13} className="inline mr-1 align-text-bottom" />}
+                    {crumb.label}
+                  </span>
+                ) : crumb.href ? (
+                  <Link
+                    to={crumb.href}
+                    onClick={() => crumb.onClick?.()}
+                    className={`transition-colors duration-150 flex items-center gap-1 rounded-md px-1.5 py-0.5 ${linkClasses}`}
+                  >
+                    {isFirst && showHomeIcon && <Home size={13} className="flex-shrink-0" />}
+                    {Icon && <Icon size={13} className="flex-shrink-0" />}
+                    <span className="max-w-[160px] truncate">{crumb.label}</span>
+                  </Link>
+                ) : crumb.onClick ? (
+                  <button
+                    type="button"
+                    onClick={crumb.onClick}
+                    className={`transition-colors duration-150 flex items-center gap-1 rounded-md px-1.5 py-0.5 cursor-pointer ${linkClasses}`}
+                  >
+                    {Icon && <Icon size={13} className="flex-shrink-0" />}
+                    <span className="max-w-[160px] truncate">{crumb.label}</span>
+                  </button>
+                ) : (
+                  <span className={`flex items-center gap-1 px-1 py-0.5 ${staticTextClasses}`}>
+                    {Icon && <Icon size={13} className="flex-shrink-0" />}
+                    <span className="max-w-[160px] truncate">{crumb.label}</span>
+                  </span>
+                )}
+              </li>
+            </React.Fragment>
           );
         })}
       </ol>

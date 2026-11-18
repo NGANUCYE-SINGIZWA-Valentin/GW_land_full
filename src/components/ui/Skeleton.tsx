@@ -19,10 +19,16 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     rectangular: 'rounded-none',
   }[variant];
 
-  const animClass = animation === 'pulse' ? 'animate-pulse' : animation === 'wave' ? 'relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/20 dark:before:via-white/10 before:to-transparent' : '';
+  const animClass =
+    animation === 'pulse'
+      ? 'animate-pulse motion-reduce:animate-none'
+      : animation === 'wave'
+      ? 'relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.8s_infinite] before:motion-reduce:animate-none before:bg-gradient-to-r before:from-transparent before:via-white/45 dark:before:via-white/10 before:to-transparent'
+      : '';
 
   return (
     <div
+      aria-hidden="true"
       className={`bg-slate-200/80 dark:bg-slate-800/80 ${variantClasses} ${animClass} ${className}`}
       {...props}
     />

@@ -40,8 +40,8 @@ function computeTag(createdAt: string, isFeatured: boolean): Property['tag'] {
 
 export function adaptListingSummary(listing: ListingSummary): Property {
   const coverUrl =
-    listing.cover_photo ||
-    (listing as any).cover_image ||
+    (listing as any).cover_photo ||
+    listing.cover_image ||
     (listing as any).photos?.[0] ||
     PLACEHOLDER_IMAGE;
 
@@ -62,6 +62,7 @@ export function adaptListingSummary(listing: ListingSummary): Property {
     lng: listing.longitude != null ? Number(listing.longitude) : undefined,
     category: detectPropertyCategory(listing as any),
     landUse: (listing as any).land_use || null,
+    upi: (listing as any).upi || null,
   };
 }
 
@@ -82,7 +83,7 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
     title: listing.title,
     price: listing.price_rwf ? Number(listing.price_rwf) : 0,
     priceUsd: listing.price_usd ? Number(listing.price_usd) : null,
-    location: `${listing.sector || 'Kigali'}, ${listing.district || 'Gasabo'}`,
+    location: `${listing.sector || (listing as any).sector_name || 'Kigali'}, ${listing.district || (listing as any).district_name || 'Gasabo'}`,
     sizeValue: Number(listing.size_value),
     sizeUnit: listing.size_unit,
     imageUrl: images[0] || PLACEHOLDER_IMAGE,
@@ -90,8 +91,8 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
     tag: computeTag(listing.created_at, listing.is_featured),
     viewCount: listing.view_count,
     isVerifiedSeller: listing.seller?.is_verified ?? false,
-    lat: listing.latitude ? Number(listing.latitude) : undefined,
-    lng: listing.longitude ? Number(listing.longitude) : undefined,
+    lat: listing.latitude != null ? Number(listing.latitude) : undefined,
+    lng: listing.longitude != null ? Number(listing.longitude) : undefined,
     category: detectPropertyCategory(listing),
     description: listing.description,
     upi: listing.upi,

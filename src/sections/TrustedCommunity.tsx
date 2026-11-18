@@ -1,6 +1,6 @@
 import React from 'react';
 import { Container } from '@/components/ui/Container';
-import { Star, ShieldCheck, Heart } from 'lucide-react';
+import { Star, ShieldCheck } from 'lucide-react';
 
 interface SuccessStory {
   name: string;

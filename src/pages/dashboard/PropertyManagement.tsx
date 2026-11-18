@@ -10,30 +10,23 @@ import {
 } from '@/components/dashboard/DashboardSkeletons';
 import { AlertDialog } from '@/components/ui/AlertDialog';
 import { DashboardButton } from '@/components/ui/DashboardButton';
-import { TextArea } from '@/components/wizard/FormField';
+import { Field, TextArea } from '@/components/wizard/FormField';
 import {
   Tooltip,
   PropertyStatusBadgeTooltip,
   TruncatedCellTooltip,
 } from '@/components/ui/Tooltip';
 import {
-  Home,
   Clock,
   CheckCircle2,
   Star,
   Building2,
-  DollarSign,
-  Maximize2,
   MapPin,
-  User,
   LayoutGrid,
   List,
   Search,
   Plus,
-  Filter,
   ShieldCheck,
-  FileText,
-  ExternalLink,
   Tag,
   Trash2,
   RefreshCw,
@@ -53,9 +46,6 @@ const STATUS_STYLE: Record<ListingStatus, string> = {
   pending: 'bg-amber-50 border-amber-100 text-amber-600',
   sold: 'bg-blue-50 border-blue-100 text-blue-600',
   rejected: 'bg-red-50 border-red-100 text-red-600',
-};
-const STATUS_DOT: Record<ListingStatus, string> = {
-  approved: 'bg-emerald-500', pending: 'bg-amber-500', sold: 'bg-blue-500', rejected: 'bg-red-500',
 };
 
 const formatPrice = (l: AdminListing): string => {
@@ -355,6 +345,12 @@ export const PropertyManagement: React.FC = () => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          {error}
+        </div>
+      )}
+
       {/* KPI Filter Stat Cards (Image 1 & 2 Style) */}
       {loading ? (
         <StatGridSkeleton count={5} cols="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
@@ -638,14 +634,15 @@ export const PropertyManagement: React.FC = () => {
             <p className="text-xs text-slate-500">
               Please specify the rejection reason. This message will be sent to the seller:
             </p>
-            <TextArea
-              label="Rejection Reason"
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="e.g. UPI code does not match official land registry or boundary photos are unclear..."
-              rows={4}
-              required
-            />
+            <Field label="Rejection Reason" required>
+              <TextArea
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="e.g. UPI code does not match official land registry or boundary photos are unclear..."
+                rows={4}
+                required
+              />
+            </Field>
             {actionError && <p className="text-xs text-rose-600 font-semibold">{actionError}</p>}
           </div>
         )}

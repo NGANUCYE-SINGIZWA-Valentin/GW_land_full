@@ -5,7 +5,6 @@ import * as adminApi from '@/api/admin';
 import * as paymentsApi from '@/api/payments';
 import type { PricingPlan, PlanKey } from '@/api/types';
 import { useCurrency } from '@/context/CurrencyContext';
-import { DashboardButton } from '@/components/ui/DashboardButton';
 
 const PLAN_ICONS: Record<string, string> = {
     listing_fee: '📋',

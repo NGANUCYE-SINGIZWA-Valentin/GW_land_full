@@ -111,15 +111,15 @@ export const Topbar: React.FC<TopbarProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
+    const load = (silent = false) => {
       if (isSeller || isBuyer) {
-        messagesApi.getUnreadCount().then(r => !cancelled && setUnreadMessages(Number(r?.unread_count || 0))).catch(() => {});
+        messagesApi.getUnreadCount({ silent }).then(r => !cancelled && setUnreadMessages(Number(r?.unread_count || 0))).catch(() => {});
       } else if (isAdminLike) {
-        adminApi.getNotifications().then(r => !cancelled && setNotifications(Array.isArray(r?.notifications) ? r.notifications : [])).catch(() => {});
+        adminApi.getNotifications({ silent }).then(r => !cancelled && setNotifications(Array.isArray(r?.notifications) ? r.notifications : [])).catch(() => {});
       }
     };
-    load();
-    const iv = setInterval(load, 30_000);
+    load(true);
+    const iv = setInterval(() => load(true), 30_000);
     return () => { cancelled = true; clearInterval(iv); };
   }, [isSeller, isBuyer, isAdminLike]);
 

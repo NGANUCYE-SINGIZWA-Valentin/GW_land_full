@@ -6,17 +6,20 @@ import { Skeleton, SkeletonText, SkeletonAvatar, SkeletonBadge, SkeletonButton }
  */
 export const StatCardSkeleton: React.FC<{ accentGradient?: string }> = () => {
   return (
-    <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-none flex flex-col justify-between h-[142px] relative overflow-hidden">
-      <div className="flex items-start justify-between">
-        <div className="space-y-1.5 flex-1 pr-3">
+    <div
+      aria-hidden="true"
+      className="bg-white dark:bg-[#111A29] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[135px] relative overflow-hidden"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1.5 flex-1 min-w-0">
           <Skeleton className="h-3.5 w-24 rounded-md" />
-          <Skeleton className="h-7 w-28 rounded-lg mt-1" />
+          <Skeleton className="h-8 sm:h-9 w-24 rounded-lg" animation="wave" />
         </div>
-        <Skeleton className="w-11 h-11 rounded-2xl shrink-0" />
+        <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
       </div>
-      <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/60">
-        <Skeleton className="h-4 w-12 rounded-full" />
-        <Skeleton className="h-3 w-20 rounded-md" />
+      <div className="flex items-center gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <Skeleton className="h-3.5 w-14 rounded-md" />
+        <Skeleton className="h-3.5 w-24 rounded-md" />
       </div>
     </div>
   );
@@ -154,40 +157,59 @@ export const DataTableSkeleton: React.FC<{
 };
 
 /**
- * Skeleton for Property Card
+ * Skeleton for Dashboard Property Card matching src/components/dashboard/PropertyCard.tsx geometry
  */
 export const PropertyCardSkeleton: React.FC = () => {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-md overflow-hidden flex flex-col justify-between">
-      {/* Cover Image Placeholder */}
-      <div className="relative aspect-[16/10] w-full bg-slate-200 dark:bg-slate-800 animate-pulse overflow-hidden">
-        <div className="absolute top-3 left-3 flex gap-2">
-          <Skeleton className="h-6 w-16 rounded-full bg-white/70 dark:bg-slate-900/70" />
+    <div
+      aria-hidden="true"
+      className="bg-white dark:bg-[#111A29] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col justify-between"
+    >
+      {/* Top Media Container (exact h-48 sm:h-52) */}
+      <div className="relative h-48 sm:h-52 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0">
+        <Skeleton className="w-full h-full rounded-none" animation="wave" />
+
+        {/* Top Floating Badges */}
+        <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+          <Skeleton className="h-6 w-24 rounded-full bg-white/80 dark:bg-slate-900/70" />
+          <Skeleton className="h-6 w-12 rounded-full bg-slate-900/35 dark:bg-slate-900/70" />
         </div>
-        <div className="absolute top-3 right-3">
-          <Skeleton className="h-8 w-8 rounded-full bg-white/70 dark:bg-slate-900/70" />
+
+        {/* Bottom Price & Size Banner */}
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+          <Skeleton className="h-7 w-32 rounded-xl bg-slate-900/40 dark:bg-slate-900/75" />
+          <Skeleton className="h-6 w-16 rounded-xl bg-white/85 dark:bg-slate-900/75" />
         </div>
       </div>
 
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-3.5 w-24 rounded-md" />
-            <Skeleton className="h-3.5 w-16 rounded-md" />
+      {/* Card Content Body */}
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+        {/* Title and location */}
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <Skeleton className="h-6 w-4/5 rounded-md" />
+            <Skeleton className="w-7 h-7 rounded-lg shrink-0" />
           </div>
-          <Skeleton className="h-5 w-4/5 rounded-lg" />
-          <div className="flex items-center gap-1.5 pt-0.5">
-            <Skeleton className="h-3.5 w-3.5 rounded-full" />
-            <Skeleton className="h-3.5 w-36 rounded-md" />
+          <div className="flex items-center gap-1.5 mt-1">
+            <Skeleton className="w-3.5 h-3.5 rounded-full shrink-0" />
+            <Skeleton className="h-4 w-36 rounded-md" />
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div className="space-y-1">
-            <Skeleton className="h-3 w-12 rounded-md" />
-            <Skeleton className="h-5 w-28 rounded-lg" />
-          </div>
-          <Skeleton className="h-9 w-24 rounded-2xl" />
+        {/* 2x2 Meta Grid */}
+        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-1.5">
+              <Skeleton className="h-2.5 w-14 rounded-md" />
+              <Skeleton className="h-4 w-24 rounded-md" />
+            </div>
+          ))}
+        </div>
+
+        {/* Action Buttons Footer */}
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+          <Skeleton className="h-8 flex-1 rounded-xl" />
+          <Skeleton className="h-8 w-20 rounded-xl" />
         </div>
       </div>
     </div>
@@ -195,14 +217,112 @@ export const PropertyCardSkeleton: React.FC = () => {
 };
 
 /**
- * Grid of Property Card Skeletons
+ * Grid of Dashboard Property Card Skeletons
  */
 export const PropertyGridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+    <div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full min-w-0"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading properties"
+    >
       {Array.from({ length: count }).map((_, i) => (
         <PropertyCardSkeleton key={i} />
       ))}
+    </div>
+  );
+};
+
+/**
+ * Compact Property Listing Rows Skeleton for Admin, Sub-Admin & Seller Dashboards
+ */
+export const PropertyCompactListSkeleton: React.FC<{
+  count?: number;
+  variant?: 'default' | 'compact';
+}> = ({ count = 5, variant = 'default' }) => {
+  const isCompact = variant === 'compact';
+
+  return (
+    <div
+      className={`divide-y divide-slate-100 dark:divide-slate-800/80 border border-slate-100 dark:border-slate-800/80 overflow-hidden ${
+        isCompact ? 'rounded-xl' : 'rounded-2xl'
+      }`}
+      role="status"
+      aria-busy="true"
+      aria-label="Loading property listings"
+    >
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className={`${
+            isCompact ? 'p-3.5' : 'p-4'
+          } flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+        >
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <Skeleton
+              className={`${isCompact ? 'w-12 h-12 rounded-xl' : 'w-14 h-14 rounded-2xl'} shrink-0`}
+              animation="wave"
+            />
+            <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-44 sm:w-56 rounded-md" />
+                <Skeleton className="h-4 w-16 rounded-full" />
+              </div>
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-3.5 w-28 rounded-md" />
+                <Skeleton className="h-3.5 w-24 rounded-md" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+            <Skeleton className="h-8 w-20 rounded-xl" />
+            <Skeleton className="h-8 w-8 rounded-xl" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Top Performing Listings Skeleton matching TopPerformingList.tsx
+ */
+export const TopPerformingListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) => {
+  return (
+    <div
+      aria-hidden="true"
+      className="bg-white dark:bg-[#111A29] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] w-full"
+    >
+      <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center gap-2.5">
+          <Skeleton className="w-8 h-8 rounded-xl shrink-0" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-40 rounded-md" />
+            <Skeleton className="h-3 w-56 rounded-md" />
+          </div>
+        </div>
+        <Skeleton className="h-4 w-16 rounded-md" />
+      </div>
+
+      <div className="space-y-2">
+        {Array.from({ length: count }).map((_, i) => (
+          <div
+            key={i}
+            className="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <Skeleton className="w-7 h-7 rounded-lg shrink-0" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-4 w-44 rounded-md" />
+                <Skeleton className="h-3 w-52 rounded-md" />
+              </div>
+            </div>
+            <Skeleton className="w-4 h-4 rounded-md shrink-0" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -284,27 +404,43 @@ export const QuickActionsSkeleton: React.FC = () => {
 };
 
 /**
- * Skeleton for Messages List
+ * Skeleton for Messages List matching MessagesList.tsx
  */
 export const MessagesListSkeleton: React.FC<{ count?: number }> = ({ count = 5 }) => {
   return (
-    <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
-      <div className="p-5 flex items-center justify-between">
-        <Skeleton className="h-5 w-36 rounded-lg" />
-        <Skeleton className="h-8 w-24 rounded-xl" />
-      </div>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="p-4.5 flex items-start gap-3.5">
-          <Skeleton className="w-11 h-11 rounded-full shrink-0" />
-          <div className="flex-1 space-y-1.5">
-            <div className="flex items-center justify-between">
+    <div
+      aria-hidden="true"
+      className="bg-white dark:bg-[#111A29] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] w-full h-full flex flex-col justify-between"
+    >
+      <div>
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="w-8 h-8 rounded-xl shrink-0" />
+            <div className="space-y-1.5">
               <Skeleton className="h-4 w-32 rounded-md" />
-              <Skeleton className="h-3 w-16 rounded-md" />
+              <Skeleton className="h-3 w-48 rounded-md" />
             </div>
-            <Skeleton className="h-3.5 w-3/4 rounded-md" />
           </div>
+          <Skeleton className="h-4 w-16 rounded-md" />
         </div>
-      ))}
+        <div className="space-y-2">
+          {Array.from({ length: count }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-start gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40"
+            >
+              <Skeleton className="w-8 h-8 rounded-lg shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-3.5 w-28 rounded-md" />
+                  <Skeleton className="h-3 w-14 rounded-md" />
+                </div>
+                <Skeleton className="h-3 w-3/4 rounded-md" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };
@@ -316,6 +452,8 @@ export default {
   DataTableSkeleton,
   PropertyCardSkeleton,
   PropertyGridSkeleton,
+  PropertyCompactListSkeleton,
+  TopPerformingListSkeleton,
   TopAgentsCardSkeleton,
   PendingApprovalsCardSkeleton,
   QuickActionsSkeleton,

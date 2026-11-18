@@ -210,7 +210,7 @@ async function getListingBySlug(req, res) {
   try {
     const result = await pool.query(
       `UPDATE listings SET view_count = view_count + 1
-       WHERE slug = $1 AND status = 'approved'
+       WHERE (slug = $1 OR id::text = $1) AND status = 'approved'
        RETURNING *`,
       [req.params.slug]
     );

@@ -1,6 +1,7 @@
 import React from 'react';
 import { SEO } from '@/components/seo/SEO';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
 import { Container } from '@/components/ui/Container';
 import { TableOfContents } from '@/components/ui/TableOfContents';
 
@@ -22,6 +23,13 @@ export const TermsConditionsPage: React.FC = () => {
         { label: 'Terms & Conditions', url: '/terms-conditions' },
       ]} />
       <Container>
+        <BreadcrumbNav
+          className="mb-6"
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Terms & Conditions' },
+          ]}
+        />
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           {/* 📑 TABLE OF CONTENTS — sidebar, masqué en mobile/tablet */}
           <aside className="hidden lg:block w-full lg:w-64 shrink-0">

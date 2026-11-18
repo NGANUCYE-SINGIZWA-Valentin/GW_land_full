@@ -5,6 +5,7 @@ import { PropertyCard } from '../components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { PublicPropertyCardSkeleton } from '@/components/properties/PropertySkeletons';
 import * as listingsApi from '@/api/listings';
 import { adaptListingSummary } from '@/utils/listingAdapters';
 import type { Property } from '@/types/property';
@@ -43,7 +44,7 @@ export const FeaturedListings: React.FC = () => {
         <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {loading
             ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-64 animate-pulse rounded-3xl bg-slate-200/70 dark:bg-slate-800/60" />
+                <PublicPropertyCardSkeleton key={i} />
               ))
             : (properties || []).slice(0, 9).map((prop, idx) => (
                 <ScrollReveal key={prop.id} delay={idx * 75}>

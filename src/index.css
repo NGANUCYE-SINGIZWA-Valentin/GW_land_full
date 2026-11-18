@@ -74,6 +74,13 @@ body {
   }
 }
 
+/* Shimmer sweep for wave loading skeletons */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 /* 🚀 Custom Glassmorphism & Modern Dashboard Utilities */
 .glass-panel {
   background: rgba(255, 255, 255, 0.85);

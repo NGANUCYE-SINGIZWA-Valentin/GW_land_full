@@ -4,6 +4,7 @@ import { StatCard } from '@/components/dashboard/StatCard';
 import { TableBlueprint, ColumnConfig } from '@/components/dashboard/TableBlueprint';
 import { DrawerBlueprint } from '@/components/dashboard/DrawerBlueprint';
 import { PropertyCard } from '@/components/dashboard/PropertyCard';
+import { PropertyGridSkeleton, StatGridSkeleton } from '@/components/dashboard/DashboardSkeletons';
 import { AlertDialog } from '@/components/ui/AlertDialog';
 import { DashboardButton } from '@/components/ui/DashboardButton';
 import { Field, Input, TextArea } from '@/components/wizard/FormField';
@@ -13,12 +14,9 @@ import {
   TruncatedCellTooltip,
 } from '@/components/ui/Tooltip';
 import {
-  Home,
   CheckCircle2,
   Tag,
   Clock,
-  DollarSign,
-  Maximize2,
   MapPin,
   Eye,
   Edit2,
@@ -28,40 +26,17 @@ import {
   Search,
   Plus,
   RefreshCw,
-  Sparkles,
   Building2,
-  TrendingUp,
 } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
 import * as listingsApi from '@/api/listings';
 import { ApiError } from '@/api/client';
-import type { MyListing, ListingStatus } from '@/api/types';
+import type { MyListing } from '@/api/types';
 import { ExportDropdown } from '@/components/dashboard/ExportDropdown';
 import { exportSellerProperties } from '@/utils/ExportUtility';
 
 type KpiFilter = 'all' | 'pending' | 'approved' | 'sold';
 type ViewMode = 'grid' | 'table';
-
-const STATUS_LABEL: Record<ListingStatus, string> = {
-  pending: 'Pending',
-  approved: 'Live',
-  rejected: 'Rejected',
-  sold: 'Sold',
-};
-
-const STATUS_STYLE: Record<ListingStatus, string> = {
-  approved: 'bg-emerald-50 border-emerald-100 text-emerald-600',
-  pending: 'bg-amber-50 border-amber-100 text-amber-600',
-  sold: 'bg-blue-50 border-blue-100 text-blue-600',
-  rejected: 'bg-red-50 border-red-100 text-red-600',
-};
-
-const STATUS_DOT: Record<ListingStatus, string> = {
-  approved: 'bg-emerald-500',
-  pending: 'bg-amber-500',
-  sold: 'bg-blue-500',
-  rejected: 'bg-red-500',
-};
 
 const formatSize = (l: MyListing): string => `${Number(l.size_value).toLocaleString()} ${l.size_unit === 'hectare' ? 'ha' : 'sqm'}`;
 
@@ -324,45 +299,55 @@ export const SellerPropertyManagement: React.FC = () => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          {error}
+        </div>
+      )}
+
       {/* KPI Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <StatCard
-          title="All Listings"
-          value={String(kpiCounts.all)}
-          icon={<Building2 size={18} />}
-          accentGradient="teal"
-          isActive={activeKpiFilter === 'all'}
-          onClick={() => setActiveKpiFilter('all')}
-          comparisonLabel="in your account"
-        />
-        <StatCard
-          title="Published & Live"
-          value={String(kpiCounts.approved)}
-          icon={<CheckCircle2 size={18} />}
-          accentGradient="emerald"
-          isActive={activeKpiFilter === 'approved'}
-          onClick={() => setActiveKpiFilter('approved')}
-          comparisonLabel="visible to buyers"
-        />
-        <StatCard
-          title="Under Review"
-          value={String(kpiCounts.pending)}
-          icon={<Clock size={18} />}
-          accentGradient="amber"
-          isActive={activeKpiFilter === 'pending'}
-          onClick={() => setActiveKpiFilter('pending')}
-          comparisonLabel="admin verification"
-        />
-        <StatCard
-          title="Completed / Sold"
-          value={String(kpiCounts.sold)}
-          icon={<Tag size={18} />}
-          accentGradient="cyan"
-          isActive={activeKpiFilter === 'sold'}
-          onClick={() => setActiveKpiFilter('sold')}
-          comparisonLabel="transacted"
-        />
-      </div>
+      {loading ? (
+        <StatGridSkeleton count={4} cols="grid-cols-2 sm:grid-cols-4" />
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <StatCard
+            title="All Listings"
+            value={String(kpiCounts.all)}
+            icon={<Building2 size={18} />}
+            accentGradient="teal"
+            isActive={activeKpiFilter === 'all'}
+            onClick={() => setActiveKpiFilter('all')}
+            comparisonLabel="in your account"
+          />
+          <StatCard
+            title="Published & Live"
+            value={String(kpiCounts.approved)}
+            icon={<CheckCircle2 size={18} />}
+            accentGradient="emerald"
+            isActive={activeKpiFilter === 'approved'}
+            onClick={() => setActiveKpiFilter('approved')}
+            comparisonLabel="visible to buyers"
+          />
+          <StatCard
+            title="Under Review"
+            value={String(kpiCounts.pending)}
+            icon={<Clock size={18} />}
+            accentGradient="amber"
+            isActive={activeKpiFilter === 'pending'}
+            onClick={() => setActiveKpiFilter('pending')}
+            comparisonLabel="admin verification"
+          />
+          <StatCard
+            title="Completed / Sold"
+            value={String(kpiCounts.sold)}
+            icon={<Tag size={18} />}
+            accentGradient="cyan"
+            isActive={activeKpiFilter === 'sold'}
+            onClick={() => setActiveKpiFilter('sold')}
+            comparisonLabel="transacted"
+          />
+        </div>
+      )}
 
       {/* Search & View Toolbar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center justify-between gap-4">
@@ -419,11 +404,16 @@ export const SellerPropertyManagement: React.FC = () => {
 
       {/* Listings Display Grid or Table */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-80 bg-slate-100 rounded-2xl" />
-          ))}
-        </div>
+        viewMode === 'grid' ? (
+          <PropertyGridSkeleton count={6} />
+        ) : (
+          <TableBlueprint
+            columns={tableColumns}
+            data={[]}
+            isLoading={true}
+            totalItems={0}
+          />
+        )
       ) : filteredListings.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-dashed border-slate-200 text-center space-y-4">
           <Building2 size={40} className="mx-auto text-slate-300" />
@@ -448,7 +438,7 @@ export const SellerPropertyManagement: React.FC = () => {
               key={property.id}
               property={property}
               isAdminView={false}
-              onView={() => openEdit(property)}
+              onView={() => navigate(`/properties/${property.slug || property.id}`)}
               onEdit={() => openEdit(property)}
               onDelete={() => confirmDelete(property)}
             />

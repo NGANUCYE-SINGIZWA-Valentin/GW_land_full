@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { PropertyCard } from '@/components/ui/Card';
+import { PropertyGridSkeleton } from '@/components/properties/PropertySkeletons';
 import * as favoritesApi from '@/api/favorites';
 import { adaptListingSummary } from '@/utils/listingAdapters';
 import type { Property } from '@/types/property';
@@ -24,11 +25,10 @@ export const BuyerFavorites: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-64 rounded-3xl bg-slate-100 animate-pulse" />
-          ))}
-        </div>
+        <PropertyGridSkeleton
+          count={3}
+          columnsClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        />
       ) : favorites.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <div className="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3">

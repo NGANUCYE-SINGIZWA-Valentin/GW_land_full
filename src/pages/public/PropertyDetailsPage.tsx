@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Maximize2, MapPin, Phone, MessageCircle, Flag, Eye, X, FileCheck,
-  Route, Droplet, Zap, ScrollText, Calendar, Calculator, Copy, Check,
-  ShieldCheck, Share2, ArrowRightLeft
+  Maximize2, MapPin, Phone, MessageCircle, Flag, Eye, X,
+  Route, Droplet, Zap, ScrollText, Calendar, Calculator,
+  ShieldCheck, ArrowRightLeft
 } from 'lucide-react';
 import { SEO } from '@/components/seo/SEO';
 import { RealEstateListingJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
@@ -52,7 +52,7 @@ const REPORT_REASONS: { value: ReportReasonCategory; labelKey: string }[] = [
 export const PropertyDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
-  const { addToCompare, removeFromCompare, isInCompare, setIsCompareDrawerOpen } = useCompare();
+  const { addToCompare, isInCompare, setIsCompareDrawerOpen } = useCompare();
   const [property, setProperty] = useState<PropertyDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -62,7 +62,6 @@ export const PropertyDetailsPage: React.FC = () => {
 
   const [siteVisitOpen, setSiteVisitOpen] = useState(false);
   const [mortgageOpen, setMortgageOpen] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
 
   const [inquiryForm, setInquiryForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [inquiryStatus, setInquiryStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
@@ -74,27 +73,33 @@ export const PropertyDetailsPage: React.FC = () => {
   const [reportStatus, setReportStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   useEffect(() => {
-    if (!slug) return;
+    if (!slug) {
+      setProperty(null);
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
+    setNotFound(false);
+    setProperty(null);
     listingsApi
       .getListingBySlug(slug)
-      .then(({ listing }) => !cancelled && setProperty(adaptListingDetail(listing)))
-      .catch(() => !cancelled && setNotFound(true))
-      .finally(() => !cancelled && setLoading(false));
+      .then(({ listing }) => {
+        if (!cancelled) setProperty(adaptListingDetail(listing));
+      })
+      .catch(() => {
+        if (!cancelled) setNotFound(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
   }, [slug]);
 
   const openLightbox = (index: number) => { setLightboxIndex(index); setLightboxOpen(true); };
-
-  const handleCopyUpi = () => {
-    if (!property?.upi) return;
-    navigator.clipboard.writeText(property.upi);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2000);
-  };
 
   const handleInquirySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -224,22 +229,36 @@ export const PropertyDetailsPage: React.FC = () => {
         longitude={property.lng}
         seller={property.seller}
       />
-      <BreadcrumbJsonLd items={[
-        { label: 'Home', url: '/' },
-        { label: 'Properties', url: '/properties' },
-        { label: property.title, url: `/properties/${property.slug}` },
-      ]} />
+      <BreadcrumbJsonLd
+        items={(() => {
+          const districtName = property.location.split(',')[1]?.trim();
+          return [
+            { label: 'Home', url: '/' },
+            { label: 'Properties', url: '/properties' },
+            ...(districtName
+              ? [{ label: districtName, url: `/properties?q=${encodeURIComponent(districtName)}` }]
+              : []),
+            { label: property.title, url: `/properties/${property.slug}` },
+          ];
+        })()}
+      />
 
       {/* Gallery & Breadcrumbs */}
       <div className="mx-auto w-full bg-brand-surface dark:bg-slate-950 pt-4 md:pt-6 space-y-4 transition-colors duration-300">
         <div className="px-6 lg:px-16 max-w-7xl mx-auto">
           <div className="mb-4">
             <BreadcrumbNav
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'Properties', href: '/properties' },
-                { label: property.title },
-              ]}
+              items={(() => {
+                const districtName = property.location.split(',')[1]?.trim();
+                return [
+                  { label: 'Home', href: '/' },
+                  { label: 'Properties', href: '/properties' },
+                  ...(districtName
+                    ? [{ label: districtName, href: `/properties?q=${encodeURIComponent(districtName)}` }]
+                    : []),
+                  { label: property.title },
+                ];
+              })()}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
@@ -345,14 +364,14 @@ export const PropertyDetailsPage: React.FC = () => {
                               title: property.title,
                               price: property.price,
                               price_rwf: property.price,
-                              price_usd: property.priceUsd,
+                              price_usd: property.priceUsd ?? undefined,
                               location: property.location,
                               sizeValue: property.sizeValue,
                               sizeUnit: property.sizeUnit,
                               imageUrl: property.imageUrl || property.images?.[0],
-                              upi: property.upi,
-                              zoning: property.landUse,
-                              tenureType: property.tenureType,
+                              upi: property.upi ?? undefined,
+                              zoning: property.landUse ?? undefined,
+                              tenureType: property.tenureType ?? undefined,
                               hasRoadAccess: property.hasRoadAccess,
                               hasWater: property.hasWater,
                               hasElectricity: property.hasElectricity,
@@ -455,7 +474,7 @@ export const PropertyDetailsPage: React.FC = () => {
                       </div>
                     </section>
 
-                    {property.lat && property.lng && (
+                    {typeof property.lat === 'number' && typeof property.lng === 'number' && (
                       <section>
                         <h3 className="text-lg font-semibold text-brand-text dark:text-white mb-4">{t('propertyDetails.location')}</h3>
                         <div className="h-72 rounded-2xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(148,163,184,0.32)]">
@@ -472,7 +491,7 @@ export const PropertyDetailsPage: React.FC = () => {
                         <h4 className="text-base font-semibold text-brand-text dark:text-white mb-4">{t('propertyDetails.listingSeller')}</h4>
                         <div className="flex items-center gap-3 mb-5">
                           <div className="w-12 h-12 rounded-full bg-brand-primary/10 dark:bg-brand-secondary/10 flex items-center justify-center font-bold text-brand-primary dark:text-brand-secondary">
-                            {property.seller.name.charAt(0)}
+                            {property.seller.name?.charAt(0) || 'S'}
                           </div>
                           <span className="font-semibold text-brand-text dark:text-slate-200">
                             {property.seller.name} {property.seller.verified && <span className="ml-1 text-[10px] font-bold text-emerald-600">✓ {t('propertyDetails.verified')}</span>}

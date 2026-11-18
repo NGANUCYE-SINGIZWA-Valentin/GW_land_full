@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { X, Send, ShieldCheck, CheckCircle2, AlertCircle, Sparkles, Building2, Calendar, FileText } from 'lucide-react';
+import { X, Send, ShieldCheck, CheckCircle2, AlertCircle, Building2, Calendar, FileText } from 'lucide-react';
 import { submitOffer, FinancingType } from '@/api/offers';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/components/auth/AuthContext';
 import type { PropertyDetail } from '@/types/property';
 
 interface MakeOfferModalProps {

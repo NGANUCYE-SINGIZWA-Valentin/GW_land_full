@@ -3,52 +3,81 @@ import { Skeleton, SkeletonText, SkeletonAvatar, SkeletonButton } from '@/compon
 import { Container } from '@/components/ui/Container';
 
 /**
- * Public Property Card Skeleton matching the exact layout of public PropertyCard
+ * Public Property Card Skeleton matching the exact geometry of Card.tsx PropertyCard
  */
-export const PublicPropertyCardSkeleton: React.FC<{ size?: 'sm' | 'md' }> = ({ size }) => {
+export const PublicPropertyCardSkeleton: React.FC<{
+  size?: 'sm' | 'md';
+  variant?: 'public' | 'dashboard';
+}> = ({ size = 'md', variant = 'public' }) => {
+  const isDashboard = variant === 'dashboard';
+
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between transition-all duration-300">
-      {/* 1. Image Thumbnail Area */}
+    <div
+      aria-hidden="true"
+      className={`bg-white dark:bg-[#111A29] rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 ${
+        isDashboard ? 'flex flex-col sm:flex-row h-auto sm:h-44' : ''
+      }`}
+    >
+      {/* 1. Image Container matching Card.tsx exact heights */}
       <div
-        className={`relative overflow-hidden bg-slate-100 dark:bg-slate-850 shrink-0 ${
-          size === 'sm' ? 'h-36 sm:h-48' : 'h-36 sm:h-56 md:h-60'
+        className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 ${
+          isDashboard
+            ? 'w-full sm:w-44 h-44 sm:h-full'
+            : size === 'sm'
+            ? 'h-36 sm:h-44'
+            : 'h-40 sm:h-52'
         }`}
       >
         <Skeleton className="w-full h-full rounded-none" animation="wave" />
 
-        {/* Top-left badges placeholder */}
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1.5 z-10">
-          <Skeleton className="h-4 sm:h-5 w-16 sm:w-20 rounded-md bg-white/70 dark:bg-slate-800/80" />
-        </div>
+        {!isDashboard && (
+          <>
+            {/* Top-left badge placeholder */}
+            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
+              <Skeleton className="h-4 w-16 rounded-md bg-white/75 dark:bg-slate-900/60" />
+            </div>
 
-        {/* Top-right favorite button placeholder */}
-        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10">
-          <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 dark:bg-slate-800/80" />
-        </div>
+            {/* Top-right compare & favorite buttons placeholder */}
+            <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
+              <Skeleton className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-900/60" />
+            </div>
+          </>
+        )}
       </div>
 
-      {/* 2. Card Content Area */}
-      <div className="p-3 sm:p-5 flex flex-col justify-between flex-grow space-y-3">
+      {/* 2. Content Zone matching Card.tsx p-4 and line heights */}
+      <div className="p-4 flex flex-col justify-between flex-grow min-w-0">
         <div>
           {/* Price Header */}
-          <div className="flex justify-between items-start mb-1.5">
-            <Skeleton className="h-5 sm:h-6 w-28 sm:w-36 rounded-lg" />
+          <div className="flex justify-between items-baseline gap-2 mb-1.5">
+            <Skeleton className="h-6 sm:h-7 w-28 sm:w-36 rounded-lg" animation="wave" />
+            {isDashboard && <Skeleton className="h-4 w-10 rounded-md shrink-0" />}
           </div>
 
           {/* Title */}
-          <Skeleton className="h-4 sm:h-5 w-11/12 rounded-md mb-2" />
+          <Skeleton className="h-4 sm:h-5 w-11/12 rounded-md mb-1" />
 
           {/* Location */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 h-4">
             <Skeleton className="w-3 h-3 rounded-full shrink-0" />
-            <Skeleton className="h-3.5 w-3/4 rounded-md" />
+            <Skeleton className="h-3.5 w-2/3 rounded-md" />
           </div>
         </div>
 
-        {/* Footer specs */}
-        <div className="pt-2 sm:pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-          <Skeleton className="h-3.5 w-20 rounded-md" />
-          <Skeleton className="h-3.5 w-16 rounded-md" />
+        {/* 3. Footer Section */}
+        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="w-3 h-3 rounded-sm shrink-0" />
+            <Skeleton className="h-4 w-16 rounded-md" />
+          </div>
+          {isDashboard ? (
+            <div className="flex items-center gap-1">
+              <Skeleton className="w-6 h-6 rounded-lg" />
+              <Skeleton className="w-6 h-6 rounded-lg" />
+            </div>
+          ) : (
+            <Skeleton className="h-4 w-20 rounded-md" />
+          )}
         </div>
       </div>
     </div>
@@ -114,13 +143,50 @@ export const PropertyFilterSkeleton: React.FC = () => {
 };
 
 /**
- * Grid of Public Property Card Skeletons
+ * Property Card Collection Skeleton supporting Grid, Split (vertical stack), and Horizontal Map Strip layouts
  */
-export const PropertyGridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => {
+export const PropertyGridSkeleton: React.FC<{
+  count?: number;
+  layout?: 'grid' | 'split' | 'horizontal';
+  columnsClassName?: string;
+  size?: 'sm' | 'md';
+}> = ({
+  count = 6,
+  layout = 'grid',
+  columnsClassName = 'grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3',
+  size = 'md',
+}) => {
+  if (layout === 'split') {
+    return (
+      <div className="space-y-4" role="status" aria-busy="true" aria-label="Loading properties">
+        {Array.from({ length: count }).map((_, i) => (
+          <PublicPropertyCardSkeleton key={i} size={size} />
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === 'horizontal') {
+    return (
+      <div
+        className="flex gap-4 overflow-hidden pb-3"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading mapped properties"
+      >
+        {Array.from({ length: count }).map((_, i) => (
+          <div key={i} className="w-72 shrink-0">
+            <PublicPropertyCardSkeleton size="sm" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className={columnsClassName} role="status" aria-busy="true" aria-label="Loading properties">
       {Array.from({ length: count }).map((_, i) => (
-        <PublicPropertyCardSkeleton key={i} />
+        <PublicPropertyCardSkeleton key={i} size={size} />
       ))}
     </div>
   );
@@ -131,23 +197,27 @@ export const PropertyGridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }
  */
 export const PropertyListingPageSkeleton: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#f7f9fb] dark:bg-slate-950 pb-16 transition-colors duration-300 animate-fadeIn">
+    <div className="min-h-screen bg-[#f7f9fb] dark:bg-slate-950 pb-16 transition-colors duration-300">
       <Container>
-        <section className="py-10 md:py-14">
-          {/* Header Title & Subtitle Skeleton */}
-          <div className="mb-8 text-center space-y-2.5">
-            <Skeleton className="h-8 sm:h-10 w-72 sm:w-96 rounded-xl mx-auto" />
-            <Skeleton className="h-4 w-44 rounded-md mx-auto" />
+        <section className="py-8 md:py-12">
+          {/* Header & View Switcher Skeleton */}
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="space-y-2">
+              <Skeleton className="h-8 sm:h-9 w-64 sm:w-80 rounded-xl" />
+              <Skeleton className="h-4 w-36 rounded-md" />
+            </div>
+            <Skeleton className="h-9 w-56 rounded-2xl" />
           </div>
 
-          <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
+          <div className="grid items-start gap-6 lg:gap-8 md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]">
             {/* Left Filter Sidebar */}
-            <aside className="lg:sticky lg:top-28">
+            <aside className="hidden md:block md:sticky md:top-24">
               <PropertyFilterSkeleton />
             </aside>
 
             {/* Right Listings Grid */}
-            <div className="space-y-8">
+            <div className="min-w-0 space-y-6">
+              <Skeleton className="h-[62px] w-full rounded-2xl" />
               <PropertyGridSkeleton count={6} />
 
               {/* Pagination bar skeleton */}

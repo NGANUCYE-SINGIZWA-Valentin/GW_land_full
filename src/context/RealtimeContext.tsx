@@ -6,7 +6,7 @@ import React, { createContext, useContext, useEffect, useRef, useState, useCallb
 import { useAuth } from '@/components/auth/AuthContext';
 import { getToken } from '@/api/client';
 import type { Message } from '@/api/types';
-import { Sparkles, Bell, DollarSign, MessageSquare, Check, X } from 'lucide-react';
+import { DollarSign, MessageSquare, X } from 'lucide-react';
 
 export interface PriceAlertNotification {
   id: string;

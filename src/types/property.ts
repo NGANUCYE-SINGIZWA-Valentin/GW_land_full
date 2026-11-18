@@ -21,6 +21,7 @@ export interface Property {
   lng?: number;
   category?: PropertyCategory;
   landUse?: 'residential' | 'commercial' | 'agricultural' | 'mixed' | null;
+  upi?: string | null;
 }
 
 export interface PropertyDetail extends Property {

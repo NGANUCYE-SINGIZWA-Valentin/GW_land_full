@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, DollarSign, Calendar, FileText, CheckCircle2 } from 'lucide-react';
+import { X, Send, DollarSign, CheckCircle2 } from 'lucide-react';
 import type { Property } from '@/types/property';
 
 interface OfferModalProps {
@@ -16,7 +16,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
   property,
   onSubmitOffer,
 }) => {
-  const [offerAmount, setOfferAmount] = useState(property?.price_rwf || 0);
+  const [offerAmount, setOfferAmount] = useState(property?.price || 0);
   const [paymentTerms, setPaymentTerms] = useState('Cash (Full Lump Sum)');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -88,7 +88,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex justify-between items-center text-xs">
                 <span className="text-slate-500 font-medium">Asking Price:</span>
                 <span className="font-extrabold text-slate-800 dark:text-white">
-                  RWF {Number(property.price_rwf).toLocaleString()}
+                  RWF {Number(property.price || 0).toLocaleString()}
                 </span>
               </div>
 

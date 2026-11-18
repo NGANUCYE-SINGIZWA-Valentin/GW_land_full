@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Property } from '@/types/property';
-import { Maximize2, MapPin, Edit, Trash2, Eye, ArrowRight, ShieldCheck, Heart, ArrowRightLeft, Check } from 'lucide-react';
+import { Maximize2, MapPin, Edit, Trash2, ArrowRight, ShieldCheck, Heart, ArrowRightLeft, Check } from 'lucide-react';
 import { formatCompactPrice } from '@/utils/format';
 import { formatSize } from '@/utils/listingAdapters';
-import { Highlight } from '@/pages/public/PropertiesPage';
+import { Highlight } from '@/components/ui/Highlight';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useFavorites } from '@/components/favorites/FavoritesContext';
 import { useCompare } from '@/context/CompareContext';
@@ -55,7 +55,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         sizeValue: property.sizeValue,
         sizeUnit: property.sizeUnit,
         imageUrl: property.imageUrl,
-        upi: property.upi,
+        upi: property.upi ?? undefined,
         zoning: property.category,
       });
       setIsCompareDrawerOpen(true);
@@ -222,7 +222,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   }
 
   return (
-    <Link to={`/properties/${property.slug}`} className="block">
+    <Link to={`/properties/${property.slug || property.id}`} className="block">
       {cardContent}
     </Link>
   );

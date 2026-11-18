@@ -3,7 +3,7 @@ import { useMap, Marker, Popup, Tooltip } from 'react-leaflet';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import Supercluster from 'supercluster';
-import { Property, PropertyCategory } from '@/types/property';
+import { Property } from '@/types/property';
 import { formatCompactPrice } from '@/utils/format';
 import { formatSize } from '@/utils/listingAdapters';
 import { getCategoryConfig } from '@/constants/propertyCategories';
@@ -257,8 +257,7 @@ const SinglePropertyMarker: React.FC<{
   onSelect?: (id: string) => void;
   navigate: (path: string) => void;
 }> = ({ property, isHighlighted, currency, onHover, onSelect, navigate }) => {
-  const cat = property.category || 'land';
-  const catInfo = CATEGORY_CONFIG[cat] || CATEGORY_CONFIG.land;
+  const catInfo = getCategoryConfig(property.category);
   const IconComp = catInfo.icon;
 
   return (

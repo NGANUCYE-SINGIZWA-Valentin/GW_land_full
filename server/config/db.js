@@ -496,7 +496,7 @@ const mockMessages = [
     receiver_name: 'Kigali Prime Real Estate',
     receiver_email: 'seller@test.com',
     listing_title: 'Prime Residential Plot in Kinyinya',
-    listing_slug: 'prime-residential-plot-kinyinya',
+    listing_slug: 'prime-residential-plot-kinyinya-gasabo-01',
     is_read: true,
     created_at: new Date(Date.now() - 3600000 * 26).toISOString(),
   },
@@ -513,7 +513,7 @@ const mockMessages = [
     receiver_name: 'David Buyer',
     receiver_email: 'buyer@test.com',
     listing_title: 'Prime Residential Plot in Kinyinya',
-    listing_slug: 'prime-residential-plot-kinyinya',
+    listing_slug: 'prime-residential-plot-kinyinya-gasabo-01',
     is_read: false,
     created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
   },
@@ -531,7 +531,7 @@ const mockMessages = [
     receiver_name: 'Cedric Mugisha (Agent)',
     receiver_email: 'seller@gwland.com',
     listing_title: 'Commercial Land with High Development Potential',
-    listing_slug: 'commercial-land-high-development-potential',
+    listing_slug: 'commercial-land-kacyiru-gasabo-02',
     is_read: true,
     created_at: new Date(Date.now() - 3600000 * 48).toISOString(),
   },
@@ -548,7 +548,7 @@ const mockMessages = [
     receiver_name: 'David Buyer',
     receiver_email: 'buyer@test.com',
     listing_title: 'Commercial Land with High Development Potential',
-    listing_slug: 'commercial-land-high-development-potential',
+    listing_slug: 'commercial-land-kacyiru-gasabo-02',
     is_read: false,
     created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
   }
@@ -569,17 +569,96 @@ function enrichListing(l) {
 
   return {
     ...l,
+    district: district?.name || 'Gasabo',
+    sector: sector?.name || 'Kinyinya',
     district_name: district?.name || 'Gasabo',
     province_name: district?.province || 'Kigali City',
     sector_name: sector?.name || 'Kinyinya',
     seller_name: seller?.full_name || 'Agent',
+    seller_email: seller?.email || 'seller@gwland.com',
     seller_phone: seller?.phone || '+250788123456',
     seller_whatsapp: seller?.whatsapp_number || '+250788123456',
     seller_photo: seller?.photo_url || null,
     seller_verified: seller?.is_verified || false,
+    cover_image: cover_photo,
     cover_photo,
     photos: photos.map((p) => p.url),
   };
+}
+
+function filterMockListings(lower, params = []) {
+  let rows = mockListings.map(enrichListing);
+  const outerLower = lower.replace(/\(\s*select[\s\S]*?\)/g, '');
+  const fromIdx = outerLower.indexOf('from listings');
+  const tail = fromIdx >= 0 ? outerLower.slice(fromIdx) : outerLower;
+  const whereMatch = tail.match(/\bwhere\b([\s\S]*?)(?:\border\s+by\b|\blimit\b|\boffset\b|$)/);
+  const whereClause = whereMatch ? whereMatch[1] : '';
+
+  if (whereClause.includes("status = 'approved'")) {
+    rows = rows.filter((r) => r.status === 'approved');
+  }
+  const statusParamMatch = whereClause.match(/\b(?:l\.)?status\s*=\s*\$(\d+)/);
+  if (statusParamMatch && params[Number(statusParamMatch[1]) - 1]) {
+    const statusVal = String(params[Number(statusParamMatch[1]) - 1]);
+    rows = rows.filter((r) => r.status === statusVal);
+  }
+  if (whereClause.includes('is_featured = true')) {
+    rows = rows.filter((r) => Boolean(r.is_featured));
+  }
+  const sellerMatch = whereClause.match(/\b(?:l\.)?seller_id\s*=\s*\$(\d+)/);
+  if (sellerMatch && params[Number(sellerMatch[1]) - 1]) {
+    const sellerVal = String(params[Number(sellerMatch[1]) - 1]);
+    rows = rows.filter((r) => r.seller_id === sellerVal);
+  }
+  const districtMatch = whereClause.match(/\b(?:l\.)?district_id\s*=\s*\$(\d+)/);
+  if (districtMatch && params[Number(districtMatch[1]) - 1] !== undefined) {
+    const districtVal = Number(params[Number(districtMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.district_id) === districtVal);
+  }
+  const sectorMatch = whereClause.match(/\b(?:l\.)?sector_id\s*=\s*\$(\d+)/);
+  if (sectorMatch && params[Number(sectorMatch[1]) - 1] !== undefined) {
+    const sectorVal = Number(params[Number(sectorMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.sector_id) === sectorVal);
+  }
+  const minPriceMatch = whereClause.match(/\b(?:l\.)?price_rwf\s*>=\s*\$(\d+)/);
+  if (minPriceMatch && params[Number(minPriceMatch[1]) - 1] !== undefined) {
+    const minPrice = Number(params[Number(minPriceMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.price_rwf || 0) >= minPrice);
+  }
+  const maxPriceMatch = whereClause.match(/\b(?:l\.)?price_rwf\s*<=\s*\$(\d+)/);
+  if (maxPriceMatch && params[Number(maxPriceMatch[1]) - 1] !== undefined) {
+    const maxPrice = Number(params[Number(maxPriceMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.price_rwf || 0) <= maxPrice);
+  }
+  const minSizeMatch = whereClause.match(/\b(?:l\.)?size_value\s*>=\s*\$(\d+)/);
+  if (minSizeMatch && params[Number(minSizeMatch[1]) - 1] !== undefined) {
+    const minSize = Number(params[Number(minSizeMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.size_value || 0) >= minSize);
+  }
+  const maxSizeMatch = whereClause.match(/\b(?:l\.)?size_value\s*<=\s*\$(\d+)/);
+  if (maxSizeMatch && params[Number(maxSizeMatch[1]) - 1] !== undefined) {
+    const maxSize = Number(params[Number(maxSizeMatch[1]) - 1]);
+    rows = rows.filter((r) => Number(r.size_value || 0) <= maxSize);
+  }
+  const sizeUnitMatch = whereClause.match(/\b(?:l\.)?size_unit\s*=\s*\$(\d+)/);
+  if (sizeUnitMatch && params[Number(sizeUnitMatch[1]) - 1]) {
+    const unit = String(params[Number(sizeUnitMatch[1]) - 1]);
+    rows = rows.filter((r) => r.size_unit === unit);
+  }
+  const ilikeMatch = whereClause.match(/ilike\s*\$(\d+)/);
+  if (ilikeMatch && params[Number(ilikeMatch[1]) - 1]) {
+    const q = String(params[Number(ilikeMatch[1]) - 1]).replace(/%/g, '').trim().toLowerCase();
+    if (q) {
+      rows = rows.filter((r) =>
+        (r.title || '').toLowerCase().includes(q) ||
+        (r.description || '').toLowerCase().includes(q) ||
+        (r.district || '').toLowerCase().includes(q) ||
+        (r.sector || '').toLowerCase().includes(q) ||
+        (r.upi || '').toLowerCase().includes(q)
+      );
+    }
+  }
+  return rows;
 }
 
 // Helper to format message with joined user & listing fields
@@ -693,21 +772,27 @@ async function executeMockQuery(sqlText, params = []) {
   }
 
   // 6. Listings Queries
-  if (lower.includes('update listings') && lower.includes('view_count') && lower.includes('slug = $1')) {
-    const listing = mockListings.find((l) => l.slug === String(params[0]));
+  if (lower.includes('update listings') && lower.includes('view_count') && (lower.includes('slug = $1') || lower.includes('id::text = $1'))) {
+    const key = String(params[0] || '');
+    const listing = mockListings.find(
+      (l) => (l.slug === key || l.id === key) && (!lower.includes("status = 'approved'") || l.status === 'approved')
+    );
     if (!listing) return { rows: [] };
     listing.view_count = (listing.view_count || 0) + 1;
     return { rows: [enrichListing(listing)] };
   }
 
-  if (lower.includes('select') && lower.includes('from listings') && lower.includes('slug = $1')) {
-    const listing = mockListings.find((l) => l.slug === String(params[0]));
+  if (lower.includes('select') && lower.includes('from listings') && (lower.includes('slug = $1') || lower.includes('id::text = $1'))) {
+    const key = String(params[0] || '');
+    const listing = mockListings.find(
+      (l) => (l.slug === key || l.id === key) && (!lower.includes("status = 'approved'") || l.status === 'approved')
+    );
     if (!listing) return { rows: [] };
     listing.view_count = (listing.view_count || 0) + 1;
     return { rows: [enrichListing(listing)] };
   }
 
-  if (lower.includes('select') && lower.includes('from listings') && lower.includes('id = $1')) {
+  if (lower.includes('select') && lower.includes('from listings') && !lower.includes('count(*)') && /\b(?:l\.)?id\s*=\s*\$1\b/.test(lower)) {
     const listing = mockListings.find((l) => l.id === String(params[0]));
     return { rows: listing ? [enrichListing(listing)] : [] };
   }
@@ -769,19 +854,30 @@ async function executeMockQuery(sqlText, params = []) {
     return { rows: [{ id: params[0] || 'updated' }] };
   }
 
-  if (lower.includes('select') && lower.includes('from listings')) {
-    let rows = mockListings.map(enrichListing);
+  if (lower.includes('count(*)') && lower.includes('from listings')) {
+    const rows = filterMockListings(lower, params);
+    return { rows: [{ count: String(rows.length) }] };
+  }
 
-    // Apply basic filtering if present in query
-    if (lower.includes("status = 'approved'")) {
-      rows = rows.filter((r) => r.status === 'approved');
+  if (lower.includes('select') && lower.includes('from listings') && !lower.includes('filter (where status')) {
+    let rows = filterMockListings(lower, params);
+
+    if (lower.includes('order by l.is_featured desc')) {
+      rows.sort((a, b) => {
+        if (Boolean(b.is_featured) !== Boolean(a.is_featured)) {
+          return Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured));
+        }
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
+    } else if (lower.includes('created_at desc')) {
+      rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
-    if (lower.includes('is_featured = true') || lower.includes('is_featured')) {
-      rows = rows.filter((r) => r.is_featured);
-    }
-    if (lower.includes('seller_id = $1') && params[0]) {
-      rows = rows.filter((r) => r.seller_id === String(params[0]));
-    }
+
+    const limitMatch = lower.match(/limit\s+\$(\d+)/);
+    const offsetMatch = lower.match(/offset\s+\$(\d+)/);
+    const offsetVal = offsetMatch && params[Number(offsetMatch[1]) - 1] !== undefined ? Number(params[Number(offsetMatch[1]) - 1]) : 0;
+    const limitVal = limitMatch && params[Number(limitMatch[1]) - 1] !== undefined ? Number(params[Number(limitMatch[1]) - 1]) : rows.length;
+    rows = rows.slice(offsetVal, offsetVal + limitVal);
 
     return { rows, rowCount: rows.length };
   }

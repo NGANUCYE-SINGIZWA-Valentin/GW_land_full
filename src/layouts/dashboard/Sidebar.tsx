@@ -721,7 +721,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           {n.listing_title || 'System Notification'}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {n.buyer_name ? `From: ${n.buyer_name}` : n.snippet}
+                          {'buyer_name' in n && n.buyer_name
+                            ? `From: ${n.buyer_name}`
+                            : 'snippet' in n
+                              ? n.snippet
+                              : `Price updated to ${n.new_price_display}`}
                         </p>
                       </div>
                     ))

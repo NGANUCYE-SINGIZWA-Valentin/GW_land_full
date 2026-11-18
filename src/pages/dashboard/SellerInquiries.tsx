@@ -12,7 +12,7 @@ import { useAuth } from '@/components/auth/AuthContext';
 import { useRealtime } from '@/context/RealtimeContext';
 import * as messagesApi from '@/api/messages';
 import { ApiError } from '@/api/client';
-import type { Conversation, Message } from '@/api/types';
+import type { Conversation } from '@/api/types';
 import { formatRelativeTime } from '@/utils/format';
 import { useInterval } from '@/hooks/useInterval';
 
