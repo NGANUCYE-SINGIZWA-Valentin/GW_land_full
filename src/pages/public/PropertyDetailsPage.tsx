@@ -459,7 +459,7 @@ export const PropertyDetailsPage: React.FC = () => {
                       <section>
                         <h3 className="text-lg font-semibold text-brand-text dark:text-white mb-4">{t('propertyDetails.location')}</h3>
                         <div className="h-72 rounded-2xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(148,163,184,0.32)]">
-                          <PropertyMap properties={[property]} />
+                          <PropertyMap properties={[property]} scrollWheelZoom={false} />
                         </div>
                       </section>
                     )}

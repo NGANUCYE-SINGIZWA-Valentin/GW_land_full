@@ -52,17 +52,23 @@ export const ChatWidget: React.FC = () => {
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom on new messages or when chat window opens / mounts
   const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior, block: 'end' });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTo({
+        top: messagesContainerRef.current.scrollHeight,
+        behavior,
+      });
+    }
   };
 
   useEffect(() => {
-    scrollToBottom('smooth');
+    if (!isOpen || isMinimized) return;
+    scrollToBottom('auto');
     const timer = setTimeout(() => scrollToBottom('smooth'), 120);
     return () => clearTimeout(timer);
   }, [messages, isTyping, isOpen, isMinimized]);
@@ -209,6 +215,7 @@ export const ChatWidget: React.FC = () => {
             <>
               {/* Messages */}
               <div
+                ref={messagesContainerRef}
                 className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-3"
                 role="list"
                 aria-label="Chat messages"
@@ -219,7 +226,6 @@ export const ChatWidget: React.FC = () => {
                   <ChatMessage key={msg.id} message={msg} />
                 ))}
                 {isTyping && <TypingIndicator />}
-                <div ref={messagesEndRef} />
               </div>
 
               {/* Suggested questions */}

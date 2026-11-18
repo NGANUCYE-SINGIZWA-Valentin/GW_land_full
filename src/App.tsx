@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -53,22 +53,6 @@ import { GlobalNavigationShortcuts } from '@/components/navigation/GlobalNavigat
 import { OfflineIndicator } from '@/components/pwa/OfflineIndicator';
 
 /**
- * Scroll restoration handler on navigation
- */
-const ScrollToTopOnNavigate: React.FC = () => {
-  const { pathname, search } = useLocation();
-
-  useEffect(() => {
-    const params = new URLSearchParams(search);
-    if (!params.get('section')) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    }
-  }, [pathname, search]);
-
-  return null;
-};
-
-/**
  * Route transition animation definition
  */
 const pageVariants = {
@@ -99,16 +83,33 @@ const pageVariants = {
  */
 const AnimatedAppRoutes: React.FC = () => {
   const location = useLocation();
+  const prevPathnameRef = useRef(location.pathname);
+  const pendingScrollResetRef = useRef(false);
+
+  useEffect(() => {
+    if (prevPathnameRef.current !== location.pathname) {
+      prevPathnameRef.current = location.pathname;
+      const params = new URLSearchParams(location.search);
+      pendingScrollResetRef.current = !params.get('section');
+    }
+  }, [location.pathname, location.search]);
+
+  const handleExitComplete = () => {
+    if (pendingScrollResetRef.current) {
+      pendingScrollResetRef.current = false;
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  };
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait" initial={false} onExitComplete={handleExitComplete}>
       <motion.div
         key={location.pathname}
         variants={pageVariants}
         initial="initial"
         animate="animate"
         exit="exit"
-        className="w-full flex-1 flex flex-col min-h-full h-full"
+        className="w-full flex-1 flex flex-col min-h-full"
       >
         <Routes location={location}>
           {/* PUBLIC PAGES */}
@@ -199,7 +200,6 @@ const App: React.FC = () => {
             <CompareProvider>
               <RealtimeProvider>
                 <BrowserRouter>
-                  <ScrollToTopOnNavigate />
                   <GlobalNavigationShortcuts />
                   <OfflineIndicator />
                   <CompareFloatingBar />

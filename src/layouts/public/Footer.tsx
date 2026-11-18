@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, MapPin, Phone, Keyboard, type LucideIcon } from 'lucide-react';
 import GWLandLogo from '@/components/ui/GWLandLogo';
@@ -12,8 +12,6 @@ const FOOTER_FONT = "'Poppins', sans-serif";
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54B5BB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111] rounded-sm';
-
-const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 interface FooterLinkProps {
   to: string;
@@ -84,8 +82,15 @@ const socialLinks: { label: string; href: string; Icon: SocialIcon }[] = [
 
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { districts } = useLocations();
   const popularDistricts = (districts || []).slice(0, 5);
+
+  const handleLinkClick = (targetPath: string) => {
+    if (pathname === targetPath) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
     <div className="relative bg-[#111111]" style={{ fontFamily: FOOTER_FONT }}>
@@ -134,7 +139,7 @@ export const Footer: React.FC = () => {
             <div className="flex flex-col">
               <Link
                 to="/"
-                onClick={scrollToTop}
+                onClick={() => handleLinkClick('/')}
                 aria-label="GW Homes home"
                 className={`mb-6 flex items-center gap-2 sm:gap-2.5 w-fit h-10 sm:h-11 overflow-visible group ${focusRing}`}
               >
@@ -172,7 +177,7 @@ export const Footer: React.FC = () => {
                   .map((link) => {
                     const to = link.route || `/?section=${link.sectionId}`;
                     return (
-                      <FooterLink key={link.labelKey} to={to} onClick={() => link.route && scrollToTop()}>
+                      <FooterLink key={link.labelKey} to={to} onClick={() => link.route && handleLinkClick(link.route)}>
                         {t(link.labelKey)}
                       </FooterLink>
                     );
@@ -185,7 +190,7 @@ export const Footer: React.FC = () => {
               <h4 className="mb-6 text-lg font-semibold text-white">{t('nav.popularDistricts')}</h4>
               <ul className="space-y-3.5">
                 {popularDistricts.map((district) => (
-                  <FooterLink key={district.id} to={`/properties?district_id=${district.id}`} onClick={scrollToTop}>
+                  <FooterLink key={district.id} to={`/properties?district_id=${district.id}`} onClick={() => handleLinkClick('/properties')}>
                     {district.name}
                   </FooterLink>
                 ))}
@@ -243,14 +248,14 @@ export const Footer: React.FC = () => {
               </button>
               <Link
                 to="/terms-conditions"
-                onClick={scrollToTop}
+                onClick={() => handleLinkClick('/terms-conditions')}
                 className={`transition-colors duration-300 hover:text-[#f38118] ${focusRing}`}
               >
                 {t('nav.terms')}
               </Link>
               <Link
                 to="/privacy-policy"
-                onClick={scrollToTop}
+                onClick={() => handleLinkClick('/privacy-policy')}
                 className={`transition-colors duration-300 hover:text-[#f38118] ${focusRing}`}
               >
                 {t('nav.privacy')}

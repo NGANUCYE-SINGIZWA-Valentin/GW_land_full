@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, ChevronDown, Sun, Moon, Globe, LayoutDashboard } from 'lucide-react';
 import GWLandLogo from '@/components/ui/GWLandLogo';
-import { NavLink, navLinks, TRANSPARENT_HERO_ROUTES } from '@/config/navigationLinks';
+import { NavLink, navLinks } from '@/config/navigationLinks';
 import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
@@ -11,9 +11,6 @@ import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 interface HeaderProps {
   onMenuOpen: () => void;
 }
-
-// Header becomes solid once the user scrolls past this many pixels.
-const SCROLL_THRESHOLD = 60;
 
 const trackedSectionIds = navLinks
   .filter((l): l is NavLink & { sectionId: string } => !!l.sectionId)
@@ -32,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [pagesOpen, setPagesOpen] = useState(false);
   const pagesRef = useRef<HTMLDivElement>(null);
 
@@ -40,37 +36,20 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
   const currentLang = i18n.language;
   const langRef = useRef<HTMLDivElement>(null);
 
-  const isHeroRoute = TRANSPARENT_HERO_ROUTES.includes(location.pathname);
-  const isTransparent = isHeroRoute && !scrolled;
-
-  // Handle scroll-to-section after navigation
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const section = params.get('section');
-    if (section && location.pathname === '/') {
-      setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+    if (location.pathname !== '/') {
+      setActiveSection(null);
+      return;
     }
-  }, [location]);
 
-  // Track scroll position to switch the navbar from transparent to solid
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [location.pathname]);
-
-  useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY + 120; // offset pour le header sticky
+      const scrollY = window.scrollY + 120; // offset for sticky header
 
       let current: string | null = null;
       for (const id of trackedSectionIds) {
         const el = document.getElementById(id);
         if (el) {
-          const top = el.offsetTop;
+          const top = el.getBoundingClientRect().top + window.scrollY;
           const bottom = top + el.offsetHeight;
           if (scrollY >= top && scrollY < bottom) {
             current = id;
@@ -81,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
       setActiveSection(current);
     };
 
-    handleScroll(); // vérifier au montage
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location.pathname]);
@@ -108,15 +87,18 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
   const handleNavClick = useCallback(
     (link: NavLink) => {
       if (link.route) {
-        if (link.route === '/' && location.pathname === '/') {
+        if (link.route === location.pathname) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           navigate(link.route);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       } else if (link.sectionId) {
         if (location.pathname === '/') {
-          document.getElementById(link.sectionId)?.scrollIntoView({ behavior: 'smooth' });
+          const el = document.getElementById(link.sectionId);
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.scrollY - 80;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
         } else {
           navigate(`/?section=${link.sectionId}`);
         }
@@ -144,8 +126,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
         {/* Logo & Brand Name Container */}
         <div
           onClick={() => {
-            navigate('/');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (location.pathname === '/') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              navigate('/');
+            }
           }}
           className="flex items-center justify-start flex-shrink-0 gap-2 sm:gap-2.5 cursor-pointer group select-none h-10 sm:h-11 md:h-12 overflow-visible"
         >
@@ -185,8 +170,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
                         onClick={() => {
                           setPagesOpen(false);
                           if (child.route) {
-                            navigate(child.route);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            if (child.route === location.pathname) {
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            } else {
+                              navigate(child.route);
+                            }
                           }
                         }}
                         className="w-full text-left px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-brand-primary dark:hover:text-white hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl transition-colors cursor-pointer"

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal, Star, X, LayoutGrid, Columns2, Map } from 'lucide-react';
@@ -146,6 +146,16 @@ export const PropertiesPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'split' | 'map'>('grid');
   const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
   const [activePropertyId, setActivePropertyId] = useState<string | null>(null);
+  const mapStripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileFiltersOpen]);
   const [selectedCategories, setSelectedCategories] = useState<PropertyCategory[]>([
     'land',
     'house',
@@ -319,7 +329,7 @@ export const PropertiesPage: React.FC = () => {
   }, [properties]);
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] dark:bg-slate-950 pb-16 transition-colors duration-300">
+    <div className="min-h-screen bg-[#f7f9fb] dark:bg-slate-950 pb-16 overflow-x-clip transition-colors duration-300">
       <SEO
         title={dynamicTitle}
         description={dynamicDescription}
@@ -373,7 +383,7 @@ export const PropertiesPage: React.FC = () => {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-xs font-bold self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-xs font-bold self-start sm:self-auto max-w-full">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
@@ -477,16 +487,17 @@ export const PropertiesPage: React.FC = () => {
                 />
               </aside>
 
-              {/* Scrollable Properties Cards List */}
+              {/* Properties Cards List (flows naturally with page so there is no nested vertical scrollbar) */}
               <div className="min-w-0">
                 {loading ? (
                   <PropertyGridSkeleton count={4} />
                 ) : displayProperties.length ? (
-                  <div className="space-y-4 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1 custom-scrollbar">
+                  <div className="space-y-4">
                     {displayProperties.map((property) => (
                       <div
                         key={property.id}
                         id={`property-card-${property.id}`}
+                        className="min-w-0"
                         onMouseEnter={() => setHoveredPropertyId(property.id)}
                         onMouseLeave={() => setHoveredPropertyId(null)}
                       >
@@ -521,7 +532,10 @@ export const PropertiesPage: React.FC = () => {
                   onSelect={(id) => {
                     setActivePropertyId(id);
                     const el = document.getElementById(`property-card-${id}`);
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (el) {
+                      const y = el.getBoundingClientRect().top + window.scrollY - 104;
+                      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                    }
                   }}
                   showLegend
                   showGeolocation
@@ -563,8 +577,17 @@ export const PropertiesPage: React.FC = () => {
                     onHover={setHoveredPropertyId}
                     onSelect={(id) => {
                       setActivePropertyId(id);
+                      const strip = mapStripRef.current;
                       const el = document.getElementById(`map-card-${id}`);
-                      if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                      if (strip && el) {
+                        const stripRect = strip.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        const targetLeft =
+                          strip.scrollLeft +
+                          (elRect.left - stripRect.left) -
+                          (strip.clientWidth - el.clientWidth) / 2;
+                        strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+                      }
                     }}
                     showLegend
                     showGeolocation
@@ -587,7 +610,7 @@ export const PropertiesPage: React.FC = () => {
                         Switch to Grid View →
                       </button>
                     </div>
-                    <div className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar snap-x">
+                    <div ref={mapStripRef} className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar snap-x">
                       {displayProperties.map((property) => (
                         <div
                           key={property.id}
@@ -668,6 +691,7 @@ export const PropertiesPage: React.FC = () => {
                         <div
                           key={property.id}
                           id={`property-card-${property.id}`}
+                          className="min-w-0"
                           onMouseEnter={() => setHoveredPropertyId(property.id)}
                           onMouseLeave={() => setHoveredPropertyId(null)}
                         >
@@ -685,7 +709,10 @@ export const PropertiesPage: React.FC = () => {
                         <button
                           type="button"
                           disabled={page <= 1}
-                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                          onClick={() => {
+                            setPage((p) => Math.max(1, p - 1));
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronLeft size={16} />
@@ -696,7 +723,10 @@ export const PropertiesPage: React.FC = () => {
                         <button
                           type="button"
                           disabled={page >= totalPages}
-                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          onClick={() => {
+                            setPage((p) => Math.min(totalPages, p + 1));
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronRight size={16} />
@@ -718,7 +748,7 @@ export const PropertiesPage: React.FC = () => {
           {/* Mobile Left Sidebar Drawer */}
           <AnimatePresence>
             {mobileFiltersOpen && (
-              <div className="fixed inset-0 z-50 flex md:hidden">
+              <div className="fixed inset-0 z-[150] flex md:hidden">
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

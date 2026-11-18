@@ -18,7 +18,6 @@ export const AdminMessages: React.FC = () => {
     const [selectedConversation, setSelectedConversation] = useState<AdminConversation | null>(null);
     const [thread, setThread] = useState<Message[]>([]);
     const [threadLoading, setThreadLoading] = useState(false);
-    const bottomRef = useRef<HTMLDivElement>(null);
 
     const loadConversations = (silent = false) => {
         if (!silent) setLoading(true);
@@ -29,16 +28,6 @@ export const AdminMessages: React.FC = () => {
 
     useEffect(() => { loadConversations(); }, []);
     useInterval(() => { if (!document.hidden) loadConversations(true); }, INBOX_POLL_MS);
-
-    useEffect(() => {
-        if (isModalOpen) {
-            bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-            const timer = setTimeout(() => {
-                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [thread, isModalOpen]);
 
     const totalMessages = useMemo(
         () => conversations.reduce((sum, c) => sum + Number(c.message_count || 0), 0),
@@ -232,7 +221,6 @@ export const AdminMessages: React.FC = () => {
                                     </div>
                                 );
                             })}
-                            <div ref={bottomRef} />
                         </div>
                     </div>
                 )}

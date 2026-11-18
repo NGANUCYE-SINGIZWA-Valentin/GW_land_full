@@ -94,7 +94,7 @@ export const BreadcrumbNav: React.FC<BreadcrumbNavProps> = ({
     <nav
       aria-label="Breadcrumb"
       id="breadcrumb-navigation"
-      className={`flex items-center text-xs font-semibold overflow-x-auto py-2 px-1 scrollbar-none select-none ${className}`}
+      className={`flex items-center text-xs font-semibold overflow-x-auto py-2 px-1 no-scrollbar select-none ${className}`}
     >
       <ol className="flex items-center space-x-1.5 min-w-max">
         {breadcrumbs.map((crumb, idx) => {

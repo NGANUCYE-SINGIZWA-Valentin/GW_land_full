@@ -45,6 +45,7 @@ export interface PropertyMapProps {
   enableMeasureTool?: boolean;
   enableSearchBar?: boolean;
   onLocationSearch?: (coords: [number, number], label: string) => void;
+  scrollWheelZoom?: boolean;
   className?: string;
   height?: string;
 }
@@ -210,6 +211,7 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
   enableMeasureTool = true,
   enableSearchBar = true,
   onLocationSearch,
+  scrollWheelZoom = true,
   className = '',
   height = '100%',
 }) => {
@@ -323,13 +325,11 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
 
   // Lock background scroll when fullscreen is active
   useEffect(() => {
-    if (isFullscreen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
     };
   }, [isFullscreen]);
 
@@ -463,7 +463,7 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
       <MapContainer
         center={defaultCenter}
         zoom={11}
-        scrollWheelZoom
+        scrollWheelZoom={isFullscreen ? true : scrollWheelZoom}
         zoomControl={false}
         className="w-full h-full z-0"
       >

@@ -41,7 +41,6 @@ export const SellerInquiries: React.FC = () => {
     const [replyBody, setReplyBody] = useState('');
     const [sending, setSending] = useState(false);
     const [sendError, setSendError] = useState('');
-    const bottomRef = useRef<HTMLDivElement>(null);
     const typingTimerRef = useRef<any>(null);
 
     const loadInbox = (silent = false) => {
@@ -63,17 +62,6 @@ export const SellerInquiries: React.FC = () => {
     useInterval(() => {
         if (!document.hidden) loadInbox(true);
     }, INBOX_SYNC_MS);
-
-    // Scroll to bottom whenever thread updates or modal opens
-    useEffect(() => {
-        if (isModalOpen) {
-            bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-            const timer = setTimeout(() => {
-                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [activeThreadMessages, isOtherPartyTyping, isModalOpen]);
 
     const otherPartyId   = (c: Conversation) => (c.sender_id === user?.id ? c.receiver_id   : c.sender_id);
     const otherPartyName = (c: Conversation) => (c.sender_id === user?.id ? c.receiver_name : c.sender_name);
@@ -387,8 +375,6 @@ export const SellerInquiries: React.FC = () => {
                                 <span className="font-medium text-slate-600">{otherPartyName(selectedConversation)} is typing...</span>
                             </div>
                         )}
-
-                        <div ref={bottomRef} />
                     </div>
                 )}
             </ChatModal>

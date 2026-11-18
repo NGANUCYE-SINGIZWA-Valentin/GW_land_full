@@ -1,5 +1,5 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ImpersonationBanner } from './ImpersonationBanner';
@@ -25,6 +25,8 @@ const DashboardLayoutContext = createContext<DashboardLayoutContextType>({
 export const useDashboardLayout = () => useContext(DashboardLayoutContext);
 
 export const DashboardLayout: React.FC = () => {
+  const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Initialize sidebar collapsed state from localStorage or auto-collapse for smaller screens (md/lg)
@@ -55,6 +57,11 @@ export const DashboardLayout: React.FC = () => {
     });
   };
 
+  // Reset internal scroll position when navigating between dashboard pages
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+
   // Listen to screen resizes to auto-collapse on smaller viewport widths if no explicit preference
   useEffect(() => {
     const handleResize = () => {
@@ -77,7 +84,7 @@ export const DashboardLayout: React.FC = () => {
         toggleSidebarCollapse,
       }}
     >
-      <div className="flex h-full min-h-0 w-full max-w-[100vw] bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
+      <div className="flex h-screen h-[100dvh] min-h-0 w-full max-w-[100vw] bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
         {/* Collapsible Sidebar */}
         <Sidebar
           isOpen={sidebarOpen}
@@ -108,7 +115,7 @@ export const DashboardLayout: React.FC = () => {
             <div className="w-8" />
           </div>
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden bg-brand-bg dark:bg-slate-950 min-w-0 w-full transition-colors duration-200">
+          <main ref={mainRef} className="flex-1 overflow-y-auto overflow-x-hidden bg-brand-bg dark:bg-slate-950 min-w-0 w-full transition-colors duration-200">
             <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 lg:py-6">
               <BreadcrumbNav className="mb-3 sm:mb-4 px-1" />
               <Outlet />

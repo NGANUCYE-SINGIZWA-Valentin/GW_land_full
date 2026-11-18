@@ -45,16 +45,34 @@ export const PublicLayout: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const section = params.get('section');
-    if (section && location.pathname === '/') {
-      // Small delay to ensure DOM is rendered
-      setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    }
-  }, [location]);
+    if (!section || location.pathname !== '/') return;
+
+    let attempts = 0;
+    let timerId: number | undefined;
+    const tryScroll = () => {
+      const el = document.getElementById(section);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      } else if (attempts < 10) {
+        attempts += 1;
+        timerId = window.setTimeout(tryScroll, 50);
+      }
+    };
+    timerId = window.setTimeout(tryScroll, 180);
+
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [location.pathname, location.search]);
 
   // Observe scroll position to highlight active section
   useEffect(() => {
+    if (location.pathname !== '/') {
+      setActiveSection(null);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         const intersectingTracked = entries.filter(
@@ -100,20 +118,22 @@ export const PublicLayout: React.FC = () => {
   const handleNavClick = useCallback(
     (link: NavLink) => {
       setMobileMenuOpen(false);
-      
+
       if (link.route) {
         // Route-based navigation (Home, Properties)
-        if (link.route === '/' && location.pathname === '/') {
+        if (link.route === location.pathname) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           navigate(link.route);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       } else if (link.sectionId) {
         // Section-based navigation (Featured, How it Works)
         if (location.pathname === '/') {
-          // Already on homepage, just scroll
-          document.getElementById(link.sectionId)?.scrollIntoView({ behavior: 'smooth' });
+          const el = document.getElementById(link.sectionId);
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.scrollY - 80;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
         } else {
           // Navigate to homepage with section param to scroll after render
           navigate(`/?section=${link.sectionId}`);
@@ -160,8 +180,11 @@ export const PublicLayout: React.FC = () => {
                           onClick={() => {
                             setMobileMenuOpen(false);
                             if (child.route) {
-                              navigate(child.route);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                              if (child.route === location.pathname) {
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              } else {
+                                navigate(child.route);
+                              }
                             }
                           }}
                           className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-brand-text dark:hover:text-white hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
