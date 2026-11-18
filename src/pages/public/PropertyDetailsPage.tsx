@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Maximize2, MapPin, Phone, MessageCircle, Flag, Eye, X, FileCheck,
   Route, Droplet, Zap, ScrollText, Calendar, Calculator, Copy, Check,
-  ShieldCheck, Share2
+  ShieldCheck, Share2, ArrowRightLeft
 } from 'lucide-react';
 import { SEO } from '@/components/seo/SEO';
 import { RealEstateListingJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
