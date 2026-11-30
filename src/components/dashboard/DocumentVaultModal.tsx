@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, FileText, Upload, ShieldCheck, Download, Trash2, CheckCircle2 } from 'lucide-react';
+import { X, FileText, Upload, Trash2, CheckCircle2 } from 'lucide-react';
 
 interface VaultDocument {
   id: string;

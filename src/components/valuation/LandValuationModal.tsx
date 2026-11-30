@@ -3,15 +3,8 @@ import {
   X,
   Calculator,
   TrendingUp,
-  MapPin,
   CheckCircle2,
-  Building,
-  Zap,
-  Droplet,
-  Route,
   Coins,
-  ShieldAlert,
-  ArrowRight,
 } from 'lucide-react';
 import { estimateLandValuation, ValuationResult } from '@/api/valuation';
 
@@ -273,7 +266,7 @@ export const LandValuationModal: React.FC<LandValuationModalProps> = ({
                 <div className="p-5 rounded-3xl bg-gradient-to-br from-[#0B1526] via-[#102038] to-[#1A3860] text-white shadow-xl relative overflow-hidden">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black tracking-wider uppercase text-teal-400">
-                      Estimated Market Valuation
+                      {loading ? 'Recalculating Valuation...' : 'Estimated Market Valuation'}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-500/20 text-teal-300 border border-teal-500/30">
                       {result.benchmark.confidenceScorePct}% Confidence Score

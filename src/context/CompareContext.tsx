@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Property } from '@/types/property';
 
 export interface ComparedPropertyItem {
   id: string;

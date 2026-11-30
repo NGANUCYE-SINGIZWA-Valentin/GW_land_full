@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Bell, LogOut, MessageCircle, ChevronDown, CheckCheck,
-  Building2, MessageSquare,
-  PlusCircle, Store, Flag, Trophy, TrendingUp, Tag, Heart,
-  Menu, Settings, PanelLeftClose, PanelLeftOpen,
-  Search, ExternalLink, Compass, ShieldCheck,
+  PlusCircle,
+  Menu, Settings,
+  Search, ExternalLink, Compass,
   Sun, Moon
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -40,32 +39,6 @@ function getRoleMeta(role: string) {
   return map[role] ?? { label: role, dot: 'bg-slate-400', pill: 'bg-slate-100 text-slate-600 border-slate-200', badge: role };
 }
 
-function getBreadcrumb(pathname: string): { section: string; page: string } {
-  if (pathname.startsWith('/admin/dashboard') || pathname.startsWith('/admin/sub-dashboard')) return { section: 'Administration', page: 'Overview' };
-  if (pathname.startsWith('/admin/properties')) return { section: 'Registry', page: 'Properties & UPI Review' };
-  if (pathname.startsWith('/admin/users')) return { section: 'Access Control', page: 'User Accounts' };
-  if (pathname.startsWith('/admin/revenue')) return { section: 'Finance', page: 'Revenue & Plans' };
-  if (pathname.startsWith('/admin/reported-content')) return { section: 'Trust & Safety', page: 'Disputes & Reports' };
-  if (pathname.startsWith('/admin/top-agents')) return { section: 'Directory', page: 'Top Performing Agents' };
-  if (pathname.startsWith('/admin/audit-logs')) return { section: 'Security', page: 'Audit Trail & Logs' };
-  if (pathname.startsWith('/admin/messages')) return { section: 'Communications', page: 'Admin Messages' };
-  if (pathname.startsWith('/admin/settings')) return { section: 'System', page: 'Platform Settings' };
-  
-  if (pathname.startsWith('/seller/dashboard')) return { section: 'Seller Hub', page: 'Dashboard Overview' };
-  if (pathname.startsWith('/seller/properties')) return { section: 'Portfolios', page: 'My Land Listings' };
-  if (pathname.startsWith('/dashboard/properties/new')) return { section: 'Publishing', page: 'Add Land Parcel' };
-  if (pathname.startsWith('/seller/inquiries')) return { section: 'Leads', page: 'Buyer Inquiries' };
-  if (pathname.startsWith('/seller/top-performing')) return { section: 'Analytics', page: 'Top Performing Listings' };
-  if (pathname.startsWith('/seller/pricing')) return { section: 'Monetization', page: 'Boosts & Pricing' };
-  
-  if (pathname.startsWith('/dashboard')) return { section: 'Buyer Hub', page: 'Marketplace Overview' };
-  if (pathname.startsWith('/favorites')) return { section: 'Saved', page: 'Favorite Properties' };
-  if (pathname.startsWith('/messages')) return { section: 'Inquiries', page: 'Seller Conversations' };
-  if (pathname.startsWith('/account')) return { section: 'Profile', page: 'Account Settings' };
-  
-  return { section: 'Dashboard', page: 'Overview' };
-}
-
 /* ─── dropdown animation ─────────────────────────────────────── */
 const dropdownV = {
   hidden: { opacity: 0, scale: 0.94, y: -8 },
@@ -82,17 +55,13 @@ export interface TopbarProps {
 /* ─── component ──────────────────────────────────────────────── */
 export const Topbar: React.FC<TopbarProps> = ({
   onToggleMobileSidebar,
-  onToggleCollapseSidebar,
-  isSidebarCollapsed = false,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { user, logout } = useAuth();
   const { currency, setCurrency } = useCurrency();
   const { isDark, toggleTheme } = useTheme();
   const role = user?.role ?? '';
   const roleMeta = getRoleMeta(role);
-  const breadcrumb = getBreadcrumb(location.pathname);
 
   const isSeller    = role === 'Seller';
   const isBuyer     = role === 'Buyer';

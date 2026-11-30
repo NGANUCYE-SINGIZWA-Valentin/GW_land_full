@@ -8,7 +8,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { TrendingUp, Layers, Users as UsersIcon } from 'lucide-react';
+import { TrendingUp, Layers } from 'lucide-react';
 import type { DailyCount } from '@/api/types';
 
 interface ActivityChartProps {

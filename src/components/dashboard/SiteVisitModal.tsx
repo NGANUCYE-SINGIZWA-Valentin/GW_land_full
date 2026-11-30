@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, Clock, MapPin, CheckCircle2, User, Phone, MessageCircle } from 'lucide-react';
+import { X, Calendar, MapPin, CheckCircle2, MessageCircle } from 'lucide-react';
 import type { Property, PropertyDetail } from '@/types/property';
 
 interface SiteVisitModalProps {

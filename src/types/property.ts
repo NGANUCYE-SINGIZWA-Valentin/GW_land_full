@@ -20,7 +20,7 @@ export interface Property {
   lat?: number;
   lng?: number;
   category?: PropertyCategory;
-  landUse?: 'residential' | 'commercial' | 'agricultural' | 'mixed' | null;
+  landUse?: 'residential' | 'commercial' | 'agricultural' | 'mixed' | 'industrial' | null;
   upi?: string | null;
 }
 
@@ -30,7 +30,7 @@ export interface PropertyDetail extends Property {
   upi: string | null;
   upiVerified: boolean;
   tenureType: 'freehold' | 'leasehold' | 'customary' | null;
-  landUse: 'residential' | 'commercial' | 'agricultural' | 'mixed' | null;
+  landUse: 'residential' | 'commercial' | 'agricultural' | 'mixed' | 'industrial' | null;
   hasRoadAccess: boolean;
   hasWater: boolean;
   hasElectricity: boolean;

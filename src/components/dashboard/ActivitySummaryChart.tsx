@@ -74,7 +74,6 @@ export const ActivitySummaryChart: React.FC<ActivitySummaryChartProps> = ({
   subtitle = 'Tracking buyer inquiries and verified property views across the last 30 days',
   badge,
   role = 'seller',
-  analytics,
   listings = [],
   conversations = [],
   dailyData,

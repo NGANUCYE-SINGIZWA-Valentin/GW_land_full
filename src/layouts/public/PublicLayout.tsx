@@ -6,7 +6,7 @@ import { Header } from '@/layouts/public/Header';
 import { Footer } from '@/layouts/public/Footer';
 import { MobileDrawer } from '@/layouts/public/MobileDrawer';
 import { ChatWidget } from '@/components/chatbot';
-import { NavLink, navLinks, TRANSPARENT_HERO_ROUTES } from '@/config/navigationLinks';
+import { NavLink, navLinks } from '@/config/navigationLinks';
 import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';

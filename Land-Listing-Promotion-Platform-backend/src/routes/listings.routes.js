@@ -11,6 +11,7 @@ const { uploadListingFiles } = require('../middleware/upload.middleware');
 // --- Public routes (no token needed) ---
 router.get('/', listingsController.getPublicListings);
 router.get('/mine', authenticate, authorize('seller'), listingsController.getMyListings); // must come before /:slug
+router.get('/mine/stats', authenticate, authorize('seller'), listingsController.getMyListingStats); // must come before /:slug
 router.get('/:slug', listingsController.getListingBySlug);
 
 // --- Seller routes (auth required) ---

@@ -62,7 +62,7 @@ export function changePassword(current_password: string, new_password: string) {
 // just build the URL for a plain <a href>. `role` only matters on the Register
 // page (a brand-new OAuth signup needs to know Buyer vs Seller); Login always
 // omits it since an existing account already has a role.
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export function googleAuthUrl(role?: 'buyer' | 'seller'): string {
   return `${API_URL}/auth/google${role ? `?role=${role}` : ''}`;

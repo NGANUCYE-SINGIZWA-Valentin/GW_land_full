@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   RotateCcw, Compass, Maximize2, Minimize2, Play, Pause,
-  Layers, MapPin, Eye, Sparkles, ExternalLink, ShieldCheck,
+  MapPin, Sparkles, ExternalLink,
   ZoomIn, ZoomOut, Info
 } from 'lucide-react';
 import type { PropertyDetail } from '@/types/property';

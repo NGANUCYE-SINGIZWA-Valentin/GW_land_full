@@ -1,5 +1,4 @@
-import React from 'react';
-import { Skeleton, SkeletonText, SkeletonAvatar, SkeletonBadge, SkeletonButton } from '@/components/ui/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 /**
  * Skeleton for single KPI Metric StatCard

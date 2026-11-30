@@ -1,92 +1,33 @@
 // server/controllers/offers.controller.js
 // Structured Land Acquisition Offer & Negotiation Engine
+// Persists all offers in PostgreSQL (`offers` table) with in-memory fallback via pool.query.
 
-const crypto = require('crypto');
 const pool = require('../config/db');
+const { logActivity } = require('../utils/activityLog');
 
-// In-memory persistent offer store
-let offers = [
-  {
-    id: 'f1a2b3c4-5555-4444-3333-222211110001',
-    listing_id: '11111111-1111-1111-1111-111111111111',
-    listing_title: 'Prime 1,200 m² Residential Land in Kibagabaga',
-    listing_price_rwf: 45000000,
-    listing_slug: 'prime-residential-land-kibagabaga-1200sqm',
-    buyer_id: '44444444-4444-4444-4444-444444444444',
-    buyer_name: 'David Mugisha',
-    buyer_email: 'buyer@gwland.com',
-    buyer_phone: '+250788334455',
-    seller_id: '33333333-3333-3333-3333-333333333333',
-    seller_name: 'Kigali Prime Real Estate Ltd',
-    offered_price_rwf: 42000000,
-    offered_price_usd: 31100,
-    down_payment_pct: 30,
-    financing_type: 'BANK_MORTGAGE', // CASH | BANK_MORTGAGE | INSTALLMENT
-    mortgage_bank: 'Bank of Kigali (BK)',
-    validity_days: 7,
-    expires_at: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
-    contingency_clauses: [
-      'Official RLMA Cadastral Registry Search (No encumbrance / Nta Nzitizi)',
-      'Physical boundary pegging verification with certified surveyor',
-      'Spousal marital consent verification under Law N° 27/2021',
-    ],
-    buyer_notes: 'Ready to proceed with immediate 30% earnest deposit once clean title certificate is provided from Irembo.',
-    status: 'COUNTERED', // PENDING | COUNTERED | ACCEPTED | REJECTED | WITHDRAWN
-    counter_price_rwf: 43500000,
-    counter_price_usd: 32200,
-    counter_notes: 'We can accept 43,500,000 RWF provided the down payment is settled via notary escrow within 14 calendar days.',
-    countered_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-    created_at: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'f1a2b3c4-5555-4444-3333-222211110002',
-    listing_id: '22222222-2222-2222-2222-222222222222',
-    listing_title: 'Spectacular Lake Kivu View Plot in Rubavu',
-    listing_price_rwf: 65000000,
-    listing_slug: 'spectacular-lake-kivu-view-plot-rubavu-2500sqm',
-    buyer_id: '44444444-4444-4444-4444-444444444444',
-    buyer_name: 'David Mugisha',
-    buyer_email: 'buyer@gwland.com',
-    buyer_phone: '+250788334455',
-    seller_id: '33333333-3333-3333-3333-333333333333',
-    seller_name: 'Kigali Prime Real Estate Ltd',
-    offered_price_rwf: 65000000,
-    offered_price_usd: 48150,
-    down_payment_pct: 100,
-    financing_type: 'CASH',
-    validity_days: 14,
-    expires_at: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
-    contingency_clauses: [
-      'Clean RLMA title with no REMA environmental setback dispute',
-      'Immediate notary contract signature via Irembo Gov portal',
-    ],
-    buyer_notes: 'Full cash payment ready. Requesting expedited transfer at Rubavu District One-Stop Centre.',
-    status: 'ACCEPTED',
-    accepted_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    created_at: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
+const ADMIN_ROLES = ['admin', 'super_admin', 'sub_admin'];
+const SELLER_ROLES = ['seller', 'agent'];
 
-// Helper to look up listing info
-async function fetchListingInfo(listingId) {
-  try {
-    const res = await pool.query(
-      'SELECT id, title, slug, price_rwf, price_usd, seller_id FROM listings WHERE id = $1',
-      [listingId]
-    );
-    if (res.rows && res.rows.length > 0) {
-      return res.rows[0];
-    }
-  } catch (err) {
-    console.warn('fetchListingInfo DB fallback:', err.message);
-  }
-  return null;
+function normalizeOfferRow(row) {
+  if (!row) return row;
+  return {
+    ...row,
+    listing_price_rwf: row.listing_price_rwf != null ? Number(row.listing_price_rwf) : 0,
+    offered_price_rwf: row.offered_price_rwf != null ? Number(row.offered_price_rwf) : 0,
+    offered_price_usd: row.offered_price_usd != null ? Number(row.offered_price_usd) : Math.round(Number(row.offered_price_rwf || 0) / 1350),
+    down_payment_pct: row.down_payment_pct != null ? Number(row.down_payment_pct) : 20,
+    validity_days: row.validity_days != null ? Number(row.validity_days) : 7,
+    counter_price_rwf: row.counter_price_rwf != null ? Number(row.counter_price_rwf) : undefined,
+    counter_price_usd: row.counter_price_usd != null ? Number(row.counter_price_usd) : undefined,
+    contingency_clauses: Array.isArray(row.contingency_clauses)
+      ? row.contingency_clauses
+      : (typeof row.contingency_clauses === 'string'
+        ? (() => { try { return JSON.parse(row.contingency_clauses); } catch { return []; } })()
+        : []),
+  };
 }
 
 // POST /api/offers
-// Submits a formal, structured offer on a parcel
 async function createOffer(req, res) {
   try {
     const {
@@ -98,7 +39,6 @@ async function createOffer(req, res) {
       validity_days = 7,
       contingency_clauses = [],
       buyer_notes = '',
-      // Guest buyer contact if not authenticated:
       guest_name,
       guest_email,
       guest_phone,
@@ -112,62 +52,86 @@ async function createOffer(req, res) {
       return res.status(400).json({ error: 'Valid offered_price_rwf is required' });
     }
 
-    const listing = await fetchListingInfo(listing_id);
+    const listingRes = await pool.query(
+      `SELECT l.id, l.title, l.slug, l.price_rwf, l.seller_id, u.full_name AS seller_name
+       FROM listings l
+       JOIN users u ON l.seller_id = u.id
+       WHERE l.id = $1`,
+      [listing_id]
+    );
+    const listing = listingRes.rows[0];
+    if (!listing) {
+      return res.status(404).json({ error: 'Listing not found' });
+    }
 
-    const buyerId = req.user?.id || (guest_email ? `guest-${crypto.randomUUID().slice(0, 8)}` : 'guest');
+    const buyerId = req.user?.id || null;
     const buyerName = req.user?.full_name || guest_name || 'Prospective Buyer';
     const buyerEmail = req.user?.email || guest_email || 'buyer@example.com';
     const buyerPhone = req.user?.phone || guest_phone || '+250788000000';
 
     const validDays = Math.max(1, Math.min(30, Number(validity_days) || 7));
     const expiresAt = new Date(Date.now() + validDays * 24 * 60 * 60 * 1000).toISOString();
+    const downPct = Math.max(1, Math.min(100, Number(down_payment_pct) || 20));
+    const offeredUsd = Math.round(numPrice / 1350);
+    const clausesJson = JSON.stringify(Array.isArray(contingency_clauses) ? contingency_clauses : []);
 
-    const newOffer = {
-      id: crypto.randomUUID(),
-      listing_id,
-      listing_title: listing?.title || 'Rwanda Cadastral Land Parcel',
-      listing_slug: listing?.slug || '',
-      listing_price_rwf: Number(listing?.price_rwf || numPrice),
-      buyer_id: buyerId,
-      buyer_name: buyerName,
-      buyer_email: buyerEmail,
-      buyer_phone: buyerPhone,
-      seller_id: listing?.seller_id || '33333333-3333-3333-3333-333333333333',
-      seller_name: 'Parcel Owner / Certified Agent',
-      offered_price_rwf: numPrice,
-      offered_price_usd: Math.round(numPrice / 1350),
-      down_payment_pct: Number(down_payment_pct) || 20,
-      financing_type,
-      mortgage_bank: mortgage_bank || null,
-      validity_days: validDays,
-      expires_at: expiresAt,
-      contingency_clauses: Array.isArray(contingency_clauses) ? contingency_clauses : [],
-      buyer_notes: String(buyer_notes || '').trim(),
-      status: 'PENDING',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
+    const insertRes = await pool.query(
+      `INSERT INTO offers (
+         listing_id, buyer_id, seller_id,
+         buyer_name, buyer_email, buyer_phone,
+         offered_price_rwf, offered_price_usd, down_payment_pct,
+         financing_type, mortgage_bank, validity_days, expires_at,
+         contingency_clauses, buyer_notes, status
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,'PENDING')
+       RETURNING *`,
+      [
+        listing.id,
+        buyerId,
+        listing.seller_id,
+        buyerName,
+        buyerEmail,
+        buyerPhone,
+        numPrice,
+        offeredUsd,
+        downPct,
+        financing_type,
+        mortgage_bank || null,
+        validDays,
+        expiresAt,
+        clausesJson,
+        String(buyer_notes || '').trim() || null,
+      ]
+    );
 
-    offers.unshift(newOffer);
+    const created = normalizeOfferRow({
+      ...insertRes.rows[0],
+      listing_title: listing.title,
+      listing_slug: listing.slug,
+      listing_price_rwf: listing.price_rwf,
+      seller_name: listing.seller_name,
+    });
 
-    // Broadcast or log notification if WebSocket is available
+    if (req.user?.id) {
+      logActivity(req.user.id, 'offer_submitted', `${listing.title} (${numPrice} RWF)`);
+    }
+
     try {
       const wsService = require('../services/websocket.service');
-      wsService.broadcastToUser(newOffer.seller_id, {
+      wsService.broadcastToUser(created.seller_id, {
         type: 'NEW_OFFER',
         payload: {
-          offerId: newOffer.id,
-          listingTitle: newOffer.listing_title,
-          offeredPriceRwf: newOffer.offered_price_rwf,
+          offerId: created.id,
+          listingTitle: created.listing_title,
+          offeredPriceRwf: created.offered_price_rwf,
         },
       });
     } catch {
-      // WS fallback
+      // WS optional
     }
 
     return res.status(201).json({
       message: 'Formal land offer successfully submitted to seller',
-      offer: newOffer,
+      offer: created,
     });
   } catch (err) {
     console.error('createOffer error:', err.message);
@@ -176,22 +140,37 @@ async function createOffer(req, res) {
 }
 
 // GET /api/offers/my
-// Returns offers relevant to the logged-in user (buyer or seller or admin)
 async function getMyOffers(req, res) {
   try {
-    const userId = req.user?.id;
-    const userRole = (req.user?.role || '').toLowerCase();
+    const userId = req.user.id;
+    const userRole = String(req.user.role || '').toLowerCase();
 
-    let userOffers = [];
-    if (userRole === 'admin' || userRole === 'sub_admin') {
-      userOffers = offers;
-    } else if (userRole === 'seller') {
-      userOffers = offers.filter((o) => o.seller_id === userId || !userId);
+    let queryText;
+    let queryParams = [];
+
+    const baseSelect = `
+      SELECT o.*,
+             l.title AS listing_title,
+             l.slug AS listing_slug,
+             l.price_rwf AS listing_price_rwf,
+             s.full_name AS seller_name
+      FROM offers o
+      LEFT JOIN listings l ON o.listing_id = l.id
+      LEFT JOIN users s ON o.seller_id = s.id
+    `;
+
+    if (ADMIN_ROLES.includes(userRole)) {
+      queryText = `${baseSelect} ORDER BY o.created_at DESC`;
+    } else if (SELLER_ROLES.includes(userRole)) {
+      queryText = `${baseSelect} WHERE o.seller_id = $1 ORDER BY o.created_at DESC`;
+      queryParams = [userId];
     } else {
-      userOffers = offers.filter((o) => o.buyer_id === userId || !userId);
+      queryText = `${baseSelect} WHERE o.buyer_id = $1 ORDER BY o.created_at DESC`;
+      queryParams = [userId];
     }
 
-    return res.json({ offers: userOffers });
+    const result = await pool.query(queryText, queryParams);
+    return res.json({ offers: (result.rows || []).map(normalizeOfferRow) });
   } catch (err) {
     console.error('getMyOffers error:', err.message);
     return res.status(500).json({ error: 'Failed to retrieve offers' });
@@ -199,12 +178,36 @@ async function getMyOffers(req, res) {
 }
 
 // GET /api/offers/listing/:listing_id
-// Returns offers submitted for a specific listing
 async function getListingOffers(req, res) {
   try {
     const { listing_id } = req.params;
-    const listingOffers = offers.filter((o) => o.listing_id === listing_id);
-    return res.json({ offers: listingOffers });
+    const userRole = String(req.user.role || '').toLowerCase();
+
+    const listingRes = await pool.query('SELECT id, seller_id FROM listings WHERE id = $1', [listing_id]);
+    if (listingRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Listing not found' });
+    }
+
+    const isOwner = listingRes.rows[0].seller_id === req.user.id;
+    const isAdmin = ADMIN_ROLES.includes(userRole);
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ error: 'You do not have permission to view offers for this listing' });
+    }
+
+    const result = await pool.query(
+      `SELECT o.*,
+              l.title AS listing_title,
+              l.slug AS listing_slug,
+              l.price_rwf AS listing_price_rwf,
+              s.full_name AS seller_name
+       FROM offers o
+       LEFT JOIN listings l ON o.listing_id = l.id
+       LEFT JOIN users s ON o.seller_id = s.id
+       WHERE o.listing_id = $1
+       ORDER BY o.created_at DESC`,
+      [listing_id]
+    );
+    return res.json({ offers: (result.rows || []).map(normalizeOfferRow) });
   } catch (err) {
     console.error('getListingOffers error:', err.message);
     return res.status(500).json({ error: 'Failed to retrieve listing offers' });
@@ -212,44 +215,71 @@ async function getListingOffers(req, res) {
 }
 
 // PATCH /api/offers/:id/respond
-// Seller accepts, rejects, or counters an offer
 async function respondToOffer(req, res) {
   try {
     const { id } = req.params;
     const { action, counter_price_rwf, counter_notes } = req.body;
 
-    const offer = offers.find((o) => o.id === id);
-    if (!offer) {
+    const existingRes = await pool.query('SELECT * FROM offers WHERE id = $1', [id]);
+    const existing = existingRes.rows[0];
+    if (!existing) {
       return res.status(404).json({ error: 'Offer not found' });
     }
 
+    const userRole = String(req.user.role || '').toLowerCase();
+    const isSellerOwner = existing.seller_id === req.user.id;
+    const isAdmin = ADMIN_ROLES.includes(userRole);
+    if (!isSellerOwner && !isAdmin) {
+      return res.status(403).json({ error: 'Only the listing owner or admin can respond to this offer' });
+    }
+
     const upperAction = String(action || '').toUpperCase();
+    let updatedRes;
 
     if (upperAction === 'ACCEPT') {
-      offer.status = 'ACCEPTED';
-      offer.accepted_at = new Date().toISOString();
+      updatedRes = await pool.query(
+        `UPDATE offers
+         SET status = 'ACCEPTED', accepted_at = now(), updated_at = now()
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+      );
     } else if (upperAction === 'REJECT') {
-      offer.status = 'REJECTED';
-      offer.rejected_at = new Date().toISOString();
+      updatedRes = await pool.query(
+        `UPDATE offers
+         SET status = 'REJECTED', rejected_at = now(), updated_at = now()
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+      );
     } else if (upperAction === 'COUNTER') {
       const numCounter = Number(counter_price_rwf);
       if (!numCounter || numCounter <= 0) {
         return res.status(400).json({ error: 'Valid counter_price_rwf is required for counter offers' });
       }
-      offer.status = 'COUNTERED';
-      offer.counter_price_rwf = numCounter;
-      offer.counter_price_usd = Math.round(numCounter / 1350);
-      offer.counter_notes = counter_notes || 'Counter offer proposed by seller';
-      offer.countered_at = new Date().toISOString();
+      const counterUsd = Math.round(numCounter / 1350);
+      updatedRes = await pool.query(
+        `UPDATE offers
+         SET status = 'COUNTERED',
+             counter_price_rwf = $2,
+             counter_price_usd = $3,
+             counter_notes = $4,
+             countered_at = now(),
+             updated_at = now()
+         WHERE id = $1
+         RETURNING *`,
+        [id, numCounter, counterUsd, counter_notes || 'Counter offer proposed by seller']
+      );
     } else {
       return res.status(400).json({ error: 'action must be ACCEPT, REJECT, or COUNTER' });
     }
 
-    offer.updated_at = new Date().toISOString();
+    const updated = normalizeOfferRow(updatedRes.rows[0]);
+    logActivity(req.user.id, `offer_${updated.status.toLowerCase()}`, `Offer ${id}`);
 
     return res.json({
-      message: `Offer successfully marked as ${offer.status}`,
-      offer,
+      message: `Offer successfully marked as ${updated.status}`,
+      offer: updated,
     });
   } catch (err) {
     console.error('respondToOffer error:', err.message);
@@ -258,21 +288,32 @@ async function respondToOffer(req, res) {
 }
 
 // PATCH /api/offers/:id/withdraw
-// Buyer withdraws pending offer
 async function withdrawOffer(req, res) {
   try {
     const { id } = req.params;
-    const offer = offers.find((o) => o.id === id);
-    if (!offer) {
+    const existingRes = await pool.query('SELECT * FROM offers WHERE id = $1', [id]);
+    const existing = existingRes.rows[0];
+    if (!existing) {
       return res.status(404).json({ error: 'Offer not found' });
     }
 
-    offer.status = 'WITHDRAWN';
-    offer.updated_at = new Date().toISOString();
+    const userRole = String(req.user.role || '').toLowerCase();
+    const isBuyerOwner = existing.buyer_id === req.user.id;
+    const isAdmin = ['admin', 'super_admin'].includes(userRole);
+    if (!isBuyerOwner && !isAdmin) {
+      return res.status(403).json({ error: 'You can only withdraw your own offer' });
+    }
+
+    const updatedRes = await pool.query(
+      `UPDATE offers SET status = 'WITHDRAWN', updated_at = now() WHERE id = $1 RETURNING *`,
+      [id]
+    );
+    const updated = normalizeOfferRow(updatedRes.rows[0]);
+    logActivity(req.user.id, 'offer_withdrawn', `Offer ${id}`);
 
     return res.json({
       message: 'Offer successfully withdrawn',
-      offer,
+      offer: updated,
     });
   } catch (err) {
     console.error('withdrawOffer error:', err.message);

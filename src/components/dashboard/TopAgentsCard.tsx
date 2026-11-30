@@ -1,6 +1,6 @@
 import React from 'react';
 import { Avatar } from '@/components/ui/Avatar';
-import { Award, Star, TrendingUp, CheckCircle, ChevronRight } from 'lucide-react';
+import { Award, CheckCircle, ChevronRight } from 'lucide-react';
 
 export interface Agent {
   name: string;

@@ -8,7 +8,7 @@ const pool = require('../config/db');
 
 async function notifyAdmins({ type, message, related_id = null }) {
   try {
-    const admins = await pool.query("SELECT id FROM users WHERE role IN ('admin', 'sub_admin')");
+    const admins = await pool.query("SELECT id FROM users WHERE role IN ('admin', 'super_admin', 'sub_admin')");
     for (const admin of admins.rows) {
       await pool.query(
         'INSERT INTO notifications (user_id, type, message, related_id) VALUES ($1, $2, $3, $4)',

@@ -1,4 +1,4 @@
-export type BackendRole = 'admin' | 'sub_admin' | 'seller' | 'buyer';
+export type BackendRole = 'admin' | 'super_admin' | 'sub_admin' | 'seller' | 'agent' | 'buyer';
 export type UserStatus = 'pending' | 'approved' | 'blocked';
 
 export interface BackendUser {
@@ -74,7 +74,7 @@ export interface ActivityEntry {
 export type ListingStatus = 'pending' | 'approved' | 'rejected' | 'sold';
 export type SizeUnit = 'sqm' | 'hectare';
 export type TenureType = 'freehold' | 'leasehold' | 'customary';
-export type LandUseType = 'residential' | 'commercial' | 'agricultural' | 'mixed';
+export type LandUseType = 'residential' | 'commercial' | 'agricultural' | 'mixed' | 'industrial';
 export type ReportReasonCategory = 'fraudulent' | 'incorrect_info' | 'already_sold' | 'inappropriate' | 'duplicate' | 'other';
 
 export interface ListingSummary {

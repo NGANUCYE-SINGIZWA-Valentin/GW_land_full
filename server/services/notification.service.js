@@ -40,7 +40,13 @@ async function notifyFavoritedBuyersPriceUpdate({
   try {
     // 1. Retrieve listing details
     const listingRes = await pool.query(
-      'SELECT id, title, slug, location, price_rwf, price_usd, upi FROM listings WHERE id = $1',
+      `SELECT l.id, l.title, l.slug,
+              CONCAT_WS(', ', s.name, d.name) AS location,
+              l.price_rwf, l.price_usd, l.upi
+       FROM listings l
+       LEFT JOIN districts d ON l.district_id = d.id
+       LEFT JOIN sectors s ON l.sector_id = s.id
+       WHERE l.id = $1`,
       [listingId]
     );
     if (!listingRes.rows || listingRes.rows.length === 0) return;

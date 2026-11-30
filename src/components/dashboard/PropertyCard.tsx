@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import { 
   MapPin, 
-  Calendar, 
-  User, 
-  Mail, 
   Tag, 
-  Maximize2, 
   MoreVertical, 
   Eye, 
   Edit3, 
@@ -14,7 +10,6 @@ import {
   CheckCircle2, 
   Copy, 
   Check,
-  ExternalLink,
   ShieldCheck
 } from 'lucide-react';
 import type { AdminListing, MyListing, ListingStatus } from '@/api/types';

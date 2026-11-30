@@ -59,11 +59,11 @@ const activityIcon = (action: string) => {
 type KpiFilter = 'all' | 'approved' | 'blocked' | 'pending' | 'sellers';
 
 const ROLE_LABEL: Record<BackendUser['role'], string> = {
-    admin: 'Admin', sub_admin: 'Sub Admin', seller: 'Seller', buyer: 'Buyer',
+    admin: 'Admin', super_admin: 'Super Admin', sub_admin: 'Sub Admin', seller: 'Seller', agent: 'Agent', buyer: 'Buyer',
 };
 const ROLE_STYLE: Record<BackendUser['role'], string> = {
-    admin: 'bg-purple-50 text-purple-600', sub_admin: 'bg-indigo-50 text-indigo-600',
-    seller: 'bg-blue-50 text-blue-600', buyer: 'bg-slate-100 text-slate-500',
+    admin: 'bg-purple-50 text-purple-600', super_admin: 'bg-purple-50 text-purple-700', sub_admin: 'bg-indigo-50 text-indigo-600',
+    seller: 'bg-blue-50 text-blue-600', agent: 'bg-cyan-50 text-cyan-600', buyer: 'bg-slate-100 text-slate-500',
 };
 const STATUS_STYLE: Record<UserStatus, string> = {
     approved: 'bg-emerald-50 border-emerald-100 text-emerald-600',

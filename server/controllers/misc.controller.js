@@ -160,7 +160,8 @@ async function uploadProfilePhoto(req, res) {
       return res.status(400).json({ error: 'No photo file provided' });
     }
 
-    const url = `${req.protocol}://${req.get('host')}/uploads/avatars/${req.file.filename}`;
+    const proto = req.get('x-forwarded-proto') || req.protocol;
+    const url = `${proto}://${req.get('host')}/uploads/avatars/${req.file.filename}`;
 
     const result = await pool.query(
       'UPDATE users SET photo_url = $1 WHERE id = $2 RETURNING id, full_name, photo_url',
@@ -218,7 +219,8 @@ async function getSitemap(req, res) {
       `SELECT slug, updated_at FROM listings WHERE status = 'approved' ORDER BY updated_at DESC`
     );
 
-    const baseUrl = process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+    const proto = req.get('x-forwarded-proto') || req.protocol;
+    const baseUrl = process.env.FRONTEND_URL || `${proto}://${req.get('host')}`;
 
     const urls = result.rows
       .map(

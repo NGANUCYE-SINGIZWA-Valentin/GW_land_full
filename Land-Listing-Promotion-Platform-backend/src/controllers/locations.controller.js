@@ -65,4 +65,58 @@ async function getSectorsByDistrict(req, res) {
   }
 }
 
-module.exports = { getProvinces, getDistricts, getSectorsByDistrict };
+// POST /api/locations/upi/parse
+// Parses and validates a Rwandan Unique Parcel Identifier (UPI)
+const { parseUpi } = require('../utils/upiParser');
+
+async function parseUpiEndpoint(req, res) {
+  try {
+    const { upi } = req.body;
+    if (!upi) {
+      return res.status(400).json({ error: 'UPI string is required in request body' });
+    }
+
+    const parsed = parseUpi(upi);
+    if (!parsed.isValid) {
+      return res.status(422).json(parsed);
+    }
+
+    // Try resolving matched district_id from database if available
+    try {
+      const distResult = await pool.query(
+        'SELECT id, province_id, name FROM districts WHERE LOWER(name) = LOWER($1) LIMIT 1',
+        [parsed.hierarchy.districtName]
+      );
+      if (distResult.rows.length > 0) {
+        parsed.hierarchy.districtId = distResult.rows[0].id;
+        parsed.hierarchy.provinceId = distResult.rows[0].province_id;
+      }
+
+      // Also try resolving sector_id if sector exists
+      if (parsed.hierarchy.districtId && parsed.hierarchy.sectorName) {
+        const sectResult = await pool.query(
+          'SELECT id, name FROM sectors WHERE district_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1',
+          [parsed.hierarchy.districtId, parsed.hierarchy.sectorName]
+        );
+        if (sectResult.rows.length > 0) {
+          parsed.hierarchy.sectorId = sectResult.rows[0].id;
+        }
+      }
+    } catch {
+      // Use fallback matched IDs
+    }
+
+    return res.json(parsed);
+  } catch (err) {
+    console.error('parseUpiEndpoint error:', err.message);
+    return res.status(500).json({ error: 'Internal error resolving UPI' });
+  }
+}
+
+module.exports = {
+  getProvinces,
+  getDistricts,
+  getSectorsByDistrict,
+  parseUpiEndpoint,
+};
+

@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import {
   ShieldCheck,
   CheckCircle2,
-  FileText,
-  AlertTriangle,
   Building,
   Mountain,
   Layers,

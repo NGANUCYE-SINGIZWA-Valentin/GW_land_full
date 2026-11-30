@@ -3,7 +3,7 @@ import { Field, Input, Select } from '@/components/wizard/FormField';
 import { LocationPickerMap } from '@/components/wizard/LocationPickerMap';
 import { LocationPriceData } from '@/types/addProperty';
 import { useLocationPicker } from '@/hooks/useLocations';
-import { CheckCircle2, AlertCircle, ArrowRightLeft, Sparkles, ShieldCheck, Calculator, Search, Loader2 } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Sparkles, ShieldCheck, Calculator, Search, Loader2 } from 'lucide-react';
 import { parseUpi, UpiParseResult } from '@/api/locations';
 import { LandValuationModal } from '@/components/valuation/LandValuationModal';
 
@@ -292,12 +292,35 @@ export const LocationPriceStep: React.FC<LocationPriceStepProps> = ({ data, onCh
         </div>
 
         <Field label="UPI — Unique Parcel Identifier (Rwanda Land Registry)">
-          <Input
-            value={data.upi}
-            onChange={(e) => update('upi', e.target.value)}
-            placeholder="e.g. 1/03/08/02/1234"
-          />
+          <div className="flex gap-2">
+            <Input
+              value={data.upi}
+              onChange={(e) => update('upi', e.target.value)}
+              placeholder="e.g. 1/03/08/02/1234"
+              className="flex-1"
+            />
+            <button
+              type="button"
+              onClick={() => handleResolveUpi()}
+              disabled={resolvingUpi || !data.upi.trim()}
+              className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+            >
+              {resolvingUpi ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
+              <span>{resolvingUpi ? 'Resolving...' : 'Verify UPI'}</span>
+            </button>
+          </div>
         </Field>
+        {upiResult && upiResult.hierarchy && (
+          <div className="-mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+            Verified parcel hierarchy: {upiResult.hierarchy.provinceName} &rarr; {upiResult.hierarchy.districtName}
+            {upiResult.hierarchy.sectorName ? ` → ${upiResult.hierarchy.sectorName}` : ''}
+          </div>
+        )}
+        {upiError && (
+          <div className="-mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+            {upiError}
+          </div>
+        )}
         <p className="-mt-3 text-xs text-slate-500">
           The official parcel number from the Rwanda National Land Authority (LAIS). Format: <span className="font-mono text-slate-700 font-bold">Province/District/Sector/Cell/Parcel</span>. Parcels with verified UPI receive priority marketplace placement.
         </p>
@@ -342,6 +365,15 @@ export const LocationPriceStep: React.FC<LocationPriceStepProps> = ({ data, onCh
           </div>
         </Field>
       </div>
+
+      <LandValuationModal
+        isOpen={isValuationOpen}
+        onClose={() => setIsValuationOpen(false)}
+        initialDistrict={picker.districts.find((d) => d.id === picker.districtId)?.name || 'Gasabo'}
+        initialSector={picker.sectors.find((s) => s.id === picker.sectorId)?.name || 'Kibagabaga'}
+        initialSize={Number(data.sizeValue) || 500}
+        initialLandUse={data.landUse || 'residential'}
+      />
     </div>
   );
 };

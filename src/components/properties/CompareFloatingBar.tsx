@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowRightLeft, MapPin, Check, Zap, Droplet, Route, ExternalLink, Trash2 } from 'lucide-react';
+import { X, ArrowRightLeft, MapPin, Zap, Droplet, Route, ExternalLink, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCompare } from '@/context/CompareContext';
 

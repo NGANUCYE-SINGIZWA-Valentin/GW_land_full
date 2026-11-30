@@ -6,6 +6,12 @@
 
 const pool = require('../config/db');
 const { sendEmail } = require('../utils/email');
+let wsService = null;
+try {
+  wsService = require('../services/websocket.service');
+} catch (e) {
+  // Graceful fallback if ws service not ready
+}
 
 // POST /api/messages
 // Any logged-in user can send a message about a listing.
@@ -61,6 +67,13 @@ async function sendMessage(req, res) {
       [listing_id || null, req.user.id, receiver_id, body.trim()]
     );
 
+    const savedMessage = result.rows[0];
+
+    // Real-time WebSocket broadcast
+    if (wsService && typeof wsService.notifyNewMessage === 'function') {
+      wsService.notifyNewMessage(savedMessage);
+    }
+
     // ── Email Confirmations ──────────────────────────────────────────────────
     // 1. Confirm to sender (buyer) that their message was received
     const senderSubject = listingTitle
@@ -84,7 +97,7 @@ async function sendMessage(req, res) {
       text: `Hi ${receiverUser.full_name},\n\nYou have a new message from ${senderUser.full_name}!\n\n${listingTitle ? `Regarding: ${listingTitle}\n\n` : ''}Message:\n"${body.trim()}"\n\nLog in to your GW Homes dashboard to reply.\n\n— The GW Homes Team`,
     }).catch(err => console.warn('[email] Receiver notification failed silently:', err.message));
 
-    res.status(201).json({ message: result.rows[0] });
+    res.status(201).json({ message: savedMessage });
   } catch (err) {
     console.error('sendMessage error:', err.message);
     res.status(500).json({ error: 'Something went wrong while sending the message' });
@@ -101,6 +114,7 @@ async function getInbox(req, res) {
     const result = await pool.query(
       `SELECT DISTINCT ON (
            LEAST(m.sender_id::text, m.receiver_id::text),
+           GREATEST(m.sender_id::text, m.receiver_id::text),
            COALESCE(m.listing_id::text, 'no-listing')
          )
          m.id, m.listing_id, m.body, m.is_read, m.created_at,
@@ -120,6 +134,7 @@ async function getInbox(req, res) {
        WHERE m.sender_id = $1 OR m.receiver_id = $1
        ORDER BY
          LEAST(m.sender_id::text, m.receiver_id::text),
+         GREATEST(m.sender_id::text, m.receiver_id::text),
          COALESCE(m.listing_id::text, 'no-listing'),
          m.created_at DESC`,
       [req.user.id]
@@ -168,6 +183,10 @@ async function getThread(req, res) {
          ${listing_id ? 'AND listing_id = $3' : ''}`,
       listing_id ? [req.user.id, other_user_id, listing_id] : [req.user.id, other_user_id]
     );
+
+    if (wsService && typeof wsService.notifyMessagesRead === 'function') {
+      wsService.notifyMessagesRead(req.user.id, other_user_id, listing_id);
+    }
 
     res.json({ messages: result.rows });
   } catch (err) {

@@ -8,7 +8,7 @@ import {
   Tooltip, 
   ResponsiveContainer 
 } from 'recharts';
-import { DollarSign, ArrowUpRight } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 
 export interface RevenuePoint {
   name: string;

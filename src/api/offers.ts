@@ -53,16 +53,17 @@ export interface CreateOfferPayload {
 export function submitOffer(data: CreateOfferPayload) {
   return apiRequest<{ message: string; offer: LandOffer }>('/offers', {
     method: 'POST',
+    auth: true,
     body: data,
   });
 }
 
 export function getMyOffers() {
-  return apiRequest<{ offers: LandOffer[] }>('/offers/my');
+  return apiRequest<{ offers: LandOffer[] }>('/offers/my', { auth: true });
 }
 
 export function getListingOffers(listingId: string) {
-  return apiRequest<{ offers: LandOffer[] }>(`/offers/listing/${listingId}`);
+  return apiRequest<{ offers: LandOffer[] }>(`/offers/listing/${listingId}`, { auth: true });
 }
 
 export function respondToOffer(
@@ -75,6 +76,7 @@ export function respondToOffer(
 ) {
   return apiRequest<{ message: string; offer: LandOffer }>(`/offers/${offerId}/respond`, {
     method: 'PATCH',
+    auth: true,
     body: payload,
   });
 }
@@ -82,5 +84,6 @@ export function respondToOffer(
 export function withdrawOffer(offerId: string) {
   return apiRequest<{ message: string; offer: LandOffer }>(`/offers/${offerId}/withdraw`, {
     method: 'PATCH',
+    auth: true,
   });
 }

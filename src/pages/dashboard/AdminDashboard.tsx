@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users, Layers, Clock, Tag, CheckSquare,
-  UserCheck, Flag, ShieldAlert, Bell, UserPlus, Home as HomeIcon,
+  Users, Layers, Clock, CheckSquare,
+  UserCheck, Flag, ShieldAlert,
   MessageSquare as MessageSquareIcon, Heart as HeartIcon, DollarSign,
-  Plus, ArrowUpRight, TrendingUp, Award, Sparkles, Building2,
-  Search, MapPin, Eye, CheckCircle2, XCircle, Download, RefreshCw, ExternalLink
+  Search, MapPin, Eye, CheckCircle2, XCircle, Download, ExternalLink
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { ActivityChart } from '@/components/dashboard/ActivityChart';
@@ -22,13 +21,11 @@ import {
   ChartWidgetSkeleton,
   TopAgentsCardSkeleton,
   PendingApprovalsCardSkeleton,
-  PropertyGridSkeleton,
   PropertyCompactListSkeleton,
 } from '@/components/dashboard/DashboardSkeletons';
 import { exportToCSV } from '@/utils/ExportUtility';
 import * as adminApi from '@/api/admin';
-import type { Analytics, AdminListing, BackendUser, AdminNotification, RevenueSummary } from '@/api/types';
-import { formatRelativeTime } from '@/utils/format';
+import type { Analytics, AdminListing, BackendUser, RevenueSummary } from '@/api/types';
 
 const priceLabel = (l: AdminListing) =>
   l.price_rwf ? `RWF ${Number(l.price_rwf).toLocaleString()}` : l.price_usd ? `USD ${Number(l.price_usd).toLocaleString()}` : 'Price on request';
@@ -41,7 +38,6 @@ export const AdminDashboard: React.FC = () => {
   const [listings, setListings] = useState<AdminListing[]>([]);
   const [topSellers, setTopSellers] = useState<adminApi.TopSeller[]>([]);
   const [reportsPending, setReportsPending] = useState(0);
-  const [notifications, setNotifications] = useState<AdminNotification[] | null>(null);
   const [revenueSummary, setRevenueSummary] = useState<RevenueSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -60,15 +56,13 @@ export const AdminDashboard: React.FC = () => {
       adminApi.getAllListings(undefined, 1, 100).catch(() => ({ listings: [] })),
       adminApi.getTopSellers().catch(() => ({ sellers: [] })),
       adminApi.getReports().catch(() => ({ reports: [] })),
-      adminApi.getNotifications().catch(() => ({ notifications: [] })),
       adminApi.getRevenueSummary().catch(() => null),
-    ]).then(([analyticsRes, usersRes, listingsRes, topSellersRes, reportsRes, notifRes, revRes]) => {
+    ]).then(([analyticsRes, usersRes, listingsRes, topSellersRes, reportsRes, revRes]) => {
       setAnalytics(analyticsRes);
       setUsers(usersRes?.users || []);
       setListings(listingsRes?.listings || []);
       setTopSellers(topSellersRes?.sellers || []);
       setReportsPending((reportsRes?.reports || []).filter((r: any) => r.status === 'pending').length);
-      setNotifications(notifRes?.notifications || []);
       setRevenueSummary(revRes);
     }).finally(() => setLoading(false));
   };

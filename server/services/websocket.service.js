@@ -2,7 +2,13 @@
 // WebSocket real-time messaging server for buyers, sellers, and admins.
 // Enables instant message delivery, live typing indicators, read receipts, and inbox updates.
 
-const { WebSocketServer, WebSocket } = require('ws');
+let WebSocketServer = null;
+let WebSocket = null;
+try {
+  ({ WebSocketServer, WebSocket } = require('ws'));
+} catch {
+  // ws module not installed
+}
 const url = require('url');
 const { verifyToken } = require('../utils/jwt');
 const pool = require('../config/db');
@@ -20,6 +26,7 @@ function getThreadRoomKey(userA, userB, listingId) {
 let wssInstance = null;
 
 function broadcastToUser(userId, data) {
+  if (!WebSocket) return;
   const str = typeof data === 'string' ? data : JSON.stringify(data);
   const sockets = userSockets.get(String(userId));
   if (sockets) {
@@ -32,6 +39,7 @@ function broadcastToUser(userId, data) {
 }
 
 function broadcastToAll(data) {
+  if (!WebSocket) return;
   const str = typeof data === 'string' ? data : JSON.stringify(data);
   for (const [, sockets] of userSockets) {
     for (const ws of sockets) {
@@ -76,6 +84,10 @@ function notifyMessagesRead(readerId, otherUserId, listingId) {
 }
 
 function initWebSocket(httpServer) {
+  if (!WebSocketServer) {
+    console.warn('⚠️  ws package not installed — real-time WebSocket disabled');
+    return null;
+  }
   const wss = new WebSocketServer({
     server: httpServer,
     path: '/ws',

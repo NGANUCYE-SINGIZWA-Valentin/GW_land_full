@@ -1,11 +1,8 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
-import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Property, PropertyCategory } from '@/types/property';
-import { formatCompactPrice } from '@/utils/format';
-import { formatSize } from '@/utils/listingAdapters';
 import { useCurrency } from '@/context/CurrencyContext';
 import { CATEGORY_CONFIG } from '@/constants/propertyCategories';
 export { CATEGORY_CONFIG };
@@ -215,7 +212,6 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
   className = '',
   height = '100%',
 }) => {
-  const navigate = useNavigate();
   const { currency } = useCurrency();
 
   // Category legend open/closed state (defaults to false so it does not distract the map)

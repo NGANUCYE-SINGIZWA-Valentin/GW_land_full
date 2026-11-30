@@ -7,7 +7,7 @@ const { logActivity } = require('../utils/activityLog');
 const { signToken } = require('../utils/jwt');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALL_ROLES = ['admin', 'sub_admin', 'seller', 'buyer'];
+const ALL_ROLES = ['admin', 'super_admin', 'sub_admin', 'seller', 'agent', 'buyer'];
 
 // ----------------------------------------------------------------------
 // GET /api/admin/listings   (auth: admin, sub_admin)
@@ -327,7 +327,7 @@ async function updateUser(req, res) {
     if (role && !ALL_ROLES.includes(role)) {
       return res.status(400).json({ error: `role must be one of: ${ALL_ROLES.join(', ')}` });
     }
-    if (target.rows[0].role === 'admin' && role && role !== 'admin') {
+    if (['admin', 'super_admin'].includes(target.rows[0].role) && role && role !== target.rows[0].role) {
       return res.status(400).json({ error: 'An admin account cannot be demoted to another role' });
     }
 
@@ -367,7 +367,7 @@ async function impersonateUser(req, res) {
     const result = await pool.query('SELECT * FROM users WHERE id = $1', [req.params.id]);
     const target = result.rows[0];
     if (!target) return res.status(404).json({ error: 'User not found' });
-    if (target.role === 'admin') {
+    if (['admin', 'super_admin'].includes(target.role)) {
       return res.status(403).json({ error: 'Admin accounts cannot be impersonated' });
     }
 
@@ -398,7 +398,7 @@ async function setUserStatus(req, res) {
       return res.status(400).json({ error: 'You cannot change your own account status' });
     }
     const targetCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.params.id]);
-    if (targetCheck.rows[0]?.role === 'admin') {
+    if (['admin', 'super_admin'].includes(targetCheck.rows[0]?.role)) {
       return res.status(403).json({ error: 'Admin accounts cannot be blocked or restricted' });
     }
 
@@ -427,7 +427,7 @@ async function deleteUser(req, res) {
       return res.status(400).json({ error: 'You cannot delete your own account' });
     }
     const targetCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.params.id]);
-    if (targetCheck.rows[0]?.role === 'admin') {
+    if (['admin', 'super_admin'].includes(targetCheck.rows[0]?.role)) {
       return res.status(403).json({ error: 'Admin accounts cannot be deleted' });
     }
     const result = await pool.query('DELETE FROM users WHERE id = $1 RETURNING id, email', [req.params.id]);
@@ -452,7 +452,7 @@ async function getTopSellers(req, res) {
               COALESCE(SUM(l.view_count) FILTER (WHERE l.status = 'approved'), 0) AS total_views
        FROM users u
        JOIN listings l ON l.seller_id = u.id
-       WHERE u.role = 'seller'
+       WHERE u.role IN ('seller', 'agent')
        GROUP BY u.id
        HAVING COUNT(l.id) FILTER (WHERE l.status = 'approved') > 0
        ORDER BY listing_count DESC, total_views DESC
@@ -473,7 +473,7 @@ async function setUserVerified(req, res) {
   try {
     const { verified } = req.body;
     const result = await pool.query(
-      `UPDATE users SET is_verified = $1 WHERE id = $2 AND role IN ('seller','buyer')
+      `UPDATE users SET is_verified = $1 WHERE id = $2 AND role IN ('seller','agent','buyer')
        RETURNING id, full_name, email, is_verified`,
       [!!verified, req.params.id]
     );

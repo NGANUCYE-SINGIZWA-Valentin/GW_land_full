@@ -31,7 +31,6 @@ import {
   Bell,
   LogOut,
   Compass,
-  CheckCircle2,
 } from 'lucide-react';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { Avatar } from '@/components/ui/Avatar';

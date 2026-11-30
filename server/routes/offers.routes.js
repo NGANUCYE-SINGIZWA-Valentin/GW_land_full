@@ -15,34 +15,16 @@ router.post('/', (req, res, next) => {
   return offersController.createOffer(req, res);
 });
 
-// View user's offers (buyer or seller)
-router.get('/my', (req, res, next) => {
-  const header = req.headers.authorization;
-  if (header && header.startsWith('Bearer ')) {
-    return authenticate(req, res, () => offersController.getMyOffers(req, res));
-  }
-  return offersController.getMyOffers(req, res);
-});
+// View logged-in user's offers (buyer, seller/agent, or admin/sub_admin)
+router.get('/my', authenticate, offersController.getMyOffers);
 
-// View offers for a specific listing (owner/agent)
-router.get('/listing/:listing_id', offersController.getListingOffers);
+// View offers for a specific listing (listing owner/agent or admin/sub_admin)
+router.get('/listing/:listing_id', authenticate, offersController.getListingOffers);
 
 // Seller response: Accept, Reject, Counter
-router.patch('/:id/respond', (req, res, next) => {
-  const header = req.headers.authorization;
-  if (header && header.startsWith('Bearer ')) {
-    return authenticate(req, res, () => offersController.respondToOffer(req, res));
-  }
-  return offersController.respondToOffer(req, res);
-});
+router.patch('/:id/respond', authenticate, offersController.respondToOffer);
 
 // Buyer withdraw
-router.patch('/:id/withdraw', (req, res, next) => {
-  const header = req.headers.authorization;
-  if (header && header.startsWith('Bearer ')) {
-    return authenticate(req, res, () => offersController.withdrawOffer(req, res));
-  }
-  return offersController.withdrawOffer(req, res);
-});
+router.patch('/:id/withdraw', authenticate, offersController.withdrawOffer);
 
 module.exports = router;

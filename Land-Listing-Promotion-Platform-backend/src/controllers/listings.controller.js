@@ -4,12 +4,14 @@ const pool = require('../config/db');
 const { generateUniqueSlug } = require('../utils/slug');
 const { notifyAdmins } = require('../utils/notifications');
 const { logActivity } = require('../utils/activityLog');
+const { notifyFavoritedBuyersPriceUpdate } = require('../services/notification.service');
 
 const SIZE_UNITS = ['sqm', 'hectare'];
 
 // Small helper: build the public file URL for an uploaded file on disk.
 function fileUrl(req, subfolder, filename) {
-  return `${req.protocol}://${req.get('host')}/uploads/${subfolder}/${filename}`;
+  const proto = req.get('x-forwarded-proto') || req.protocol;
+  return `${proto}://${req.get('host')}/uploads/${subfolder}/${filename}`;
 }
 
 // ----------------------------------------------------------------------
@@ -176,6 +178,7 @@ async function getPublicListings(req, res) {
     const result = await pool.query(
       `SELECT l.id, l.title, l.slug, l.price_rwf, l.price_usd, l.size_value, l.size_unit,
               l.is_featured, l.is_premium, l.view_count, l.created_at,
+              l.latitude, l.longitude,
               d.name AS district, s.name AS sector,
               (SELECT image_url FROM listing_images WHERE listing_id = l.id ORDER BY display_order LIMIT 1) AS cover_image
        FROM listings l
@@ -208,7 +211,7 @@ async function getListingBySlug(req, res) {
   try {
     const result = await pool.query(
       `UPDATE listings SET view_count = view_count + 1
-       WHERE slug = $1 AND status = 'approved'
+       WHERE (slug = $1 OR id::text = $1) AND status = 'approved'
        RETURNING *`,
       [req.params.slug]
     );
@@ -270,6 +273,51 @@ async function getMyListings(req, res) {
 }
 
 // ----------------------------------------------------------------------
+// GET /api/listings/mine/stats   (auth: seller)
+// Returns aggregated counts and top listings for the seller's dashboard.
+// ----------------------------------------------------------------------
+async function getMyListingStats(req, res) {
+  try {
+    const [countsRes, topRes] = await Promise.all([
+      pool.query(
+        `SELECT
+           COUNT(*) AS total_listings,
+           COUNT(*) FILTER (WHERE status = 'pending') AS pending,
+           COUNT(*) FILTER (WHERE status = 'approved') AS approved,
+           COUNT(*) FILTER (WHERE status = 'sold') AS sold,
+           COUNT(*) FILTER (WHERE status = 'rejected') AS rejected,
+           COALESCE(SUM(view_count), 0) AS total_views
+         FROM listings
+         WHERE seller_id = $1`,
+        [req.user.id]
+      ),
+      pool.query(
+        `SELECT id, title, slug, view_count
+         FROM listings
+         WHERE seller_id = $1
+         ORDER BY view_count DESC
+         LIMIT 5`,
+        [req.user.id]
+      ),
+    ]);
+
+    const c = countsRes.rows[0] || {};
+    res.json({
+      total_listings: Number(c.total_listings || 0),
+      pending: Number(c.pending || 0),
+      approved: Number(c.approved || 0),
+      sold: Number(c.sold || 0),
+      rejected: Number(c.rejected || 0),
+      total_views: Number(c.total_views || 0),
+      top_listings: topRes.rows || [],
+    });
+  } catch (err) {
+    console.error('getMyListingStats error:', err.message);
+    res.status(500).json({ error: 'Something went wrong while fetching listing stats' });
+  }
+}
+
+// ----------------------------------------------------------------------
 // PUT /api/listings/:id   (auth: seller, must own the listing)
 // Editing an APPROVED listing sends it back to 'pending' for re-review.
 // ----------------------------------------------------------------------
@@ -321,8 +369,29 @@ async function updateListing(req, res) {
       ]
     );
 
+    const updatedListing = result.rows[0];
+
+    // Trigger automated email & websocket alerts to buyers who favorited this property
+    const oldPriceRwf = listing.price_rwf;
+    const oldPriceUsd = listing.price_usd;
+    const newPriceRwf = updatedListing.price_rwf;
+    const newPriceUsd = updatedListing.price_usd;
+    const priceChanged =
+      (price_rwf !== undefined && Number(price_rwf) !== Number(oldPriceRwf)) ||
+      (price_usd !== undefined && Number(price_usd) !== Number(oldPriceUsd));
+
+    if (priceChanged) {
+      notifyFavoritedBuyersPriceUpdate({
+        listingId: listing.id,
+        oldPriceRwf,
+        newPriceRwf,
+        oldPriceUsd,
+        newPriceUsd,
+      }).catch((e) => console.warn('[Notifications] Price alert failed:', e.message));
+    }
+
     res.json({
-      listing: result.rows[0],
+      listing: updatedListing,
       message: nextStatus === 'pending' && listing.status === 'approved'
         ? 'Listing updated and sent back for admin re-approval.'
         : 'Listing updated.',
@@ -385,6 +454,7 @@ module.exports = {
   getPublicListings,
   getListingBySlug,
   getMyListings,
+  getMyListingStats,
   updateListing,
   deleteListing,
   markSold,

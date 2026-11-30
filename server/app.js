@@ -17,6 +17,8 @@ const messagesRoutes = require('./routes/messages.routes');
 const miscRoutes = require('./routes/misc.routes');
 const favoritesRoutes = require('./routes/favorites.routes');
 const paymentsRoutes = require('./routes/payments.routes');
+const offersRoutes = require('./routes/offers.routes');
+const valuationRoutes = require('./routes/valuation.routes');
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api/locations', locationsRoutes);
 app.use('/api/messages', messagesRoutes);
 app.use('/api/favorites', favoritesRoutes);
 app.use('/api/payments', paymentsRoutes);
+app.use('/api/offers', offersRoutes);
+app.use('/api/valuation', valuationRoutes);
 app.use('/api', miscRoutes); // contact, report, photo, password, sitemap, admin/reports
 
 // --- Health check routes (useful to confirm the server + DB are alive) ---

@@ -336,7 +336,7 @@ function oauthNotConfigured(provider) {
 }
 
 function redirectWithError(res, message) {
-  const base = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const base = process.env.FRONTEND_URL || '';
   res.redirect(`${base}/oauth-callback?error=${encodeURIComponent(message)}`);
 }
 
@@ -363,7 +363,7 @@ async function googleCallback(req, res) {
     if (user.status === 'blocked') return redirectWithError(res, 'Your account has been blocked. Contact support.');
 
     const token = signToken(user);
-    res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/oauth-callback?token=${token}`);
+    res.redirect(`${process.env.FRONTEND_URL || ''}/oauth-callback?token=${token}`);
   } catch (err) {
     console.error('googleCallback error:', err.message);
     redirectWithError(res, 'Something went wrong signing in with Google.');
@@ -393,7 +393,7 @@ async function facebookCallback(req, res) {
     if (user.status === 'blocked') return redirectWithError(res, 'Your account has been blocked. Contact support.');
 
     const token = signToken(user);
-    res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/oauth-callback?token=${token}`);
+    res.redirect(`${process.env.FRONTEND_URL || ''}/oauth-callback?token=${token}`);
   } catch (err) {
     console.error('facebookCallback error:', err.message);
     redirectWithError(res, 'Something went wrong signing in with Facebook.');

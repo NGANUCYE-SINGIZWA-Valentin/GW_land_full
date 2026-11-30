@@ -8,5 +8,6 @@ const locationsController = require('../controllers/locations.controller');
 router.get('/provinces', locationsController.getProvinces);
 router.get('/districts', locationsController.getDistricts);
 router.get('/sectors/:district_id', locationsController.getSectorsByDistrict);
+router.post('/upi/parse', locationsController.parseUpiEndpoint);
 
 module.exports = router;

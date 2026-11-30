@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, ArrowRightLeft, Building2, MapPin, Maximize2, ShieldCheck, Zap } from 'lucide-react';
+import { X, Check, ArrowRightLeft, MapPin, Zap } from 'lucide-react';
 import type { Property } from '@/types/property';
 
 interface PropertyCompareModalProps {

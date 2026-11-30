@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TableBlueprint, ColumnConfig } from '@/components/dashboard/TableBlueprint';
 import { Tooltip, TruncatedCellTooltip } from '@/components/ui/Tooltip';
 import { exportToCSV, printSummaryReport } from '@/utils/ExportUtility';
-import { ShieldCheck, Download, Printer, Filter, UserCheck, Key, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, Download, Printer } from 'lucide-react';
 
 interface AuditEntry {
   id: string;

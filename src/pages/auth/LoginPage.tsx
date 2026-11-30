@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import GWLandLogo from '@/components/ui/GWLandLogo';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Mail, Lock, Shield, ShieldAlert, Store, User, Sparkles, Loader2, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, Shield, ShieldAlert, Store, User, Sparkles, Loader2 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, ROLE_REDIRECTS } from '@/components/auth/AuthContext';
 import { googleAuthUrl, facebookAuthUrl } from '@/api/auth';

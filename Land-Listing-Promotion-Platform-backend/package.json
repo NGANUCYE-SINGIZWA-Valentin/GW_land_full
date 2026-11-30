@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "db:init": "node db/init.js",
+    "db:seed": "node db/seed_rich_data.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -21,7 +23,8 @@
     "pg": "^8.12.0",
     "slugify": "^1.6.6",
     "winston": "^3.19.0",
-    "winston-daily-rotate-file": "^5.0.0"
+    "winston-daily-rotate-file": "^5.0.0",
+    "ws": "^8.21.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

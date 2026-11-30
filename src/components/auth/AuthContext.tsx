@@ -56,8 +56,10 @@ export const ROLE_REDIRECTS: Record<UserRole, string> = {
 
 const BACKEND_TO_FRONTEND_ROLE: Record<BackendRole, UserRole> = {
   admin: 'Administrator',
+  super_admin: 'Administrator',
   sub_admin: 'SubAdmin',
   seller: 'Seller',
+  agent: 'Seller',
   buyer: 'Buyer',
 };
 
@@ -75,7 +77,7 @@ function toAuthUser(user: BackendUser): AuthUser {
     whatsappNumber: user.whatsapp_number,
     photoUrl: user.photo_url,
     isVerified: user.is_verified,
-    role: BACKEND_TO_FRONTEND_ROLE[user.role],
+    role: BACKEND_TO_FRONTEND_ROLE[user.role] || 'Buyer',
   };
 }
 

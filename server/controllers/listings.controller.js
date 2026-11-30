@@ -10,7 +10,8 @@ const SIZE_UNITS = ['sqm', 'hectare'];
 
 // Small helper: build the public file URL for an uploaded file on disk.
 function fileUrl(req, subfolder, filename) {
-  return `${req.protocol}://${req.get('host')}/uploads/${subfolder}/${filename}`;
+  const proto = req.get('x-forwarded-proto') || req.protocol;
+  return `${proto}://${req.get('host')}/uploads/${subfolder}/${filename}`;
 }
 
 // ----------------------------------------------------------------------
@@ -272,6 +273,51 @@ async function getMyListings(req, res) {
 }
 
 // ----------------------------------------------------------------------
+// GET /api/listings/mine/stats   (auth: seller)
+// Returns aggregated counts and top listings for the seller's dashboard.
+// ----------------------------------------------------------------------
+async function getMyListingStats(req, res) {
+  try {
+    const [countsRes, topRes] = await Promise.all([
+      pool.query(
+        `SELECT
+           COUNT(*) AS total_listings,
+           COUNT(*) FILTER (WHERE status = 'pending') AS pending,
+           COUNT(*) FILTER (WHERE status = 'approved') AS approved,
+           COUNT(*) FILTER (WHERE status = 'sold') AS sold,
+           COUNT(*) FILTER (WHERE status = 'rejected') AS rejected,
+           COALESCE(SUM(view_count), 0) AS total_views
+         FROM listings
+         WHERE seller_id = $1`,
+        [req.user.id]
+      ),
+      pool.query(
+        `SELECT id, title, slug, view_count
+         FROM listings
+         WHERE seller_id = $1
+         ORDER BY view_count DESC
+         LIMIT 5`,
+        [req.user.id]
+      ),
+    ]);
+
+    const c = countsRes.rows[0] || {};
+    res.json({
+      total_listings: Number(c.total_listings || 0),
+      pending: Number(c.pending || 0),
+      approved: Number(c.approved || 0),
+      sold: Number(c.sold || 0),
+      rejected: Number(c.rejected || 0),
+      total_views: Number(c.total_views || 0),
+      top_listings: topRes.rows || [],
+    });
+  } catch (err) {
+    console.error('getMyListingStats error:', err.message);
+    res.status(500).json({ error: 'Something went wrong while fetching listing stats' });
+  }
+}
+
+// ----------------------------------------------------------------------
 // PUT /api/listings/:id   (auth: seller, must own the listing)
 // Editing an APPROVED listing sends it back to 'pending' for re-review.
 // ----------------------------------------------------------------------
@@ -408,6 +454,7 @@ module.exports = {
   getPublicListings,
   getListingBySlug,
   getMyListings,
+  getMyListingStats,
   updateListing,
   deleteListing,
   markSold,

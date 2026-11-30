@@ -1,6 +1,5 @@
 // src/app.js
-// This file builds the Express application: middleware + routes.
-// src/server.js is what actually starts it listening on a port.
+// Builds the Express application: middleware + routes.
 
 const express = require('express');
 const cors = require('cors');
@@ -17,24 +16,23 @@ const messagesRoutes = require('./routes/messages.routes');
 const miscRoutes = require('./routes/misc.routes');
 const favoritesRoutes = require('./routes/favorites.routes');
 const paymentsRoutes = require('./routes/payments.routes');
+const offersRoutes = require('./routes/offers.routes');
+const valuationRoutes = require('./routes/valuation.routes');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // --- Global middleware ---
 app.use(helmet({
-  // Without this, browsers block <img> tags on the frontend (a different
-  // origin/port) from loading images served from /uploads below.
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
-app.use(cors());            // allows the React frontend to call this API
-app.use(morgan('dev'));               // colorized request log in the terminal
-app.use(morgan('combined', { stream: logger.stream })); // same requests, persisted to logs/app-*.log
-app.use(express.json());    // parses JSON request bodies
+app.use(cors());
+app.use(morgan('dev'));
+app.use(morgan('combined', { stream: logger.stream }));
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // --- Serve uploaded images/documents ---
-// e.g. a file saved as uploads/listings/abc.jpg becomes reachable at
-// http://localhost:5000/uploads/listings/abc.jpg
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // --- Feature routes ---
@@ -45,16 +43,15 @@ app.use('/api/locations', locationsRoutes);
 app.use('/api/messages', messagesRoutes);
 app.use('/api/favorites', favoritesRoutes);
 app.use('/api/payments', paymentsRoutes);
-app.use('/api', miscRoutes); // contact, report, photo, password, sitemap, admin/reports
+app.use('/api/offers', offersRoutes);
+app.use('/api/valuation', valuationRoutes);
+app.use('/api', miscRoutes); // contact, report, photo, password, sitemap, newsletter, admin/reports
 
-// --- Health check routes (useful to confirm the server + DB are alive) ---
-
-// GET /api/health -> is the server running at all?
+// --- Health check routes ---
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'GW Land backend is running' });
 });
 
-// GET /api/health/db -> is the server able to talk to PostgreSQL?
 app.get('/api/health/db', async (req, res) => {
   try {
     const result = await pool.query('SELECT NOW() AS db_time');
@@ -64,15 +61,12 @@ app.get('/api/health/db', async (req, res) => {
   }
 });
 
-// --- 404 fallback for any route we haven't defined yet ---
+// --- 404 fallback ---
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
 // --- Error handler ---
-// Catches multer upload errors (file too big, wrong type) and anything
-// else that gets passed to next(err), and returns clean JSON instead of
-// crashing or showing a raw stack trace.
 app.use((err, req, res, next) => {
   if (err.name === 'MulterError' || err.message?.includes('Only image files') || err.message?.includes('Documents must be')) {
     return res.status(400).json({ error: err.message });
