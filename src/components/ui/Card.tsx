@@ -133,17 +133,21 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           </div>
         )}
 
-        {/* Top Badges & Action Buttons */}
+        {/* Image Badges & Action Buttons */}
         {!isDashboard && (
           <>
-            <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 z-10">
+            {(property.tag === 'FEATURED' || property.upiVerified === true) && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
+            )}
+
+            <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10 pointer-events-none">
               {property.tag === 'FEATURED' && (
-                <span className="text-[10px] tracking-wider font-extrabold px-2 py-0.5 rounded-md bg-[#0E2038] text-white shadow-xs">
+                <span className="text-[10px] tracking-wider font-extrabold px-2 py-0.5 rounded-md bg-[#0E2038]/95 text-white shadow-xs">
                   FEATURED
                 </span>
               )}
               {property.upiVerified === true && (
-                <span className="text-[10px] tracking-wider font-extrabold px-2 py-0.5 rounded-md bg-emerald-700 text-white shadow-xs inline-flex items-center gap-1">
+                <span className="text-[10px] tracking-wider font-extrabold px-2 py-0.5 rounded-md bg-emerald-700/95 text-white shadow-xs inline-flex items-center gap-1">
                   <ShieldCheck size={11} /> VERIFIED TITLE
                 </span>
               )}

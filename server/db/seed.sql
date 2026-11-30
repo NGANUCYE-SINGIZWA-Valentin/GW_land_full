@@ -87,7 +87,7 @@ INSERT INTO users (id, role, full_name, email, password_hash, phone, whatsapp_nu
   ('22222222-2222-2222-2222-222222222222', 'sub_admin', 'Moderation SubAdmin', 'subadmin@gwland.com', '$2a$10$OAjXZvKJoESX0kzCub/4m.hwgQN/Tht53CyX0oqXH/a1.N4Wbs7dS', '+250788000002', '+250788000002', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80', TRUE, 'approved'),
   ('33333333-3333-3333-3333-333333333333', 'seller', 'Kigali Prime Real Estate', 'seller@test.com', '$2a$10$OAjXZvKJoESX0kzCub/4m.hwgQN/Tht53CyX0oqXH/a1.N4Wbs7dS', '+250788123456', '+250788123456', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80', TRUE, 'approved'),
   ('33333333-3333-3333-3333-555555555555', 'seller', 'Cedric Mugisha (Agent)', 'seller@gwland.com', '$2a$10$OAjXZvKJoESX0kzCub/4m.hwgQN/Tht53CyX0oqXH/a1.N4Wbs7dS', '+250788654321', '+250788654321', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80', TRUE, 'approved'),
-  ('44444444-4444-4444-4444-444444444444', 'buyer', 'David Buyer', 'buyer@test.com', '$2a$10$1Y8.RElcFo7hggPz6Pod9.hNzY2wqxCtq436BvI3SI5SXGmtzb8/G', '+250789999000', '+250789999000', 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=200&q=80', TRUE, 'approved'),
+  ('44444444-4444-4444-4444-444444444444', 'buyer', 'Development Buyer', 'buyer@test.com', '$2a$10$1Y8.RElcFo7hggPz6Pod9.hNzY2wqxCtq436BvI3SI5SXGmtzb8/G', '+250789999000', '+250789999000', 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=200&q=80', TRUE, 'approved'),
   ('44444444-4444-4444-4444-666666666666', 'buyer', 'Diane Umutoni', 'buyer@gwland.com', '$2a$10$1Y8.RElcFo7hggPz6Pod9.hNzY2wqxCtq436BvI3SI5SXGmtzb8/G', '+250788777666', '+250788777666', 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=200&q=80', FALSE, 'approved')
 ON CONFLICT (email) DO NOTHING;
 
@@ -240,7 +240,7 @@ INSERT INTO offers (
   'a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
   '44444444-4444-4444-4444-444444444444',
   '33333333-3333-3333-3333-333333333333',
-  'David Buyer', 'buyer@test.com', '+250789999000',
+  'Development Buyer', 'buyer@test.com', '+250789999000',
   42000000.00, 31111.00, 30.00, 'BANK_MORTGAGE', 'Bank of Kigali (BK)',
   7, now() + INTERVAL '5 days',
   '["Official RLMA Cadastral Registry Search (No encumbrance / Nta Nzitizi)","Physical boundary pegging verification with certified surveyor","Spousal marital consent verification under Law N° 27/2021"]'::jsonb,
@@ -254,7 +254,7 @@ INSERT INTO offers (
   'b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   '44444444-4444-4444-4444-444444444444',
   '33333333-3333-3333-3333-333333333333',
-  'David Buyer', 'buyer@test.com', '+250789999000',
+  'Development Buyer', 'buyer@test.com', '+250789999000',
   118000000.00, 87407.00, 100.00, 'CASH', NULL,
   14, now() + INTERVAL '10 days',
   '["Clean RLMA title with no REMA environmental setback dispute","Immediate notary contract signature via Irembo Gov portal"]'::jsonb,

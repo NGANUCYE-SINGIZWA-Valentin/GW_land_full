@@ -799,18 +799,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   variant="brand"
                   content={
                     <div className="space-y-1 text-left">
-                      <p className="font-bold text-white text-xs">{user?.fullName ?? 'User'}</p>
-                      <p className="text-[11px] text-slate-300">{user?.email ?? ''}</p>
+                      <p className="font-bold text-white text-xs">
+                        {user?.fullName || 'Development Account'}
+                      </p>
+                      <p className="text-[11px] text-slate-300">
+                        {user?.email || 'No email configured'}
+                      </p>
                       <span className="inline-block px-2 py-0.5 rounded-md bg-white/15 text-[10px] font-semibold text-teal-300">
                         {badge?.label || role}
                       </span>
                     </div>
                   }
                 >
-                  <Link to="/account" className="relative group block p-1">
-                    <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="sm" />
+                  <div className="relative p-1">
+                    <Avatar src={user?.photoUrl} name={user?.fullName || 'Development Account'} size="sm" />
                     <span className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
-                  </Link>
+                  </div>
                 </Tooltip>
 
                 <Tooltip position="right" variant="dark" content="Sign Out">
@@ -833,21 +837,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             ) : (
               <div className="space-y-2">
-                <Link
-                  to="/account"
-                  className="p-2 rounded-2xl flex items-center gap-2.5 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors group"
-                >
+                <div className="p-2 rounded-2xl flex items-center gap-2.5 bg-slate-50/70 dark:bg-slate-800/40">
                   <div className="relative flex-shrink-0">
-                    <Avatar src={user?.photoUrl} name={user?.fullName ?? 'User'} size="sm" />
+                    <Avatar src={user?.photoUrl} name={user?.fullName || 'Development Account'} size="sm" />
                     <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
                   </div>
                   <div className="overflow-hidden min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-white truncate group-hover:text-brand-primary dark:group-hover:text-teal-400 transition-colors">
-                      {user?.fullName ?? 'User'}
-                    </h4>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{user?.email ?? ''}</p>
+                    <div className="flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                        {user?.fullName || 'Development Account'}
+                      </h4>
+                      {user?.email?.endsWith('@test.com') && (
+                        <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-950/60 text-[9px] font-extrabold text-amber-700 dark:text-amber-300 shrink-0">
+                          DEV
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                      {user?.email || 'Account pending verification'}
+                    </p>
                   </div>
-                </Link>
+                </div>
 
                 <div className="flex items-center justify-between px-1 pt-1 border-t border-slate-100 dark:border-slate-800/80">
                   <button

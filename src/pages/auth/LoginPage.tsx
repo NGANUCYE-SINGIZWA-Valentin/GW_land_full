@@ -36,7 +36,7 @@ const DEMO_ACCOUNTS = [
   },
   {
     role: 'Buyer' as const,
-    label: 'Buyer / Investor',
+    label: 'Buyer (Dev Demo)',
     email: 'buyer@test.com',
     pass: 'TestPass123!',
     icon: <User size={14} className="text-blue-500" />,
@@ -156,7 +156,7 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <Sparkles size={13} className="text-amber-500" />
             <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Quick 1-Click Portals:
+              Development Demo Portals:
             </span>
           </div>
           {loading && activeDemoRole && (

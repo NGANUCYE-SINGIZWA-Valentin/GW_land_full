@@ -3,16 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
   MessageSquareText,
-  ArrowRightLeft,
-  Calculator,
-  Calendar,
   Heart,
-  Compass,
   ShieldCheck,
   FileCheck2,
   MapPin,
   AlertTriangle,
   RefreshCw,
+  Landmark,
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { MessagesList } from '@/components/dashboard/MessagesList';
@@ -26,7 +23,6 @@ import { DashboardButton } from '@/components/ui/DashboardButton';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useFavorites } from '@/components/favorites/FavoritesContext';
 import { useCurrency } from '@/context/CurrencyContext';
-import { useCompare } from '@/context/CompareContext';
 import { useRealtime } from '@/context/RealtimeContext';
 import * as messagesApi from '@/api/messages';
 import * as listingsApi from '@/api/listings';
@@ -50,7 +46,6 @@ export const BuyerDashboard: React.FC = () => {
   const { user } = useAuth();
   const { favoriteIds, loadingFavorites } = useFavorites();
   const { currency, rateStatus, rateError, refreshRates } = useCurrency();
-  const { comparedItems } = useCompare();
   const { onInboxUpdated, onNewMessageReceived } = useRealtime();
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -65,7 +60,7 @@ export const BuyerDashboard: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Modal states
+  // Modal states (triggered from Sidebar Buyer Tools routes)
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isMortgageOpen, setIsMortgageOpen] = useState(false);
   const [isVisitOpen, setIsVisitOpen] = useState(false);
@@ -193,11 +188,13 @@ export const BuyerDashboard: React.FC = () => {
   });
 
   const hasActiveFilter = selectedDistrict !== 'all' || searchQuery.trim().length > 0;
+  const isDevAccount = Boolean(user?.email?.endsWith('@test.com'));
+  const greetingName = user?.fullName?.trim() || 'Development Account';
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      {/* 1. Architectural Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1526] via-[#102038] to-[#0A121E] p-6 sm:p-8 text-white border border-slate-800/90 shadow-sm">
+    <div className="w-full min-w-0 space-y-5">
+      {/* 1. Compact Welcome Banner (No duplicate navigation buttons) */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1526] via-[#102038] to-[#0A121E] px-5 py-5 sm:px-6 sm:py-6 text-white border border-slate-800/90 shadow-sm">
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none"
           style={{
@@ -206,64 +203,24 @@ export const BuyerDashboard: React.FC = () => {
           }}
         />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-400">
               <MapPin size={13} className="text-teal-400 shrink-0" />
               <span>GW LAND · Buyer Hub</span>
-              <span className="text-slate-500">·</span>
-              <span className="text-slate-300">Rwanda Land Marketplace</span>
+              {isDevAccount && (
+                <span className="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-bold text-amber-300 border border-white/15">
+                  Development Account
+                </span>
+              )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Welcome back, {user?.fullName?.split(' ')[0] || 'Buyer'}
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              Welcome back, {greetingName}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Browse approved land parcels across Rwanda, compare plots side by side, estimate loan
-              repayments, schedule site visits, and communicate directly with sellers.
+              Explore verified land opportunities across Rwanda. Discover properties, review ownership documentation, and connect with sellers.
             </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:grid lg:grid-cols-2 xl:flex xl:flex-nowrap items-center gap-2.5 shrink-0">
-            <DashboardButton
-              variant="outline"
-              size="md"
-              onClick={() => setIsVisitOpen(true)}
-              icon={<Calendar size={14} />}
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white justify-center"
-            >
-              Schedule Visit
-            </DashboardButton>
-
-            <DashboardButton
-              variant="outline"
-              size="md"
-              onClick={() => setIsCompareOpen(true)}
-              icon={<ArrowRightLeft size={14} />}
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white justify-center"
-            >
-              Compare Plots{comparedItems.length > 0 ? ` (${comparedItems.length})` : ''}
-            </DashboardButton>
-
-            <DashboardButton
-              variant="outline"
-              size="md"
-              onClick={() => setIsMortgageOpen(true)}
-              icon={<Calculator size={14} />}
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white justify-center"
-            >
-              Loan Estimator
-            </DashboardButton>
-
-            <DashboardButton
-              variant="teal"
-              size="md"
-              onClick={() => navigate('/properties')}
-              icon={<Compass size={15} />}
-              className="justify-center"
-            >
-              Explore Map
-            </DashboardButton>
           </div>
         </div>
       </div>
@@ -324,7 +281,7 @@ export const BuyerDashboard: React.FC = () => {
       {/* 3. Rwanda Land Catalog Section */}
       <div className="w-full bg-white dark:bg-[#111A29] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80 space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Rwanda Land Catalog
@@ -333,13 +290,11 @@ export const BuyerDashboard: React.FC = () => {
                 Approved land parcels with seller-submitted documentation and platform review
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/properties')}
-              className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 hover:underline cursor-pointer self-start sm:self-auto transition-colors"
-            >
-              Browse Full Rwanda Map →
-            </button>
+            {!loading && !catalogError && (
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums self-start sm:self-auto">
+                {filteredProperties.length} {filteredProperties.length === 1 ? 'parcel' : 'parcels'}
+              </span>
+            )}
           </div>
 
           {/* Segmented Control for Districts */}
@@ -449,7 +404,7 @@ export const BuyerDashboard: React.FC = () => {
         )}
       </div>
 
-      {/* 4. Lower Two-Column Section: Inquiries & Concierge Services */}
+      {/* 4. Lower Two-Column Section: Recent Inquiries & Due Diligence Reference */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         <div className="h-full">
           {loading ? (
@@ -457,85 +412,59 @@ export const BuyerDashboard: React.FC = () => {
           ) : (
             <MessagesList
               messages={messages}
-              onViewAll={() => navigate('/messages')}
+              onMessageClick={() => navigate('/messages')}
             />
           )}
         </div>
 
-        {/* Buyer Due Diligence & Visit Coordination Panel */}
+        {/* Buyer Due Diligence Reference Panel */}
         <div className="bg-white dark:bg-[#111A29] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Due Diligence &amp; Site Coordination
+                Title Verification &amp; Due Diligence
               </h2>
               <span className="text-xs font-semibold text-teal-700 dark:text-teal-300 flex items-center gap-1 shrink-0">
-                <ShieldCheck size={13} /> Independent Verification Advised
+                <ShieldCheck size={13} /> RLMUA Guidance
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
-              Platform document checks review seller uploads, while official title ownership and
-              encumbrances should always be confirmed directly with RLMUA / Irembo prior to closing.
+              Approved listings undergo platform review of seller-submitted records. Always confirm official title ownership and encumbrances before completing a purchase.
             </p>
 
             <div className="space-y-2.5">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
-                    <FileCheck2 size={16} />
-                  </div>
-                  <div className="truncate">
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                      Cadastral &amp; UPI Document Review
-                    </h4>
-                    <p className="text-[11px] text-slate-400 truncate">
-                      Request seller UPI &amp; boundary details before inspecting
-                    </p>
-                  </div>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                  <FileCheck2 size={16} />
                 </div>
-                <DashboardButton
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate('/messages')}
-                >
-                  Ask Seller
-                </DashboardButton>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Verified Title vs. Approved Plot
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
+                    Approved plots are reviewed for marketplace publication; Verified Title badges indicate checked UPI &amp; cadastral documentation.
+                  </p>
+                </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
-                    <Calendar size={16} />
-                  </div>
-                  <div className="truncate">
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                      Schedule Guided Site Inspection
-                    </h4>
-                    <p className="text-[11px] text-slate-400 truncate">
-                      Pick a parcel and reserve your preferred date and time
-                    </p>
-                  </div>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
+                  <Landmark size={16} />
                 </div>
-                <DashboardButton
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsVisitOpen(true)}
-                >
-                  Book Visit
-                </DashboardButton>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Official Irembo &amp; Boundary Check
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
+                    Verify the parcel UPI number on Irembo / RLMUA and inspect physical boundary beacons before signing transfer agreements.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>Buyer Support Desk</span>
-            <button
-              type="button"
-              onClick={() => navigate('/messages')}
-              className="font-bold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
-            >
-              Open Seller Inbox →
-            </button>
+          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-400">
+            <span>Use Buyer Tools in the sidebar to compare plots, estimate loans, or schedule a site inspection.</span>
           </div>
         </div>
       </div>
