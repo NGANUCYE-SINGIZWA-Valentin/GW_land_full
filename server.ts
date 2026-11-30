@@ -22,6 +22,7 @@ const favoritesRoutes = require('./server/routes/favorites.routes');
 const paymentsRoutes = require('./server/routes/payments.routes');
 const offersRoutes = require('./server/routes/offers.routes');
 const valuationRoutes = require('./server/routes/valuation.routes');
+const toursRoutes = require('./server/routes/tours.routes');
 const { initWebSocket } = require('./server/services/websocket.service');
 
 async function startServer() {
@@ -60,6 +61,7 @@ async function startServer() {
   app.use('/api/payments', paymentsRoutes);
   app.use('/api/offers', offersRoutes);
   app.use('/api/valuation', valuationRoutes);
+  app.use('/api/tours', toursRoutes);
   app.use('/api', miscRoutes);
 
   // Health checks

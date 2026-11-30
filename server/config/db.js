@@ -810,6 +810,20 @@ const mockActivityLogs = [
 
 const mockPasswordResetTokens = [];
 const mockNewsletterSubscribers = [];
+const mockTourRequests = [];
+
+function enrichTour(t) {
+  const listing = mockListings.find((l) => l.id === t.listing_id);
+  const district = listing ? mockDistricts.find((d) => d.id === Number(listing.district_id)) : null;
+  const sector = listing ? mockSectors.find((s) => s.id === Number(listing.sector_id)) : null;
+  return {
+    ...t,
+    listing_title: listing?.title || 'Land Parcel',
+    listing_slug: listing?.slug || '',
+    district: district?.name || '',
+    sector: sector?.name || '',
+  };
+}
 
 // Helper to format listing with joined fields
 function enrichListing(l) {
@@ -1727,6 +1741,28 @@ async function executeMockQuery(sqlText, params = []) {
   }
 
   // 8. Favorites
+  if (lower.includes('insert into favorites')) {
+    const exists = mockFavorites.some(
+      (f) => String(f.user_id) === String(params[0]) && String(f.listing_id) === String(params[1])
+    );
+    if (!exists) {
+      mockFavorites.push({
+        user_id: String(params[0]),
+        listing_id: String(params[1]),
+        created_at: new Date().toISOString(),
+      });
+    }
+    return { rows: [{ success: true }] };
+  }
+
+  if (lower.includes('delete from favorites')) {
+    const idx = mockFavorites.findIndex(
+      (f) => String(f.user_id) === String(params[0]) && String(f.listing_id) === String(params[1])
+    );
+    if (idx >= 0) mockFavorites.splice(idx, 1);
+    return { rows: [{ success: true }] };
+  }
+
   if (lower.includes('count(*)') && lower.includes('from favorites')) {
     return { rows: [{ count: String(mockFavorites.length) }] };
   }
@@ -1745,11 +1781,11 @@ async function executeMockQuery(sqlText, params = []) {
     }
 
     if (lower.includes('user_id = $1') && params[0]) {
-      const favs = mockFavorites.filter((f) => f.user_id === String(params[0]));
+      const favs = mockFavorites.filter((f) => String(f.user_id) === String(params[0]));
       if (lower.includes('listing_id')) {
         const fullFavs = favs
           .map((f) => {
-            const l = mockListings.find((item) => item.id === f.listing_id);
+            const l = mockListings.find((item) => String(item.id) === String(f.listing_id));
             return l ? enrichListing(l) : null;
           })
           .filter(Boolean);
@@ -1758,20 +1794,6 @@ async function executeMockQuery(sqlText, params = []) {
       return { rows: favs };
     }
     return { rows: [...mockFavorites] };
-  }
-
-  if (lower.includes('insert into favorites')) {
-    const exists = mockFavorites.some((f) => f.user_id === params[0] && f.listing_id === params[1]);
-    if (!exists) {
-      mockFavorites.push({ user_id: params[0], listing_id: params[1], created_at: new Date().toISOString() });
-    }
-    return { rows: [{ success: true }] };
-  }
-
-  if (lower.includes('delete from favorites')) {
-    const idx = mockFavorites.findIndex((f) => f.user_id === params[0] && f.listing_id === params[1]);
-    if (idx >= 0) mockFavorites.splice(idx, 1);
-    return { rows: [{ success: true }] };
   }
 
   // 9. Messages
@@ -2040,6 +2062,37 @@ async function executeMockQuery(sqlText, params = []) {
 
   if (lower.includes('from subscriptions')) {
     return { rows: [...mockSubscriptions] };
+  }
+
+  if (lower.includes('insert into tour_requests')) {
+    const newTour = {
+      id: crypto.randomUUID(),
+      listing_id: params[0],
+      customer_id: params[1] || null,
+      full_name: params[2],
+      email: params[3],
+      phone: params[4],
+      requested_date: params[5],
+      requested_time: params[6],
+      tour_fee: 0,
+      payment_option: 'free_request',
+      payment_status: 'not_required',
+      tour_status: 'pending',
+      payment_reference: params[7] || null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    mockTourRequests.unshift(newTour);
+    return { rows: [enrichTour(newTour)] };
+  }
+
+  if (lower.includes('from tour_requests')) {
+    const customerId = params[0] ? String(params[0]) : null;
+    const rows = mockTourRequests
+      .filter((t) => !customerId || t.customer_id === customerId)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .map(enrichTour);
+    return { rows };
   }
 
   if (lower.includes('count(*)')) {

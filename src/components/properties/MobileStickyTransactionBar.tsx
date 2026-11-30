@@ -1,6 +1,7 @@
 import React from 'react';
 import { MessageCircle, Calendar, ArrowRightLeft, Check } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import type { PropertyDetail } from '@/types/property';
 
 interface MobileStickyTransactionBarProps {
@@ -13,6 +14,7 @@ export const MobileStickyTransactionBar: React.FC<MobileStickyTransactionBarProp
   onOpenSiteVisit,
 }) => {
   const { addToCompare, removeFromCompare, isInCompare, setIsCompareDrawerOpen } = useCompare();
+  const { formatPrice } = useCurrency();
 
   const isCompared = isInCompare(property.id);
 
@@ -32,6 +34,9 @@ export const MobileStickyTransactionBar: React.FC<MobileStickyTransactionBarProp
         sizeUnit: property.sizeUnit,
         imageUrl: property.imageUrl || property.images?.[0],
         upi: property.upi ?? undefined,
+        upiVerified: property.upiVerified,
+        isVerifiedSeller: property.isVerifiedSeller,
+        category: property.category,
         zoning: property.landUse ?? undefined,
         tenureType: property.tenureType ?? undefined,
         hasRoadAccess: property.hasRoadAccess,
@@ -60,7 +65,7 @@ export const MobileStickyTransactionBar: React.FC<MobileStickyTransactionBarProp
         {/* Price & Title */}
         <div className="min-w-0 flex-1">
           <span className="block text-sm font-black text-slate-900 dark:text-white tabular-nums truncate">
-            {property.price ? `RWF ${property.price.toLocaleString()}` : 'Price on request'}
+            {formatPrice(property.price, property.priceUsd)}
           </span>
           <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
             {property.location}

@@ -163,27 +163,38 @@ async function getPublicListings(req, res) {
     if (req.query.featured === 'true') {
       conditions.push(`l.is_featured = true`);
     }
-    // Keyword search — matches against title and description (PRD 4.2)
+    // Keyword search — matches title, description, district, sector, zoning, or UPI
     if (req.query.q) {
       params.push(`%${req.query.q}%`);
-      conditions.push(`(l.title ILIKE $${params.length} OR l.description ILIKE $${params.length})`);
+      conditions.push(`(l.title ILIKE $${params.length} OR l.description ILIKE $${params.length} OR d.name ILIKE $${params.length} OR s.name ILIKE $${params.length} OR COALESCE(l.land_use::text, '') ILIKE $${params.length} OR COALESCE(l.upi, '') ILIKE $${params.length})`);
     }
 
     const whereClause = conditions.join(' AND ');
 
-    const countResult = await pool.query(`SELECT COUNT(*) FROM listings l WHERE ${whereClause}`, params);
+    const countResult = await pool.query(
+      `SELECT COUNT(*)
+       FROM listings l
+       JOIN districts d ON l.district_id = d.id
+       JOIN sectors s ON l.sector_id = s.id
+       WHERE ${whereClause}`,
+      params
+    );
     const total = parseInt(countResult.rows[0].count);
 
     params.push(limit, offset);
     const result = await pool.query(
-      `SELECT l.id, l.title, l.slug, l.price_rwf, l.price_usd, l.size_value, l.size_unit,
+      `SELECT l.id, l.title, l.slug, l.description, l.price_rwf, l.price_usd,
+              l.size_value, l.size_unit, l.upi, l.upi_verified, l.tenure_type, l.land_use,
+              l.has_road_access, l.has_water, l.has_electricity,
               l.is_featured, l.is_premium, l.view_count, l.created_at,
               l.latitude, l.longitude,
               d.name AS district, s.name AS sector,
+              u.is_verified AS seller_verified,
               (SELECT image_url FROM listing_images WHERE listing_id = l.id ORDER BY display_order LIMIT 1) AS cover_image
        FROM listings l
        JOIN districts d ON l.district_id = d.id
        JOIN sectors s ON l.sector_id = s.id
+       JOIN users u ON l.seller_id = u.id
        WHERE ${whereClause}
        ORDER BY l.is_featured DESC, l.created_at DESC
        LIMIT $${params.length - 1} OFFSET $${params.length}`,

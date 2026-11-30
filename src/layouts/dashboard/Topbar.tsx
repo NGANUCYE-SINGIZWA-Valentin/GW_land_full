@@ -34,7 +34,7 @@ function getRoleMeta(role: string) {
     Administrator: { label: 'Admin Portal', dot: 'bg-[#54B5BB]', pill: 'bg-[#1B395F]/10 text-[#1B395F] border-[#1B395F]/20', badge: 'Admin' },
     SubAdmin:      { label: 'Sub-Admin Portal', dot: 'bg-purple-400', pill: 'bg-purple-50 text-purple-700 border-purple-200', badge: 'Moderator' },
     Seller:        { label: 'Seller Portal', dot: 'bg-[#54B5BB]', pill: 'bg-[#54B5BB]/10 text-[#1B395F] border-[#54B5BB]/30', badge: 'Seller/Agent' },
-    Buyer:         { label: 'Buyer Portal', dot: 'bg-blue-400', pill: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'Buyer' },
+    Buyer:         { label: 'Buyer Hub', dot: 'bg-teal-500', pill: 'bg-teal-50 text-teal-800 border-teal-200', badge: 'Buyer Hub' },
   };
   return map[role] ?? { label: role, dot: 'bg-slate-400', pill: 'bg-slate-100 text-slate-600 border-slate-200', badge: role };
 }
@@ -58,7 +58,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { currency, setCurrency } = useCurrency();
+  const { currency, setCurrency, rateStatus, rateError } = useCurrency();
   const { isDark, toggleTheme } = useTheme();
   const role = user?.role ?? '';
   const roleMeta = getRoleMeta(role);
@@ -88,8 +88,14 @@ export const Topbar: React.FC<TopbarProps> = ({
       }
     };
     load(true);
+    const onInboxSync = () => load(true);
+    window.addEventListener('gw:inbox-updated', onInboxSync);
     const iv = setInterval(() => load(true), 30_000);
-    return () => { cancelled = true; clearInterval(iv); };
+    return () => {
+      cancelled = true;
+      window.removeEventListener('gw:inbox-updated', onInboxSync);
+      clearInterval(iv);
+    };
   }, [isSeller, isBuyer, isAdminLike]);
 
   const unreadNotif = (notifications || []).filter(n => !n?.is_read).length;
@@ -187,8 +193,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           )}
 
           {/* Role badge */}
-          <span className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border flex-shrink-0 ${roleMeta.pill}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${roleMeta.dot} animate-pulse`} />
+          <span className={`hidden xl:inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold border flex-shrink-0 ${roleMeta.pill}`}>
             {roleMeta.badge}
           </span>
 
@@ -285,8 +290,9 @@ export const Topbar: React.FC<TopbarProps> = ({
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value as any)}
+              aria-label="Select display currency"
               className="px-2.5 py-1.5 text-xs font-extrabold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none transition-all cursor-pointer"
-              title="Change Display Currency"
+              title={rateError ? `${rateError}` : `Display Currency (${rateStatus === 'live' ? 'Live FX' : 'Benchmark FX'})`}
             >
               <option value="RWF">RWF (Frw)</option>
               <option value="USD">USD ($)</option>

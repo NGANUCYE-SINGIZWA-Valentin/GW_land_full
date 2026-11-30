@@ -18,6 +18,9 @@ export interface ComparedPropertyItem {
   cover_image?: string;
   images?: string[];
   upi?: string;
+  upiVerified?: boolean;
+  isVerifiedSeller?: boolean;
+  category?: string;
   zoning?: string;
   landUse?: string;
   tenureType?: string;

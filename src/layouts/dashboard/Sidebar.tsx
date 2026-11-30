@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, ReactElement } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Store,
   Building2,
@@ -39,6 +39,8 @@ import { useAuth } from '@/components/auth/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useRealtime } from '@/context/RealtimeContext';
+import { useFavorites } from '@/components/favorites/FavoritesContext';
+import { useCompare } from '@/context/CompareContext';
 import * as messagesApi from '@/api/messages';
 
 interface SidebarLinkProps {
@@ -46,6 +48,7 @@ interface SidebarLinkProps {
   label: string;
   to: string;
   isCollapsed: boolean;
+  onNavigate?: () => void;
   sectionTitle?: string;
   badge?: string | number;
 }
@@ -55,14 +58,29 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({
   label,
   to,
   isCollapsed,
+  onNavigate,
   sectionTitle,
   badge,
 }) => {
+  const location = useLocation();
+  const [targetPath, targetSearch = ''] = to.split('?');
+  const currentSearch = location.search.startsWith('?') ? location.search.slice(1) : location.search;
+
+  const isActive = (() => {
+    if (targetSearch) {
+      return location.pathname === targetPath && currentSearch === targetSearch;
+    }
+    if (targetPath === '/dashboard' || targetPath === '/account') {
+      return location.pathname === targetPath && !currentSearch;
+    }
+    return location.pathname === targetPath;
+  })();
+
   const content = (
-    <NavLink
+    <Link
       to={to}
-      end
-      className={({ isActive }) => `
+      onClick={() => onNavigate?.()}
+      className={`
         relative flex items-center ${
           isCollapsed ? 'justify-center px-2 py-2 mx-auto w-10 h-10' : 'gap-2.5 px-3 py-2 mx-1.5'
         }
@@ -74,40 +92,36 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({
         }
       `}
     >
-      {({ isActive }) => (
-        <>
-          {isActive && (
-            <span
-              className={`absolute ${
-                isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-5 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-4 w-1'
-              } rounded-r-full bg-teal-600 dark:bg-teal-400`}
-            />
-          )}
-          <span
-            className={`${
-              isActive
-                ? 'text-teal-600 dark:text-teal-400'
-                : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300'
-            } flex-shrink-0 transition-transform duration-150 flex items-center justify-center relative`}
-          >
-            {icon}
-            {isCollapsed && badge !== undefined && (
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
-            )}
-          </span>
-          {!isCollapsed && (
-            <span className="truncate min-w-0 font-bold flex-1">
-              {label}
-            </span>
-          )}
-          {!isCollapsed && badge !== undefined && (
-            <span className="ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
-              {badge}
-            </span>
-          )}
-        </>
+      {isActive && (
+        <span
+          className={`absolute ${
+            isCollapsed ? 'left-0 top-1/2 -translate-y-1/2 h-5 w-1' : 'left-0 top-1/2 -translate-y-1/2 h-4 w-1'
+          } rounded-r-full bg-teal-600 dark:bg-teal-400`}
+        />
       )}
-    </NavLink>
+      <span
+        className={`${
+          isActive
+            ? 'text-teal-600 dark:text-teal-400'
+            : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300'
+        } flex-shrink-0 transition-transform duration-150 flex items-center justify-center relative`}
+      >
+        {icon}
+        {isCollapsed && badge !== undefined && (
+          <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
+        )}
+      </span>
+      {!isCollapsed && (
+        <span className="truncate min-w-0 font-bold flex-1">
+          {label}
+        </span>
+      )}
+      {!isCollapsed && badge !== undefined && (
+        <span className="ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
+          {badge}
+        </span>
+      )}
+    </Link>
   );
 
   if (isCollapsed) {
@@ -151,10 +165,11 @@ interface SidebarSectionProps {
     badge?: string | number;
   }[];
   isCollapsed: boolean;
+  onNavigate?: () => void;
 }
 
-const SidebarSection: React.FC<SidebarSectionProps> = ({ title, links, isCollapsed }) => (
-  <div className="space-y-0.5 mb-3">
+const SidebarSection: React.FC<SidebarSectionProps> = ({ title, links, isCollapsed, onNavigate }) => (
+  <div className="space-y-1 mb-4">
     {!isCollapsed && (
       <h3 className="px-3 text-[10px] font-extrabold text-slate-400 dark:text-slate-400 uppercase tracking-widest mb-1.5">
         {title}
@@ -168,6 +183,7 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({ title, links, isCollaps
           label={link.label}
           to={link.to}
           isCollapsed={isCollapsed}
+          onNavigate={onNavigate}
           sectionTitle={title}
           badge={link.badge}
         />
@@ -185,11 +201,11 @@ export interface SidebarProps {
 
 const ROLE_BADGE: Record<string, { label: string; className: string }> = {
   Buyer: {
-    label: 'Buyer Portal',
+    label: 'Buyer Hub',
     className: 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/60',
   },
   Seller: {
-    label: 'Verified Seller',
+    label: 'Seller Portal',
     className: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60',
   },
   Administrator: {
@@ -212,7 +228,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user, logout } = useAuth();
   const { toggleTheme, isDark } = useTheme();
   const { currency, setCurrency } = useCurrency();
-  const { notifications, dismissNotification } = useRealtime();
+  const { notifications, dismissNotification, onInboxUpdated, onNewMessageReceived } = useRealtime();
+  const { favoriteIds } = useFavorites();
+  const { comparedItems } = useCompare();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadMessages, setUnreadMessages] = useState<number>(0);
@@ -236,19 +254,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Poll for unread message counts
+  // Load and sync unread message count across read/send events
   useEffect(() => {
-    messagesApi
-      .getInbox()
-      .then((res) => {
-        const count = (res?.conversations || []).reduce(
-          (sum: number, c: any) => sum + Number(c.unread_count || 0),
-          0
-        );
-        setUnreadMessages(count);
-      })
-      .catch(() => {});
-  }, []);
+    let cancelled = false;
+    const refreshUnread = () => {
+      messagesApi
+        .getUnreadCount({ silent: true })
+        .then((res) => {
+          if (!cancelled) setUnreadMessages(Number(res?.unread_count || 0));
+        })
+        .catch(() => {});
+    };
+
+    refreshUnread();
+    const handleCustomRefresh = () => refreshUnread();
+    window.addEventListener('gw:inbox-updated', handleCustomRefresh);
+    const unsubInbox = onInboxUpdated ? onInboxUpdated(refreshUnread) : undefined;
+    const unsubMsg = onNewMessageReceived ? onNewMessageReceived(refreshUnread) : undefined;
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('gw:inbox-updated', handleCustomRefresh);
+      if (unsubInbox) unsubInbox();
+      if (unsubMsg) unsubMsg();
+    };
+  }, [onInboxUpdated, onNewMessageReceived]);
 
   // Support controlled or local collapse state
   const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
@@ -283,6 +313,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (!searchQuery.trim()) return;
     navigate(`/properties?q=${encodeURIComponent(searchQuery.trim())}`);
     setSearchQuery('');
+    onClose();
   };
 
   const handleSignOut = () => {
@@ -295,14 +326,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isSeller = role === 'Seller';
   const isBuyer = role === 'Buyer';
 
-  // Navigation Links tailored to roles with all features
+  // Navigation Links tailored to roles
   const buyerLinks = [
     {
       section: 'Main',
       links: [
         { icon: <LayoutDashboard size={17} />, label: 'Overview', to: '/dashboard' },
         { icon: <Compass size={17} />, label: 'Browse Parcels', to: '/properties' },
-        { icon: <Heart size={17} />, label: 'Favorites', to: '/favorites' },
+        {
+          icon: <Heart size={17} />,
+          label: 'Favorites',
+          to: '/favorites',
+          badge: favoriteIds.size > 0 ? favoriteIds.size : undefined,
+        },
         {
           icon: <MessageSquare size={17} />,
           label: 'Messages',
@@ -316,12 +352,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       links: [
         { icon: <Calendar size={17} />, label: 'Schedule Visit', to: '/dashboard?tool=visit' },
         { icon: <Calculator size={17} />, label: 'Loan Estimator', to: '/dashboard?tool=mortgage' },
-        { icon: <ArrowRightLeft size={17} />, label: 'Compare Plots', to: '/dashboard?tool=compare' },
+        {
+          icon: <ArrowRightLeft size={17} />,
+          label: 'Compare Plots',
+          to: '/dashboard?tool=compare',
+          badge: comparedItems.length > 0 ? comparedItems.length : undefined,
+        },
       ],
     },
     {
       section: 'Account',
-      links: [{ icon: <User size={17} />, label: 'Account Profile', to: '/account' }],
+      links: [
+        { icon: <User size={17} />, label: 'Account Profile', to: '/account' },
+        { icon: <Settings size={17} />, label: 'Settings', to: '/account?tab=appearance' },
+      ],
     },
   ];
 
@@ -500,9 +544,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </Tooltip>
               ) : (
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${badge.className}`}
+                  className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-extrabold ${badge.className}`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                   {badge.label}
                 </span>
               )}
@@ -735,13 +778,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* 6. Navigation Sections */}
-          <div className="px-2 space-y-3 overflow-y-auto flex-1 custom-scrollbar pb-3 pt-1">
+          <div className="px-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar pb-3 pt-1">
             {links.map((section, index) => (
               <SidebarSection
                 key={index}
                 title={section.section}
                 links={section.links}
                 isCollapsed={isCollapsed}
+                onNavigate={onClose}
               />
             ))}
           </div>

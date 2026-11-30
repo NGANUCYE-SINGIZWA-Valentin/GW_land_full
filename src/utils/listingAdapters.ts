@@ -45,19 +45,30 @@ export function adaptListingSummary(listing: ListingSummary): Property {
     (listing as any).photos?.[0] ||
     PLACEHOLDER_IMAGE;
 
+  const sector = listing.sector || (listing as any).sector_name || 'Kigali';
+  const district = listing.district || (listing as any).district_name || 'Gasabo';
+
   return {
     id: listing.id,
     slug: listing.slug,
     title: listing.title,
+    description: listing.description || undefined,
     price: listing.price_rwf ? Number(listing.price_rwf) : 0,
     priceUsd: listing.price_usd ? Number(listing.price_usd) : null,
-    location: `${listing.sector || (listing as any).sector_name || 'Kigali'}, ${listing.district || (listing as any).district_name || 'Gasabo'}`,
+    location: `${sector}, ${district}`,
+    district,
+    sector,
     sizeValue: Number(listing.size_value),
     sizeUnit: listing.size_unit,
     imageUrl: coverUrl,
     tag: computeTag(listing.created_at, listing.is_featured),
     viewCount: listing.view_count,
-    isVerifiedSeller: (listing as any).seller_verified ?? false,
+    isVerifiedSeller: Boolean((listing as any).seller_verified),
+    upiVerified: Boolean((listing as any).upi_verified),
+    tenureType: (listing as any).tenure_type || null,
+    hasRoadAccess: Boolean((listing as any).has_road_access),
+    hasWater: Boolean((listing as any).has_water),
+    hasElectricity: Boolean((listing as any).has_electricity),
     lat: listing.latitude != null ? Number(listing.latitude) : undefined,
     lng: listing.longitude != null ? Number(listing.longitude) : undefined,
     category: detectPropertyCategory(listing as any),
@@ -77,13 +88,18 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
     ? rawImages
     : [...rawImages, ...DEFAULT_HOUSE_GALLERY.filter((img) => !rawImages.includes(img))].slice(0, 5);
 
+  const sector = listing.sector || (listing as any).sector_name || 'Kigali';
+  const district = listing.district || (listing as any).district_name || 'Gasabo';
+
   return {
     id: listing.id,
     slug: listing.slug,
     title: listing.title,
     price: listing.price_rwf ? Number(listing.price_rwf) : 0,
     priceUsd: listing.price_usd ? Number(listing.price_usd) : null,
-    location: `${listing.sector || (listing as any).sector_name || 'Kigali'}, ${listing.district || (listing as any).district_name || 'Gasabo'}`,
+    location: `${sector}, ${district}`,
+    district,
+    sector,
     sizeValue: Number(listing.size_value),
     sizeUnit: listing.size_unit,
     imageUrl: images[0] || PLACEHOLDER_IMAGE,
@@ -114,8 +130,12 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
 }
 
 export function formatSize(value: number, unit: 'sqm' | 'hectare'): string {
-  const label = unit === 'hectare' ? 'ha' : 'sqm';
-  return `${value.toLocaleString()} ${label}`;
+  if (!value || isNaN(value)) return '0 sqm';
+  if (unit === 'hectare') {
+    const sqm = Math.round(value * 10000);
+    return `${sqm.toLocaleString()} sqm (${value.toLocaleString()} ha)`;
+  }
+  return `${Math.round(value).toLocaleString()} sqm`;
 }
 
 export function formatPriceRwf(price: number): string {

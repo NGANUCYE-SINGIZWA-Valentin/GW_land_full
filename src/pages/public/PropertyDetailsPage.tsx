@@ -20,10 +20,11 @@ import { MortgageCalculatorModal } from '@/components/dashboard/MortgageCalculat
 import { CadastralDueDiligenceShield } from '@/components/properties/CadastralDueDiligenceShield';
 import { MobileStickyTransactionBar } from '@/components/properties/MobileStickyTransactionBar';
 import { useCompare } from '@/context/CompareContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import * as listingsApi from '@/api/listings';
 import * as miscApi from '@/api/misc';
 import { ApiError } from '@/api/client';
-import { adaptListingDetail, formatSize, formatPricePerSqm } from '@/utils/listingAdapters';
+import { adaptListingDetail, formatSize, toSqm } from '@/utils/listingAdapters';
 import type { PropertyDetail } from '@/types/property';
 import type { ReportReasonCategory } from '@/api/types';
 
@@ -53,6 +54,7 @@ export const PropertyDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const { addToCompare, isInCompare, setIsCompareDrawerOpen } = useCompare();
+  const { currency, formatPrice, convertFromRwf } = useCurrency();
   const [property, setProperty] = useState<PropertyDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -310,12 +312,17 @@ export const PropertyDetailsPage: React.FC = () => {
                         {property.title}
                       </h1>
                       <div className="text-right">
-                        <span className="text-2xl sm:text-3xl font-extrabold text-brand-primary dark:text-brand-secondary block">
-                          {property.price ? `RWF ${property.price.toLocaleString()}` : t('propertyDetails.priceOnRequest')}
+                        <span className="text-2xl sm:text-3xl font-extrabold text-brand-primary dark:text-brand-secondary block tabular-nums">
+                          {formatPrice(property.price, property.priceUsd)}
                         </span>
-                        {property.priceUsd && (
+                        {property.price > 0 && currency === 'RWF' && property.priceUsd && (
                           <span className="text-xs font-semibold text-slate-500">
-                            ≈ ${property.priceUsd.toLocaleString()} USD
+                            ≈ ${Math.round(convertFromRwf(property.price, 'USD')).toLocaleString()} USD
+                          </span>
+                        )}
+                        {property.price > 0 && currency !== 'RWF' && (
+                          <span className="text-xs font-semibold text-slate-500">
+                            ≈ RWF {property.price.toLocaleString()}
                           </span>
                         )}
                       </div>
@@ -370,6 +377,9 @@ export const PropertyDetailsPage: React.FC = () => {
                               sizeUnit: property.sizeUnit,
                               imageUrl: property.imageUrl || property.images?.[0],
                               upi: property.upi ?? undefined,
+                              upiVerified: property.upiVerified,
+                              isVerifiedSeller: property.isVerifiedSeller,
+                              category: property.category,
                               zoning: property.landUse ?? undefined,
                               tenureType: property.tenureType ?? undefined,
                               hasRoadAccess: property.hasRoadAccess,
@@ -421,12 +431,17 @@ export const PropertyDetailsPage: React.FC = () => {
                           </div>
                         </div>
 
-                        {formatPricePerSqm(property.price, property.sizeValue, property.sizeUnit) && (
+                        {property.price > 0 && toSqm(property.sizeValue, property.sizeUnit) > 0 && (
                           <div className="p-3 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl flex items-center gap-3">
                             <span className="font-extrabold text-teal-600 text-xs">/m²</span>
                             <div>
                               <span className="block text-[11px] text-slate-400 font-bold uppercase">Unit Rate</span>
-                              <span>{formatPricePerSqm(property.price, property.sizeValue, property.sizeUnit)}</span>
+                              <span>
+                                {formatPrice(
+                                  Math.round(property.price / toSqm(property.sizeValue, property.sizeUnit))
+                                )}{' '}
+                                / sqm
+                              </span>
                             </div>
                           </div>
                         )}

@@ -4,50 +4,76 @@ import * as favoritesApi from '@/api/favorites';
 
 interface FavoritesContextValue {
   favoriteIds: Set<string>;
+  loadingFavorites: boolean;
   isFavorited: (listingId: string) => boolean;
-  toggleFavorite: (listingId: string) => Promise<void>;
+  toggleFavorite: (listingId: string) => Promise<boolean>;
+  refreshFavorites: () => Promise<void>;
 }
 
 const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefined);
 
 export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+  const [loadingFavorites, setLoadingFavorites] = useState(false);
 
-  useEffect(() => {
-    if (!isAuthenticated || user?.role !== 'Buyer') {
+  const refreshFavorites = useCallback(async () => {
+    if (!isAuthenticated) {
       setFavoriteIds(new Set());
       return;
     }
-    favoritesApi.getFavorites()
-      .then((res) => setFavoriteIds(new Set(res.favorites.map((f) => f.id))))
-      .catch(() => {});
-  }, [isAuthenticated, user?.role]);
+    setLoadingFavorites(true);
+    try {
+      const res = await favoritesApi.getFavorites();
+      setFavoriteIds(new Set((res?.favorites || []).map((f) => f.id)));
+    } catch {
+      /* retain previous set on transient network error */
+    } finally {
+      setLoadingFavorites(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    refreshFavorites();
+  }, [refreshFavorites]);
 
   const isFavorited = useCallback((listingId: string) => favoriteIds.has(listingId), [favoriteIds]);
 
-  const toggleFavorite = useCallback(async (listingId: string) => {
-    const wasFavorited = favoriteIds.has(listingId);
-    // Optimistic update — feels instant, reverted below if the request fails.
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      wasFavorited ? next.delete(listingId) : next.add(listingId);
-      return next;
-    });
-    try {
-      if (wasFavorited) await favoritesApi.removeFavorite(listingId);
-      else await favoritesApi.addFavorite(listingId);
-    } catch {
+  const toggleFavorite = useCallback(
+    async (listingId: string): Promise<boolean> => {
+      if (!isAuthenticated) return false;
+      const wasFavorited = favoriteIds.has(listingId);
+
+      // Optimistic update — prevents duplicates via Set and reverts if request fails
       setFavoriteIds((prev) => {
         const next = new Set(prev);
-        wasFavorited ? next.add(listingId) : next.delete(listingId);
+        if (wasFavorited) next.delete(listingId);
+        else next.add(listingId);
         return next;
       });
-    }
-  }, [favoriteIds]);
+
+      try {
+        if (wasFavorited) await favoritesApi.removeFavorite(listingId);
+        else await favoritesApi.addFavorite(listingId);
+        window.dispatchEvent(new CustomEvent('gw:favorites-updated'));
+        return true;
+      } catch {
+        setFavoriteIds((prev) => {
+          const next = new Set(prev);
+          if (wasFavorited) next.add(listingId);
+          else next.delete(listingId);
+          return next;
+        });
+        return false;
+      }
+    },
+    [favoriteIds, isAuthenticated]
+  );
 
   return (
-    <FavoritesContext.Provider value={{ favoriteIds, isFavorited, toggleFavorite }}>
+    <FavoritesContext.Provider
+      value={{ favoriteIds, loadingFavorites, isFavorited, toggleFavorite, refreshFavorites }}
+    >
       {children}
     </FavoritesContext.Provider>
   );

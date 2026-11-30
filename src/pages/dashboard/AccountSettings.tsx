@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
     Pencil, Eye, EyeOff, ShieldCheck, Camera, Sun, Moon, Monitor,
     User, Lock, Palette, Mail, Phone, MessageSquare,
@@ -26,7 +27,20 @@ const INPUT_CLS = 'w-full text-sm font-medium text-slate-800 dark:text-slate-100
 export const AccountSettings: React.FC = () => {
     const { user, refreshUser } = useAuth();
     const { theme, setTheme } = useTheme();
-    const [activeTab, setActiveTab] = useState<Tab>('profile');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const tabParam = searchParams.get('tab');
+    const resolvedTab: Tab =
+        tabParam === 'security' || tabParam === 'appearance' ? tabParam : 'profile';
+    const [activeTab, setActiveTab] = useState<Tab>(resolvedTab);
+
+    useEffect(() => {
+        setActiveTab(resolvedTab);
+    }, [resolvedTab]);
+
+    const handleTabSelect = (tab: Tab) => {
+        setActiveTab(tab);
+        setSearchParams(tab === 'profile' ? {} : { tab }, { replace: true });
+    };
 
     /* profile */
     const [editing, setEditing] = useState(false);
@@ -104,11 +118,11 @@ export const AccountSettings: React.FC = () => {
 
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 {/* Tabs */}
-                <div className="border-b border-slate-100 dark:border-slate-800 px-4 pt-4 pb-0 flex gap-1 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="border-b border-slate-100 dark:border-slate-800 px-4 pt-4 pb-0 flex gap-1 bg-slate-50/50 dark:bg-slate-900/50 overflow-x-auto">
                     {TABS.map((tab) => {
                         const active = activeTab === tab.id;
                         return (
-                            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                            <button key={tab.id} type="button" onClick={() => handleTabSelect(tab.id)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 transition-all whitespace-nowrap cursor-pointer ${active
                                     ? 'border-[#1B395F] dark:border-[#54B5BB] text-[#1B395F] dark:text-[#54B5BB] bg-[#1B395F]/5 dark:bg-[#54B5BB]/10'
                                     : 'border-transparent text-slate-400 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}>
@@ -124,11 +138,12 @@ export const AccountSettings: React.FC = () => {
                     {activeTab === 'profile' && (
                         <div className="space-y-6">
                             {/* Avatar + identity */}
-                            <div className="flex items-center gap-5 p-5 rounded-2xl border border-slate-100 bg-gradient-to-r from-slate-50 to-[#54B5BB]/5">
+                            <div className="flex items-center gap-5 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 bg-gradient-to-r from-slate-50 to-[#54B5BB]/5 dark:from-slate-800/60 dark:to-[#54B5BB]/10">
                                 <div className="relative w-20 h-20 flex-shrink-0">
                                     <Avatar src={user.photoUrl} name={user.fullName} size="2xl" className="border-2 border-white shadow-lg" />
                                     <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
-                                    <button onClick={() => fileInputRef.current?.click()} disabled={uploadingPhoto}
+                                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploadingPhoto}
+                                        aria-label="Upload profile photo"
                                         className="absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center shadow-md hover:opacity-90 cursor-pointer text-white"
                                         style={{ background: '#1B395F' }}>
                                         <Camera size={13} />
@@ -246,7 +261,7 @@ export const AccountSettings: React.FC = () => {
                                             className={INPUT_CLS + ' pr-10'}
                                             placeholder={placeholder}
                                         />
-                                        <button onClick={() => setShowPw(s => ({ ...s, [key]: !s[key as keyof typeof s] }))}
+                                        <button type="button" aria-label={showPw[key as keyof typeof showPw] ? `Hide ${label}` : `Show ${label}`} onClick={() => setShowPw(s => ({ ...s, [key]: !s[key as keyof typeof s] }))}
                                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
                                             {showPw[key as keyof typeof showPw] ? <EyeOff size={15} /> : <Eye size={15} />}
                                         </button>

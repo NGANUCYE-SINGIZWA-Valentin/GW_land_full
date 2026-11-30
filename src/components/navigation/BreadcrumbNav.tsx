@@ -62,11 +62,37 @@ function getPortalRoot(role?: string): { label: string; href: string } {
   return { label: 'Buyer Hub', href: ROLE_REDIRECTS[roleKey] || '/dashboard' };
 }
 
-function buildHierarchyFromPath(pathname: string, role?: string): BreadcrumbItem[] {
+function buildHierarchyFromPath(pathname: string, search: string, role?: string): BreadcrumbItem[] {
   const home: BreadcrumbItem = { label: 'Home', href: '/' };
   const portalRoot = getPortalRoot(role);
+  const params = new URLSearchParams(search);
 
   // Explicit dashboard & nested portal hierarchies so parent links always resolve to real routes
+  if (pathname === '/dashboard') {
+    const tool = params.get('tool');
+    const toolLabels: Record<string, string> = {
+      visit: 'Schedule Visit',
+      mortgage: 'Loan Estimator',
+      compare: 'Compare Plots',
+    };
+    if (tool && toolLabels[tool]) {
+      return [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: toolLabels[tool] }];
+    }
+    return [home, { label: 'Buyer Hub' }];
+  }
+
+  if (pathname === '/account') {
+    const tab = params.get('tab');
+    const tabLabels: Record<string, string> = {
+      security: 'Security',
+      appearance: 'Settings & Appearance',
+    };
+    if (tab && tabLabels[tab]) {
+      return [home, portalRoot, { label: 'Account Settings', href: '/account' }, { label: tabLabels[tab] }];
+    }
+    return [home, portalRoot, { label: 'Account Profile' }];
+  }
+
   const exactMap: Record<string, BreadcrumbItem[]> = {
     // Admin / Moderator
     '/admin/dashboard': [home, { label: 'Admin Portal' }],
@@ -98,12 +124,8 @@ function buildHierarchyFromPath(pathname: string, role?: string): BreadcrumbItem
     '/seller/pricing': [home, { label: 'Seller Portal', href: '/seller/dashboard' }, { label: 'Boosts & Pricing' }],
 
     // Buyer
-    '/dashboard': [home, { label: 'Buyer Hub' }],
-    '/favorites': [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: 'Saved Properties' }],
+    '/favorites': [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: 'Saved Favorites' }],
     '/messages': [home, { label: 'Buyer Hub', href: '/dashboard' }, { label: 'Messages & Inquiries' }],
-
-    // Account (shared across roles)
-    '/account': [home, portalRoot, { label: 'Account Settings' }],
   };
 
   if (exactMap[pathname]) {
@@ -156,14 +178,14 @@ export const BreadcrumbNav: React.FC<BreadcrumbNavProps> = ({
   // Reset mobile expansion when navigating to a new path
   React.useEffect(() => {
     setExpandedMobile(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   const breadcrumbs: BreadcrumbItem[] = React.useMemo(() => {
     if (items && items.length > 0) {
       return items;
     }
-    return buildHierarchyFromPath(location.pathname, user?.role);
-  }, [items, location.pathname, user?.role]);
+    return buildHierarchyFromPath(location.pathname, location.search, user?.role);
+  }, [items, location.pathname, location.search, user?.role]);
 
   if (breadcrumbs.length <= 1) {
     return null;

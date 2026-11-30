@@ -81,10 +81,19 @@ export interface ListingSummary {
   id: string;
   title: string;
   slug: string;
+  description?: string | null;
   price_rwf: string | null;
   price_usd: string | null;
   size_value: string;
   size_unit: SizeUnit;
+  upi?: string | null;
+  upi_verified?: boolean;
+  tenure_type?: TenureType | null;
+  land_use?: LandUseType | null;
+  has_road_access?: boolean;
+  has_water?: boolean;
+  has_electricity?: boolean;
+  seller_verified?: boolean;
   is_featured: boolean;
   is_premium: boolean;
   view_count: number;
@@ -94,6 +103,24 @@ export interface ListingSummary {
   cover_image: string | null;
   latitude?: string | number | null;
   longitude?: string | number | null;
+}
+
+export interface TourRequest {
+  id: string;
+  listing_id: string;
+  customer_id: string | null;
+  full_name: string;
+  email: string;
+  phone: string;
+  requested_date: string;
+  requested_time: string;
+  tour_status: string;
+  payment_reference: string | null;
+  created_at: string;
+  listing_title?: string;
+  listing_slug?: string;
+  district?: string;
+  sector?: string;
 }
 
 export interface ListingDetail {

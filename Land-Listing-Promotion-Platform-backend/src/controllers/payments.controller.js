@@ -347,6 +347,65 @@ async function momoWebhook(req, res) {
   }
 }
 
+const FX_FALLBACK_RATES = {
+  RWF: 1,
+  USD: 1 / 1380,
+  EUR: 1 / 1500,
+  GBP: 1 / 1750,
+};
+
+let cachedFx = null;
+const FX_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+async function getExchangeRates(req, res) {
+  try {
+    if (cachedFx && Date.now() - cachedFx.fetchedAtMs < FX_CACHE_TTL_MS) {
+      return res.json(cachedFx.payload);
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    const resp = await fetch('https://open.er-api.com/v6/latest/RWF', {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!resp.ok) {
+      throw new Error(`FX API responded with status ${resp.status}`);
+    }
+    const data = await resp.json();
+    if (data?.result !== 'success' || !data?.rates?.USD) {
+      throw new Error('Invalid FX payload');
+    }
+
+    const payload = {
+      base: 'RWF',
+      rates: {
+        RWF: 1,
+        USD: Number(data.rates.USD),
+        EUR: Number(data.rates.EUR || FX_FALLBACK_RATES.EUR),
+        GBP: Number(data.rates.GBP || FX_FALLBACK_RATES.GBP),
+      },
+      source: 'live',
+      provider: 'ExchangeRate-API (open.er-api.com)',
+      updated_at: data.time_last_update_utc || new Date().toISOString(),
+    };
+
+    cachedFx = { fetchedAtMs: Date.now(), payload };
+    return res.json(payload);
+  } catch (err) {
+    console.warn('getExchangeRates fallback triggered:', err.message);
+    return res.json({
+      base: 'RWF',
+      rates: FX_FALLBACK_RATES,
+      source: 'fallback',
+      provider: 'GW LAND Benchmark Rate',
+      updated_at: new Date().toISOString(),
+      error: 'Live exchange rate service unavailable; using benchmark rates.',
+    });
+  }
+}
+
 module.exports = {
   getPricingPlans,
   updatePricingPlan,
@@ -357,4 +416,5 @@ module.exports = {
   rejectPayment,
   getRevenueSummary,
   momoWebhook,
+  getExchangeRates,
 };

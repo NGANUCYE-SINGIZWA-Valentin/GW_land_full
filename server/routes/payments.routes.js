@@ -7,6 +7,7 @@ const authorize = require('../middleware/role.middleware');
 
 // Public — sellers need to see prices before they've necessarily logged in fresh
 router.get('/pricing', paymentsController.getPricingPlans);
+router.get('/exchange-rate', paymentsController.getExchangeRates);
 
 // Any authenticated user (in practice: sellers)
 router.post('/', authenticate, paymentsController.createPayment);

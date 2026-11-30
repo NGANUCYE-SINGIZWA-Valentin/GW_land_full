@@ -33,6 +33,7 @@ export const BuyerMessages: React.FC = () => {
 
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [loading, setLoading] = useState(true);
+    const [inboxError, setInboxError] = useState('');
     const [activeFilter, setActiveFilter] = useState<'all' | 'unread'>('all');
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,10 +45,21 @@ export const BuyerMessages: React.FC = () => {
     const typingTimerRef = useRef<any>(null);
 
     const loadInbox = (silent = false) => {
-        if (!silent) setLoading(true);
+        if (!silent) {
+            setLoading(true);
+            setInboxError('');
+        }
         messagesApi.getInbox()
-            .then((res) => setConversations(res?.conversations || []))
-            .catch(() => setConversations([]))
+            .then((res) => {
+                setConversations(res?.conversations || []);
+                setInboxError('');
+            })
+            .catch((err) => {
+                if (!silent) {
+                    setConversations([]);
+                    setInboxError(err instanceof ApiError ? err.message : 'Unable to load your conversations right now.');
+                }
+            })
             .finally(() => { if (!silent) setLoading(false); });
     };
 
@@ -92,6 +104,7 @@ export const BuyerMessages: React.FC = () => {
             const { messages } = await messagesApi.getThread(otherId, conversation.listing_id || undefined);
             setActiveThreadMessages(messages);
             loadInbox(true);
+            window.dispatchEvent(new CustomEvent('gw:inbox-updated'));
         } finally {
             setThreadLoading(false);
         }
@@ -148,6 +161,7 @@ export const BuyerMessages: React.FC = () => {
                 setActiveThreadMessages(messages);
             }
             loadInbox(true);
+            window.dispatchEvent(new CustomEvent('gw:inbox-updated'));
         } catch (err) {
             setSendError(err instanceof ApiError ? err.message : 'Failed to send message.');
         } finally {
@@ -169,12 +183,12 @@ export const BuyerMessages: React.FC = () => {
                     <div className="relative">
                         <Avatar name={otherPartyName(c)} size="md" />
                         {Number(c.unread_count || 0) > 0 && (
-                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-blue-500 ring-2 ring-white animate-pulse" />
+                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-blue-500 ring-2 ring-white" />
                         )}
                     </div>
                     <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-slate-800 truncate">{otherPartyName(c)}</h4>
-                        <p className="text-[11px] text-slate-400 font-medium">Verified Agent / Seller</p>
+                        <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{otherPartyName(c)}</h4>
+                        <p className="text-[11px] text-slate-400 font-medium">Seller / Property Owner</p>
                     </div>
                 </div>
             ),
@@ -186,7 +200,7 @@ export const BuyerMessages: React.FC = () => {
                     <div className="p-1.5 rounded-lg flex-shrink-0" style={{ background: 'rgba(27,57,95,0.08)', color: '#1B395F' }}>
                         <Building2 size={14} />
                     </div>
-                    <span className="text-xs font-semibold text-slate-800 truncate">{c.listing_title || 'General Inquiry'}</span>
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{c.listing_title || 'General Inquiry'}</span>
                 </div>
             ),
         },
@@ -196,7 +210,7 @@ export const BuyerMessages: React.FC = () => {
             header: 'Status',
             render: (c) => Number(c.unread_count || 0) > 0 ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-600 border border-blue-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" /> {c.unread_count} new
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" /> {c.unread_count} new
                 </span>
             ) : (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
@@ -207,8 +221,8 @@ export const BuyerMessages: React.FC = () => {
         {
             header: 'Action', headerClassName: 'text-right', cellClassName: 'text-right',
             render: (c) => (
-                <button onClick={() => openThread(c)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border transition-all hover:scale-105"
+                <button type="button" onClick={() => openThread(c)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border transition-all hover:scale-105 cursor-pointer"
                     style={{ color: '#1B395F', background: 'rgba(27,57,95,0.08)', borderColor: 'rgba(27,57,95,0.15)' }}>
                     <MessageSquareText size={14} /> Open Thread
                 </button>
@@ -243,14 +257,27 @@ export const BuyerMessages: React.FC = () => {
                             <p className="text-xl font-black text-blue-300">{kpiCounts.unread}</p>
                         </div>
                         <div className="px-3.5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-2">
-                            <span className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                            <span className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                             <span className="text-xs font-bold text-slate-200">
-                                {isConnected ? 'Live' : 'Connecting'}
+                                {isConnected ? 'Live' : 'Offline Sync'}
                             </span>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {inboxError && (
+                <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold text-red-700 dark:text-red-300">{inboxError}</p>
+                    <button
+                        type="button"
+                        onClick={() => loadInbox()}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer shrink-0"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
 
             {/* KPI cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-xl">

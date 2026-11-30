@@ -6,10 +6,13 @@ export interface Property {
   id: string;
   slug: string;
   title: string;
+  description?: string;
   /** Price in RWF, the platform's primary display currency. */
   price: number;
   priceUsd: number | null;
   location: string;
+  district?: string;
+  sector?: string;
   sizeValue: number;
   sizeUnit: 'sqm' | 'hectare';
   imageUrl: string;
@@ -17,6 +20,11 @@ export interface Property {
   tag: 'FEATURED' | 'NEW' | null;
   viewCount: number;
   isVerifiedSeller: boolean;
+  upiVerified?: boolean;
+  tenureType?: 'freehold' | 'leasehold' | 'customary' | null;
+  hasRoadAccess?: boolean;
+  hasWater?: boolean;
+  hasElectricity?: boolean;
   lat?: number;
   lng?: number;
   category?: PropertyCategory;
