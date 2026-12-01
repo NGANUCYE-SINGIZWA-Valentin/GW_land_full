@@ -19,11 +19,11 @@
     "contactUs": "Twandikire"
   },
   "footer": {
-    "tagline": "GW Homes ni umufatanyabikorwa wanyu wizewe mu kugura, kugurisha no gukodesha ubutaka n'amazu mu Rwanda hose, kuva i Kigali kugera i Rubavu.",
-    "ctaTitle": "Witeguye gushaka umutungo wawe ukurikira?",
-    "ctaSubtitle": "Bona amatangazo yihariye n'ubuyobozi bw'inzobere zacu.",
+    "tagline": "GW LAND ni umufatanyabikorwa wanyu wizewe mu kugura no kugurisha ubutaka n'imitungo byemejwe mu Rwanda hose, kuva i Kigali kugera i Rubavu.",
+    "ctaTitle": "Witeguye kubona ikibanza cyangwa umutungo wawe?",
+    "ctaSubtitle": "Reba ibibanza byagenzuwe, genzura amakuru ya UPI kandi uvugane n'abanyirabyo.",
     "developedBy": "Byakozwe na",
-    "rights": "© {{year}} GW Homes. Uburenganzira bwose burinzwe."
+    "rights": "© {{year}} GW LAND. Uburenganzira bwose burinzwe."
   },
   "home": {
     "heroTitle": "Shakisha inzu y'inzozi zawe",
@@ -154,7 +154,7 @@
     "signingIn": "Kwinjira birakomeza…",
     "loginAction": "Injira",
     "createAccount": "Fungura konti",
-    "joinToday": "Injira muri GW Homes uyu munsi",
+    "joinToday": "Injira muri GW LAND uyu munsi",
     "fillAllRequiredFields": "Nyamuneka wuzuza ibisabwa byose.",
     "selectRoleToContinue": "Nyamuneka hitamo uruhare kugira ngo ukomeze.",
     "passwordsDontMatch": "Amagambo y'ibanga ntabwo ahuye.",

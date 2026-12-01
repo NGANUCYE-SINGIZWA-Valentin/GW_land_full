@@ -1,11 +1,8 @@
-/* 🌐 1. Importation des polices Google Fonts (Raleway & Inter) */
-@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-/* Poppins is scoped to the footer only (see src/layouts/public/Footer.tsx) */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-/* Quicksand is scoped to the About page only (see src/pages/public/AboutPage.tsx) */
+/* 1. GW LAND Unified Typography (Inter body/UI + Raleway display) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Raleway:wght@500;600;700;800;900&display=swap');
 
 html {
-  font-family: 'Raleway', sans-serif;
+  font-family: 'Inter', 'Raleway', system-ui, -apple-system, sans-serif;
   font-optical-sizing: auto;
   overflow-x: clip;
   max-width: 100%;
@@ -13,13 +10,15 @@ html {
 }
 
 body {
-  font-family: 'Raleway', sans-serif;
+  font-family: 'Inter', 'Raleway', system-ui, -apple-system, sans-serif;
   font-optical-sizing: auto;
   overflow-x: clip;
   max-width: 100%;
   min-height: 100%;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
@@ -33,18 +32,19 @@ body {
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* 📐 2. Redéfinition de la police sans-serif globale de Tailwind */
-  --font-sans: 'Raleway', 'Inter', system-ui, -apple-system, sans-serif;
+  /* GW LAND Design System Typography */
+  --font-sans: 'Inter', 'Raleway', system-ui, -apple-system, sans-serif;
+  --font-display: 'Raleway', 'Inter', system-ui, -apple-system, sans-serif;
   --font-raleway: 'Raleway', sans-serif;
 
-  /* 🎨 GW Land design system — premium real estate colors */
+  /* GW LAND Design System Colors */
   --color-brand-primary: #1B395F;
   --color-brand-primary-hover: #122844;
   --color-brand-secondary: #54B5BB;
   --color-brand-secondary-hover: #439CA2;
-  --color-brand-dark: #122844;
+  --color-brand-dark: #0B1526;
   --color-brand-dark-hover: #1B395F;
-  --color-brand-dark-active: #091524;
+  --color-brand-dark-active: #070F1C;
   --color-brand-accent: #54B5BB;
   --color-brand-accent-hover: #439CA2;
   --color-brand-surface: #F8FAFC;
@@ -52,16 +52,13 @@ body {
   --color-brand-bg: #F8FAFC;
   --color-brand-muted: #64748B;
 
-  /* Motion tokens — shared easing curves for dashboard UI transitions */
+  /* Motion tokens — shared easing curves */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.quicksand-about {
-  font-family: "Quicksand", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 500;
-  font-style: normal;
+.font-display {
+  font-family: var(--font-display);
 }
 
 /* Infinite horizontal scroll for the partner-logo strip (src/sections/PartnerLogo.tsx) */

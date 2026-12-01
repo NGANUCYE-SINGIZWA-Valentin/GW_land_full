@@ -18,8 +18,9 @@ export const FeaturedListings: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     listingsApi
-      .getPublicListings({ featured: true, limit: 9 })
+      .getPublicListings({ featured: true, limit: 6 })
       .then((res) => !cancelled && setProperties(res.listings.map(adaptListingSummary)))
+      .catch(() => !cancelled && setProperties([]))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -29,40 +30,52 @@ export const FeaturedListings: React.FC = () => {
   if (!loading && properties.length === 0) return null;
 
   return (
-    <section id="featured" className="pt-12 pb-6 bg-gradient-to-b from-slate-50/90 via-[#54B5BB]/5 to-slate-50/90 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <section
+      id="featured"
+      className="py-16 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300"
+    >
       <Container>
         <ScrollReveal>
-          <div className="relative z-10 text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2 tracking-tight">
-              {t('home.featuredListings')}
-            </h2>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 max-w-md mx-auto">{t('home.featuredSubtitle')}</p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary mb-2">
+                Curated Selection
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {t('home.featuredListings')}
+              </h2>
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5 max-w-xl">
+                {t('home.featuredSubtitle')}
+              </p>
+            </div>
+
+            <Link
+              to="/properties"
+              className="inline-flex items-center gap-2 text-sm font-bold text-brand-primary dark:text-brand-secondary hover:underline whitespace-nowrap"
+            >
+              {t('properties.viewAllProperties')}
+              <ArrowRight size={15} />
+            </Link>
           </div>
         </ScrollReveal>
 
-        {/* Grille des propriétés */}
-        <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {loading
-            ? Array.from({ length: 6 }).map((_, i) => (
-                <PublicPropertyCardSkeleton key={i} />
-              ))
-            : (properties || []).slice(0, 9).map((prop, idx) => (
-                <ScrollReveal key={prop.id} delay={idx * 75}>
+            ? Array.from({ length: 6 }).map((_, i) => <PublicPropertyCardSkeleton key={i} />)
+            : properties.slice(0, 6).map((prop, idx) => (
+                <ScrollReveal key={prop.id} delay={idx * 60}>
                   <PropertyCard property={prop} />
                 </ScrollReveal>
               ))}
         </div>
 
-        {/* Button below the grid */}
-        <div className="flex justify-center mt-8">
-          <Link to="/properties?featured=true">
-            <button className="group flex items-center justify-center gap-2 bg-brand-primary text-white hover:bg-brand-primary-hover hover:shadow-[0_10px_25px_-5px_rgba(27,57,95,0.4)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] transition-all duration-300 font-extrabold text-sm px-9 py-4 rounded-full cursor-pointer shadow-md">
-              {t('properties.viewAllProperties')}
-              <ArrowRight
-                size={16}
-                className="transform group-hover:translate-x-1 transition-transform duration-300"
-              />
-            </button>
+        <div className="flex justify-center mt-10">
+          <Link
+            to="/properties?featured=true"
+            className="group inline-flex items-center justify-center gap-2 bg-brand-primary text-white hover:bg-brand-primary-hover shadow-md hover:shadow-lg transition-all duration-200 font-bold text-sm px-7 py-3.5 rounded-xl cursor-pointer"
+          >
+            {t('properties.viewAllProperties')}
+            <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform duration-200" />
           </Link>
         </div>
       </Container>

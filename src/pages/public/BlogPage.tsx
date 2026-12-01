@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Container } from '@/components/ui/Container';
 import { BlogCard } from '@/components/ui/BlogCard';
-import { blogPosts } from '@/data/blog';
+import { BlogArticleModal } from '@/components/ui/BlogArticleModal';
+import { blogPosts, BlogPost } from '@/data/blog';
 import { SEO } from '@/components/seo/SEO';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { BreadcrumbNav } from '@/components/navigation/BreadcrumbNav';
@@ -21,6 +22,7 @@ const CATEGORIES = [
 export const BlogPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All Articles');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activePost, setActivePost] = useState<BlogPost | null>(null);
 
   const featuredPost = useMemo(() => {
     return blogPosts.find((p) => p.featured) || blogPosts[0];
@@ -41,22 +43,23 @@ export const BlogPage: React.FC = () => {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-24">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-32">
       <SEO pageKey="blog" />
-      <BreadcrumbJsonLd items={[
-        { label: 'Home', url: '/' },
-        { label: 'Journal', url: '/blog' },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { label: 'Home', url: '/' },
+          { label: 'Journal', url: '/blog' },
+        ]}
+      />
 
-      {/* Hero Header Section */}
-      <section className="relative pt-12 pb-14 text-white overflow-hidden">
-        {/* Background Hero Image - Crisp & Normally Visible */}
+      {/* Hero Header */}
+      <section className="relative pt-12 pb-14 text-white overflow-hidden bg-[#0B1526]">
         <img
           src={blogHeroImage}
-          alt="GW Homes Real Estate Journal"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          alt="GW LAND Real Estate Journal"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-900/30 to-slate-950/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1C]/80 via-[#0B1526]/70 to-[#070F1C]/90" />
 
         <Container className="relative z-10 text-center">
           <BreadcrumbNav
@@ -67,14 +70,13 @@ export const BlogPage: React.FC = () => {
               { label: 'Journal' },
             ]}
           />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white max-w-2xl mx-auto leading-tight mb-2 drop-shadow-md">
-            GW Homes Real Estate Journal
+          <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white max-w-2xl mx-auto leading-tight mb-2">
+            GW LAND Real Estate Journal
           </h1>
-          <p className="text-xs sm:text-sm text-slate-100 max-w-lg mx-auto font-medium leading-relaxed mb-6 drop-shadow-sm">
-            Market trends and property guides across Kigali &amp; Rwanda.
+          <p className="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto font-medium leading-relaxed mb-6">
+            Land verification guides, zoning updates, and market commentary across Kigali &amp; Rwanda.
           </p>
 
-          {/* Search Input Box */}
           <div className="max-w-xl mx-auto relative">
             <div className="relative flex items-center">
               <Search className="absolute left-4 text-slate-400" size={18} />
@@ -83,13 +85,13 @@ export const BlogPage: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles by topic, keyword, or guide..."
-                className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder-slate-400 text-sm font-semibold shadow-xl border border-white/30 focus:outline-none focus:ring-4 focus:ring-brand-secondary/30 transition-all"
+                className="w-full pl-11 pr-16 py-3.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 text-sm font-medium shadow-xl border border-slate-200/70 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-secondary transition-all"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-4 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-4 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -99,10 +101,9 @@ export const BlogPage: React.FC = () => {
         </Container>
       </section>
 
-      {/* Main Content Area */}
-      <Container className="pt-12">
-        {/* Category Pills Filter */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 no-scrollbar mb-10">
+      <Container className="pt-10">
+        {/* Category Filter Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-4 no-scrollbar mb-8">
           {CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat;
             return (
@@ -110,9 +111,9 @@ export const BlogPage: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-brand-primary text-white shadow-md scale-105'
+                    ? 'bg-brand-primary text-white shadow-sm'
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
@@ -122,29 +123,32 @@ export const BlogPage: React.FC = () => {
           })}
         </div>
 
-        {/* Featured Story Banner (Only shown when no search query is active) */}
+        {/* Featured Story */}
         {!searchQuery && selectedCategory === 'All Articles' && featuredPost && (
-          <div className="mb-14 bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 group">
-            <div className="lg:col-span-7 relative h-72 lg:h-auto overflow-hidden">
+          <div
+            onClick={() => setActivePost(featuredPost)}
+            className="mb-12 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all grid grid-cols-1 lg:grid-cols-12 group cursor-pointer"
+          >
+            <div className="lg:col-span-7 relative h-64 lg:h-auto overflow-hidden">
               <img
                 src={featuredPost.imageUrl}
                 alt={featuredPost.title}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <span className="absolute top-4 left-4 text-[10px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-lg bg-brand-primary text-white shadow-md">
+              <span className="absolute top-4 left-4 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg bg-brand-primary text-white shadow-sm">
                 Featured Story
               </span>
             </div>
-            <div className="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between">
+            <div className="lg:col-span-5 p-7 lg:p-9 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-3 text-xs font-semibold text-slate-400 mb-3">
                   <span className="text-brand-secondary font-bold uppercase tracking-wider">{featuredPost.category}</span>
-                  <span>•</span>
+                  <span>·</span>
                   <div className="flex items-center gap-1">
                     <Calendar size={13} /> {featuredPost.date}
                   </div>
                 </div>
-                <h2 className="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4 group-hover:text-brand-primary dark:group-hover:text-brand-secondary transition-colors">
+                <h2 className="font-display text-xl lg:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug mb-3 group-hover:text-brand-primary dark:group-hover:text-brand-secondary transition-colors">
                   {featuredPost.title}
                 </h2>
                 <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
@@ -169,21 +173,19 @@ export const BlogPage: React.FC = () => {
           </div>
         )}
 
-
-
         {/* Articles Grid */}
         {filteredPosts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPosts.map((post) => (
-              <BlogCard key={post.id} post={post} />
+              <BlogCard key={post.id} post={post} onSelect={setActivePost} />
             ))}
           </div>
         ) : (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800 my-8">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 my-8">
             <BookOpen size={40} className="mx-auto text-slate-300 dark:text-slate-600 mb-3" />
             <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-1">No articles found</h4>
             <p className="text-sm text-slate-400 max-w-sm mx-auto mb-4">
-              We couldn't find any articles matching your search query. Try searching with different keywords.
+              We couldn't find any articles matching your search query. Try resetting your filters.
             </p>
             <button
               type="button"
@@ -198,6 +200,8 @@ export const BlogPage: React.FC = () => {
           </div>
         )}
       </Container>
+
+      <BlogArticleModal post={activePost} onClose={() => setActivePost(null)} />
     </div>
   );
 };

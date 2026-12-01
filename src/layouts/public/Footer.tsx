@@ -8,10 +8,8 @@ import callImage from '@/assets/call_transparent.png';
 import { navLinks } from '@/config/navigationLinks';
 import { useLocations } from '@/hooks/useLocations';
 
-const FOOTER_FONT = "'Poppins', sans-serif";
-
 const focusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54B5BB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111] rounded-sm';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54B5BB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1526] rounded-sm';
 
 interface FooterLinkProps {
   to: string;
@@ -93,45 +91,45 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <div className="relative bg-[#111111]" style={{ fontFamily: FOOTER_FONT }}>
+    <div className="relative bg-[#0B1526] font-sans">
       {/* Floating CTA banner */}
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 overflow-visible">
-        <div className="-mt-[72px] relative rounded-2xl md:rounded-3xl border border-white/10 bg-[linear-gradient(110deg,#0a1f44_0%,#1B395F_60%,#1d4e68_100%)] text-white overflow-visible">
-          {/* Seamless Overlapping Image Container - Centered between left text and right button */}
+        <div className="-mt-[72px] relative rounded-2xl md:rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0B1526_0%,#1B395F_62%,#1d4e68_100%)] text-white shadow-2xl overflow-visible">
+          {/* Seamless Overlapping Image Container */}
           <div className="absolute left-[58%] -translate-x-1/2 bottom-0 top-[-36px] md:top-[-48px] h-[calc(100%+36px)] md:h-[calc(100%+48px)] w-36 sm:w-44 md:w-48 lg:w-52 z-10 pointer-events-none hidden md:flex items-end justify-center overflow-visible">
             <img
               src={callImage}
-              alt="Real Estate Expert"
+              alt="GW LAND Real Estate Advisor"
               className="w-full h-full object-contain object-bottom filter drop-shadow-[0_-8px_20px_rgba(0,0,0,0.45)] shrink-0"
             />
           </div>
 
           {/* Inner Card Content Container */}
-          <div className="relative z-20 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:px-10 md:py-8 flex flex-col md:flex-row items-center justify-between gap-6 min-h-[160px] md:min-h-[180px]">
-            {/* Left Column: Heading & Subtitle */}
+          <div className="relative z-20 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:px-10 md:py-8 flex flex-col md:flex-row items-center justify-between gap-6 min-h-[160px] md:min-h-[176px]">
+            {/* Left Column */}
             <div className="max-w-md md:max-w-lg text-center md:text-left z-20">
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug">
                 {t('footer.ctaTitle')}
               </h3>
-              <p className="mt-2 text-sm text-white/90 font-normal leading-relaxed">
+              <p className="mt-2 text-sm text-slate-200 font-normal leading-relaxed">
                 {t('footer.ctaSubtitle')}
               </p>
             </div>
 
-            {/* Right Column: CTA Button */}
+            {/* Right Column: High-contrast Teal CTA */}
             <div className="shrink-0 z-20">
               <Link
-                to="/login"
-                className={`inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-primary hover:bg-brand-primary-hover px-8 py-3.5 text-sm font-bold text-white transition duration-300 hover:scale-105 active:scale-95 ${focusRing}`}
+                to="/properties"
+                className={`inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-secondary hover:bg-brand-secondary-hover px-7 py-3.5 text-sm font-bold text-slate-950 transition duration-200 shadow-lg ${focusRing}`}
               >
-                {t('nav.getStarted')}
+                {t('home.exploreProperties')}
               </Link>
             </div>
           </div>
         </div>
       </div>
 
-      <footer aria-label="Site footer" className="text-[#b1b1b1]">
+      <footer aria-label="Site footer" className="text-slate-300">
         {/* Main grid */}
         <div className="mx-auto max-w-[1200px] px-6 pb-12 pt-20 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
@@ -140,15 +138,15 @@ export const Footer: React.FC = () => {
               <Link
                 to="/"
                 onClick={() => handleLinkClick('/')}
-                aria-label="GW Homes home"
+                aria-label="GW LAND home"
                 className={`mb-6 flex items-center gap-2 sm:gap-2.5 w-fit h-10 sm:h-11 overflow-visible group ${focusRing}`}
               >
                 <GWLandLogo variant="white" className="h-full w-auto max-w-[135px] max-h-11 object-contain object-center transition-transform duration-300 group-hover:scale-105" />
-                <span className="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-white flex items-center whitespace-nowrap">
-                  GW<span className="text-brand-secondary ml-1">Homes</span>
+                <span className="font-display text-lg sm:text-xl md:text-2xl font-black tracking-tight text-white flex items-center whitespace-nowrap">
+                  GW<span className="text-brand-secondary ml-1">LAND</span>
                 </span>
               </Link>
-              <p className="max-w-[280px] text-sm leading-relaxed text-[#b1b1b1]">
+              <p className="max-w-[280px] text-sm leading-relaxed text-slate-400">
                 {t('footer.tagline')}
               </p>
               <ul className="mt-6 flex items-center gap-3">
@@ -220,8 +218,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom bar */}
-        <div className="bg-[#0a0a0a]">
-          <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 px-6 py-6 text-xs text-[#8a8a8a] md:flex-row md:justify-between lg:px-8">
+        <div className="bg-[#070F1C] border-t border-white/5">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 px-6 py-6 text-xs text-slate-400 md:flex-row md:justify-between lg:px-8">
             <p className="order-1">
               {t('footer.rights', { year: 2026 })}
             </p>
@@ -232,7 +230,7 @@ export const Footer: React.FC = () => {
               rel="noopener noreferrer"
               className={`order-2 flex items-center gap-2.5 transition-opacity hover:opacity-90 ${focusRing}`}
             >
-              <span className="text-xs text-[#8a8a8a]">{t('footer.developedBy')}</span>
+              <span className="text-xs text-slate-400">{t('footer.developedBy')}</span>
               <img src={GWLogo} alt="Gateway Connection" className="h-10 sm:h-12 w-auto object-contain brightness-110" />
             </a>
 
@@ -249,14 +247,14 @@ export const Footer: React.FC = () => {
               <Link
                 to="/terms-conditions"
                 onClick={() => handleLinkClick('/terms-conditions')}
-                className={`transition-colors duration-300 hover:text-[#f38118] ${focusRing}`}
+                className={`transition-colors duration-300 hover:text-[#54B5BB] ${focusRing}`}
               >
                 {t('nav.terms')}
               </Link>
               <Link
                 to="/privacy-policy"
                 onClick={() => handleLinkClick('/privacy-policy')}
-                className={`transition-colors duration-300 hover:text-[#f38118] ${focusRing}`}
+                className={`transition-colors duration-300 hover:text-[#54B5BB] ${focusRing}`}
               >
                 {t('nav.privacy')}
               </Link>

@@ -42,10 +42,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           onClick={handleClick}
           id="btn-pwa-install-compact"
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-300 border border-brand-primary/30 dark:border-brand-secondary/30 text-brand-primary dark:text-brand-secondary bg-brand-primary/5 dark:bg-brand-secondary/10 hover:bg-brand-primary hover:text-white dark:hover:bg-brand-secondary dark:hover:text-slate-900 cursor-pointer shadow-xs ${className}`}
-          title="Install GW Homes App"
-          aria-label="Install GW Homes Progressive Web App"
+          title="Install GW LAND App"
+          aria-label="Install GW LAND Progressive Web App"
         >
-          <Download size={13} className="animate-bounce" />
+          <Download size={13} />
           <span className="hidden sm:inline">Install App</span>
         </button>
       ) : variant === 'pill' ? (
@@ -53,8 +53,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           type="button"
           onClick={handleClick}
           id="btn-pwa-install-pill"
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold bg-gradient-to-r from-brand-primary to-teal-600 text-white shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer ${className}`}
-          aria-label="Install GW Homes PWA"
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-brand-primary to-teal-600 text-white shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer ${className}`}
+          aria-label="Install GW LAND PWA"
         >
           <Smartphone size={14} />
           <span>Install App</span>
@@ -65,10 +65,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           onClick={handleClick}
           id="btn-pwa-install-standard"
           className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-primary text-white hover:bg-brand-primary-hover shadow-sm transition-all cursor-pointer ${className}`}
-          aria-label="Install GW Homes Progressive Web App"
+          aria-label="Install GW LAND Progressive Web App"
         >
           <Download size={16} />
-          <span>Install GW Homes</span>
+          <span>Install GW LAND</span>
         </button>
       )}
 
@@ -89,7 +89,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 <Smartphone size={24} />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Install GW Homes</h3>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Install GW LAND</h3>
                 <p className="text-xs text-slate-400">Apple iOS / Safari Setup</p>
               </div>
             </div>

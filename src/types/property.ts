@@ -35,6 +35,7 @@ export interface Property {
 export interface PropertyDetail extends Property {
   description: string;
   images: string[];
+  districtId?: number;
   upi: string | null;
   upiVerified: boolean;
   tenureType: 'freehold' | 'leasehold' | 'customary' | null;
@@ -43,6 +44,7 @@ export interface PropertyDetail extends Property {
   hasWater: boolean;
   hasElectricity: boolean;
   seller?: {
+    id?: string;
     name: string;
     phone: string | null;
     whatsapp: string | null;

@@ -19,11 +19,11 @@
     "contactUs": "Contactez-nous"
   },
   "footer": {
-    "tagline": "GW Homes est votre partenaire de confiance pour acheter, vendre et louer des terrains et propriétés partout au Rwanda, de Kigali à Rubavu.",
-    "ctaTitle": "Prêt à trouver votre prochaine propriété ?",
-    "ctaSubtitle": "Recevez des annonces personnalisées et les conseils de nos experts.",
+    "tagline": "GW LAND est votre partenaire de confiance pour acheter et vendre des terrains et propriétés vérifiés partout au Rwanda, de Kigali à Rubavu.",
+    "ctaTitle": "Prêt à trouver votre prochain terrain ?",
+    "ctaSubtitle": "Explorez des parcelles vérifiées et échangez directement avec les propriétaires.",
     "developedBy": "Développé par",
-    "rights": "© {{year}} GW Homes. Tous droits réservés."
+    "rights": "© {{year}} GW LAND. Tous droits réservés."
   },
   "home": {
     "heroTitle": "Trouvez la maison de vos rêves",
@@ -154,7 +154,7 @@
     "signingIn": "Connexion en cours…",
     "loginAction": "Connexion",
     "createAccount": "Créer un compte",
-    "joinToday": "Rejoignez la plateforme GW Homes dès aujourd'hui",
+    "joinToday": "Rejoignez la plateforme GW LAND dès aujourd'hui",
     "fillAllRequiredFields": "Veuillez remplir tous les champs obligatoires.",
     "selectRoleToContinue": "Veuillez sélectionner un rôle pour continuer.",
     "passwordsDontMatch": "Les mots de passe ne correspondent pas.",

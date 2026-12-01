@@ -13,6 +13,7 @@ import {
 import { useCurrency } from '@/context/CurrencyContext';
 import * as listingsApi from '@/api/listings';
 import type { MyListing } from '@/api/types';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 const sizeLabel = (l: MyListing) => `${Number(l.size_value).toLocaleString()} ${l.size_unit === 'hectare' ? 'ha' : 'sqm'}`;
 
@@ -66,12 +67,12 @@ export const SellerTopPerforming: React.FC = () => {
             render: (l) => (
                 <div className="flex items-center gap-3">
                     <img
-                        src={l.cover_image || '/assets/images/gw-homes-og.png'}
+                        src={l.cover_image || surveyedParcelImg}
                         alt=""
-                        className="w-12 h-9 object-cover rounded-lg bg-slate-100 border border-slate-200 flex-shrink-0"
+                        className="w-12 h-9 object-cover rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex-shrink-0"
                     />
                     <div className="flex flex-col min-w-0">
-                        <span className="text-base font-medium tracking-tight text-slate-700 truncate">{l.title}</span>
+                        <span className="text-sm font-semibold tracking-tight text-slate-800 dark:text-slate-100 truncate">{l.title}</span>
                         <span className="text-xs text-slate-400 font-normal flex items-center gap-1">
                             <MapPin size={10} />{l.sector}, {l.district}
                         </span>
@@ -79,13 +80,13 @@ export const SellerTopPerforming: React.FC = () => {
                 </div>
             ),
         },
-        { header: 'Location', render: (l) => `${l.sector}, ${l.district}`, cellClassName: 'text-slate-700 text-base font-medium tracking-tight antialiased' },
+        { header: 'Location', render: (l) => `${l.sector}, ${l.district}`, cellClassName: 'text-slate-700 dark:text-slate-300 text-sm font-medium tracking-tight antialiased' },
         { 
             header: 'Price', 
             render: (l) => l.price_rwf ? formatCurrency(l.price_rwf) : 'Price on request', 
-            cellClassName: 'text-slate-700 text-base font-semibold tracking-tight antialiased' 
+            cellClassName: 'text-slate-800 dark:text-white text-sm font-semibold tracking-tight tabular-nums antialiased' 
         },
-        { header: 'Views', render: (l) => <span className="flex items-center gap-1.5"><Eye size={14} className="text-slate-400" />{l.view_count.toLocaleString()}</span>, cellClassName: 'text-slate-700 text-base font-medium tracking-tight antialiased' },
+        { header: 'Views', render: (l) => <span className="flex items-center gap-1.5 tabular-nums"><Eye size={14} className="text-slate-400" />{l.view_count.toLocaleString()}</span>, cellClassName: 'text-slate-700 dark:text-slate-300 text-sm font-medium tracking-tight antialiased' },
         {
             header: 'Action',
             cellClassName: 'text-right',
@@ -108,8 +109,8 @@ export const SellerTopPerforming: React.FC = () => {
 
             <div>
                 <div className="px-1 mb-4">
-                    <h3 className="text-sm font-semibold text-slate-700 tracking-tight">Top Performing Properties</h3>
-                    <p className="text-xs text-slate-400 mt-0.5">Ranked by number of views.</p>
+                    <h3 className="text-sm font-semibold text-slate-800 dark:text-white tracking-tight">Top Performing Properties</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ranked by number of views.</p>
                 </div>
                 <TableBlueprint
                     data={ranked}
@@ -139,28 +140,28 @@ export const SellerTopPerforming: React.FC = () => {
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Property Information</span>
-                                <div className="flex-1 h-px bg-slate-100" />
+                                <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
                             </div>
 
                             <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-slate-700">Title</span>
-                                    <span className="text-sm font-medium text-slate-500">{selected.title}</span>
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Title</span>
+                                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400 text-right">{selected.title}</span>
                                 </div>
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-slate-700">Location</span>
-                                    <span className="text-sm font-medium text-slate-500 flex items-center gap-1.5">
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Location</span>
+                                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                         <MapPin size={14} className="text-slate-400" />
                                         {selected.sector}, {selected.district}
                                     </span>
                                 </div>
-                                <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-slate-700">Price</span>
-                                    <span className="text-sm font-medium text-slate-500">{selected.price_rwf ? formatCurrency(selected.price_rwf) : 'Price on request'}</span>
+                                <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm flex items-center justify-between">
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Price</span>
+                                    <span className="text-sm font-semibold text-slate-800 dark:text-white tabular-nums">{selected.price_rwf ? formatCurrency(selected.price_rwf) : 'Price on request'}</span>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-slate-700">Status</span>
-                                    <span className="text-sm font-medium text-slate-500 capitalize">{selected.status}</span>
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Status</span>
+                                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400 capitalize">{selected.status}</span>
                                 </div>
                             </div>
                         </div>
@@ -168,27 +169,27 @@ export const SellerTopPerforming: React.FC = () => {
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Performance</span>
-                                <div className="flex-1 h-px bg-slate-100" />
+                                <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
-                                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl">
                                     <span className="text-xs text-slate-400 font-medium">Total Views</span>
-                                    <p className="text-lg font-semibold text-slate-700 mt-1 flex items-center gap-1.5">
+                                    <p className="text-lg font-semibold text-slate-800 dark:text-white mt-1 flex items-center gap-1.5 tabular-nums">
                                         <Eye size={16} className="text-slate-400" />
                                         {selected.view_count.toLocaleString()}
                                     </p>
                                 </div>
-                                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl">
                                     <span className="text-xs text-slate-400 font-medium">Size</span>
-                                    <p className="text-lg font-semibold text-slate-700 mt-1 flex items-center gap-1.5">
+                                    <p className="text-lg font-semibold text-slate-800 dark:text-white mt-1 flex items-center gap-1.5 tabular-nums">
                                         <Maximize2 size={16} className="text-slate-400" />
                                         {sizeLabel(selected)}
                                     </p>
                                 </div>
-                                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl col-span-2">
+                                <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl col-span-2">
                                     <span className="text-xs text-slate-400 font-medium">Rank among your listings</span>
-                                    <p className="text-lg font-semibold text-slate-700 mt-1 flex items-center gap-1.5">
+                                    <p className="text-lg font-semibold text-slate-800 dark:text-white mt-1 flex items-center gap-1.5 tabular-nums">
                                         <Trophy size={16} className="text-amber-500" />
                                         #{selected.rank}
                                     </p>

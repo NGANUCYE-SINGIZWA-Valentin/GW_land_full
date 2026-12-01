@@ -160,6 +160,10 @@ async function getPublicListings(req, res) {
       params.push(req.query.size_unit);
       conditions.push(`l.size_unit = $${params.length}`);
     }
+    if (req.query.land_use) {
+      params.push(req.query.land_use);
+      conditions.push(`l.land_use = $${params.length}`);
+    }
     if (req.query.featured === 'true') {
       conditions.push(`l.is_featured = true`);
     }
@@ -168,6 +172,14 @@ async function getPublicListings(req, res) {
       params.push(`%${req.query.q}%`);
       conditions.push(`(l.title ILIKE $${params.length} OR l.description ILIKE $${params.length} OR d.name ILIKE $${params.length} OR s.name ILIKE $${params.length} OR COALESCE(l.land_use::text, '') ILIKE $${params.length} OR COALESCE(l.upi, '') ILIKE $${params.length})`);
     }
+
+    const SORT_MAP = {
+      newest: 'l.is_featured DESC, l.created_at DESC',
+      price_asc: 'l.price_rwf ASC NULLS LAST, l.created_at DESC',
+      price_desc: 'l.price_rwf DESC NULLS LAST, l.created_at DESC',
+      size_desc: "(CASE WHEN l.size_unit = 'hectare' THEN l.size_value * 10000 ELSE l.size_value END) DESC, l.created_at DESC",
+    };
+    const orderByClause = SORT_MAP[req.query.sort] || SORT_MAP.newest;
 
     const whereClause = conditions.join(' AND ');
 
@@ -196,7 +208,7 @@ async function getPublicListings(req, res) {
        JOIN sectors s ON l.sector_id = s.id
        JOIN users u ON l.seller_id = u.id
        WHERE ${whereClause}
-       ORDER BY l.is_featured DESC, l.created_at DESC
+       ORDER BY ${orderByClause}
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params
     );

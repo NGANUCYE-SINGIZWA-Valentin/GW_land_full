@@ -35,6 +35,7 @@ import * as messagesApi from '@/api/messages';
 import type { MyListing, Conversation } from '@/api/types';
 import { formatRelativeTime, initials } from '@/utils/format';
 import { exportToCSV } from '@/utils/ExportUtility';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -97,6 +98,13 @@ export const SellerDashboard: React.FC = () => {
 
   const calcEstimatedPrice = calcSqm * (DISTRICT_SQM_RATES[calcDistrict] || 40000);
 
+  const inquiryCountByListing = conversations.reduce<Record<string, number>>((acc, c) => {
+    if (c.listing_id) {
+      acc[c.listing_id] = (acc[c.listing_id] || 0) + 1;
+    }
+    return acc;
+  }, {});
+
   const topListings = [...listings]
     .sort((a, b) => (b.view_count || 0) - (a.view_count || 0))
     .slice(0, 4)
@@ -105,8 +113,8 @@ export const SellerDashboard: React.FC = () => {
       name: l.title,
       location: `${l.sector}, ${l.district}`,
       views: (l.view_count || 0).toLocaleString(),
-      inquiries: Math.floor((l.view_count || 0) * 0.15),
-      image: l.cover_image || '/assets/images/gw-homes-og.png',
+      inquiries: inquiryCountByListing[l.id] || 0,
+      image: l.cover_image || surveyedParcelImg,
       price: priceLabel(l),
     }));
 
@@ -129,12 +137,12 @@ export const SellerDashboard: React.FC = () => {
     .slice(0, 4)
     .map((l) => ({
       id: l.id,
-      image: l.cover_image || '/assets/images/gw-homes-og.png',
+      image: l.cover_image || surveyedParcelImg,
       title: l.title,
       location: `${l.sector}, ${l.district}`,
       price: priceLabel(l),
       views: l.view_count || 0,
-      inquiries: Math.floor((l.view_count || 0) * 0.12),
+      inquiries: inquiryCountByListing[l.id] || 0,
       tag: 'Featured',
     }));
 
@@ -237,7 +245,6 @@ export const SellerDashboard: React.FC = () => {
             value={String(total)}
             icon={<Layers size={18} />}
             accentGradient="teal"
-            change="+15.2%"
             comparisonLabel="portfolio count"
             onClick={() => {
               setStatusFilter('all');
@@ -262,8 +269,7 @@ export const SellerDashboard: React.FC = () => {
             value={totalViews.toLocaleString()}
             icon={<Eye size={18} />}
             accentGradient="navy"
-            change="+28.4%"
-            comparisonLabel="client impressions"
+            comparisonLabel="parcel impressions"
           />
           <StatCard
             title="Active Leads"
@@ -412,7 +418,7 @@ export const SellerDashboard: React.FC = () => {
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <img
-                    src={listing.cover_image || '/assets/images/gw-homes-og.png'}
+                    src={listing.cover_image || surveyedParcelImg}
                     alt={listing.title}
                     className="w-12 h-12 rounded-xl object-cover border border-slate-200/80 dark:border-slate-700 shrink-0"
                     referrerPolicy="no-referrer"

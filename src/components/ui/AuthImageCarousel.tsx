@@ -2,6 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import heroKigaliImg from '@/assets/images/hero_kigali_land_1796123951802.jpg';
+import heroVillaImg from '@/assets/images/hero_modern_villa_1796123952083.jpg';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
+
 interface CarouselSlide {
   image: string;
   title: string;
@@ -10,19 +14,19 @@ interface CarouselSlide {
 
 const slides: CarouselSlide[] = [
   {
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-    title: 'Manage Properties Efficiently',
-    description: 'Easily track rent payments, maintenance requests, and tenant communications in one place.',
+    image: heroKigaliImg,
+    title: 'Discover Verified Rwandan Land',
+    description: 'Explore residential, commercial, and agricultural parcels with clear cadastral UPI documentation.',
   },
   {
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-    title: 'Find Your Dream Home',
-    description: 'Browse through our curated selection of premium properties across Rwanda.',
+    image: heroVillaImg,
+    title: 'Prime Estates Across Kigali & Beyond',
+    description: 'Compare plots side-by-side, estimate financing, and schedule guided site visits directly.',
   },
   {
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-    title: 'Sell With Confidence',
-    description: 'List your property and reach thousands of potential buyers with our platform.',
+    image: surveyedParcelImg,
+    title: 'Connect Directly With Landowners',
+    description: 'List properties with confidence and communicate securely with serious buyers in one portal.',
   },
 ];
 

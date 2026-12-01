@@ -4,33 +4,32 @@ import { useTranslation } from 'react-i18next';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { Container } from '@/components/ui/Container';
 import { useAuth } from '@/components/auth';
+import { ArrowRight, Plus } from 'lucide-react';
+import heroKigaliImg from '@/assets/images/hero_kigali_land_1796123951802.jpg';
+import heroVillaImg from '@/assets/images/hero_modern_villa_1796123952083.jpg';
+import heroCommercialImg from '@/assets/images/hero_commercial_hub_1796123951830.jpg';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
-// High-quality real estate photography: modern house, luxury villa, apartment building,
-// commercial/office tower, and a premium residential exterior.
 const SLIDES = [
   {
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=80',
-    alt: 'Modern house exterior',
+    image: heroKigaliImg,
+    alt: 'Terraced hillside estates overlooking Kigali skyline, Rwanda',
   },
   {
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1920&q=80',
-    alt: 'Luxury villa with pool',
+    image: surveyedParcelImg,
+    alt: 'Surveyed prime hillside land parcel overlooking Lake Kivu, Rwanda',
   },
   {
-    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1920&q=80',
-    alt: 'Modern apartment building',
+    image: heroVillaImg,
+    alt: 'Contemporary architectural residential property in Kigali hills',
   },
   {
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80',
-    alt: 'Commercial office building',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80',
-    alt: 'Premium residential property',
+    image: heroCommercialImg,
+    alt: 'Commercial and mixed-use development corridor in Kigali',
   },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 5000;
+const AUTOPLAY_INTERVAL_MS = 5500;
 
 export const HeroSlider: React.FC = () => {
   const navigate = useNavigate();
@@ -44,12 +43,10 @@ export const HeroSlider: React.FC = () => {
     navigate(isAuthenticated ? '/dashboard/properties/new' : '/register');
   };
 
-  // Wrap-around so autoplay loops indefinitely.
   const goToNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % slideCount);
   }, [slideCount]);
 
-  // Autoplay: advances every 5s, paused while the pointer is over the slider.
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
     if (isHovered) return;
@@ -62,14 +59,14 @@ export const HeroSlider: React.FC = () => {
   return (
     <section
       id="hero-slider"
-      className="relative w-full min-h-[560px] md:h-[85vh] md:min-h-[720px] md:max-h-[860px] overflow-hidden"
+      className="relative w-full min-h-[580px] md:min-h-[680px] flex items-center overflow-hidden bg-[#0B1526]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Slides: all stacked and cross-faded via opacity, so no layout shift occurs */}
+      {/* Cross-fading local editorial photography */}
       {SLIDES.map((slide, index) => (
         <img
-          key={slide.image}
+          key={slide.alt}
           src={slide.image}
           alt={slide.alt}
           loading={index === 0 ? 'eager' : 'lazy'}
@@ -79,41 +76,60 @@ export const HeroSlider: React.FC = () => {
         />
       ))}
 
-      {/* Tint + darken overlay so the white headline stays readable on any photo */}
-      <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/20 via-brand-primary/10 to-brand-primary/10 mix-blend-multiply" />
-      <div className="absolute inset-0 bg-brand-primary/50" />
+      {/* Crisp architectural contrast scrim */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#070F1C]/80 via-[#0B1526]/65 to-[#070F1C]/88" />
 
-      {/* Content: headline, description, CTAs — centered; search bar centered below */}
-      <div className="relative z-10 flex flex-col justify-center h-full pt-28 pb-16 md:pt-32 md:pb-16 gap-10">
+      {/* Content & integrated search */}
+      <div className="relative z-10 flex flex-col justify-center w-full py-20 md:py-24 gap-10">
         <Container className="w-full">
-          <div className="max-w-2xl mx-auto text-white text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight tracking-tight mb-4 antialiased drop-shadow-sm">
+          <div className="max-w-3xl mx-auto text-white text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand-secondary mb-3">
+              GW LAND · Rwanda Real Estate Platform
+            </p>
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold leading-[1.12] tracking-tight mb-4 antialiased">
               {t('home.heroTitle')}
             </h1>
-            <p className="text-base sm:text-lg text-white/90 leading-relaxed font-normal antialiased max-w-xl mx-auto mb-8">
+            <p className="text-sm sm:text-base md:text-lg text-slate-200 leading-relaxed font-normal antialiased max-w-2xl mx-auto mb-8">
               {t('home.heroSubtitle')}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
               <Link
                 to="/properties"
-                className="w-full sm:w-auto text-center px-8 py-3.5 rounded-full bg-white text-brand-primary font-semibold text-sm shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-brand-secondary hover:bg-brand-secondary-hover text-slate-950 font-bold text-sm shadow-lg transition-all duration-200"
               >
                 {t('home.exploreProperties')}
+                <ArrowRight size={16} />
               </Link>
               <button
                 type="button"
                 onClick={handleSubmitProperty}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-white/70 text-white font-semibold text-sm hover:bg-white/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-white/35 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-bold text-sm transition-all duration-200 cursor-pointer"
               >
+                <Plus size={16} />
                 {t('home.submitProperty')}
               </button>
             </div>
           </div>
         </Container>
 
-        <div className="w-full max-w-7xl mx-auto flex justify-center px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-6xl mx-auto flex justify-center px-4 sm:px-6 lg:px-8">
           <SearchBar />
+        </div>
+
+        {/* Slide pagination indicator */}
+        <div className="flex items-center justify-center gap-2">
+          {SLIDES.map((s, idx) => (
+            <button
+              key={s.alt}
+              type="button"
+              onClick={() => setCurrentIndex(idx)}
+              aria-label={`View slide ${idx + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                idx === currentIndex ? 'w-7 bg-brand-secondary' : 'w-2 bg-white/40 hover:bg-white/70'
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>

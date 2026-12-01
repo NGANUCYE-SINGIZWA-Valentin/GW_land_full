@@ -19,6 +19,7 @@ import {
 import { exportToCSV } from '@/utils/ExportUtility';
 import * as adminApi from '@/api/admin';
 import type { Analytics, AdminListing, BackendUser } from '@/api/types';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 export const SubAdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -153,7 +154,7 @@ export const SubAdminDashboard: React.FC = () => {
 
   const featured = (listings || []).filter((l) => l.is_featured).slice(0, 4).map((l) => ({
     id: l.id,
-    image: l.cover_image || '/assets/images/gw-homes-og.png',
+    image: l.cover_image || surveyedParcelImg,
     title: l.title,
     location: `${l.sector}, ${l.district}`,
     price: l.price_rwf ? formatCurrency(l.price_rwf) : 'Price on request',
@@ -381,7 +382,7 @@ export const SubAdminDashboard: React.FC = () => {
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <img
-                      src={listing.cover_image || '/assets/images/gw-homes-og.png'}
+                      src={listing.cover_image || surveyedParcelImg}
                       alt={listing.title}
                       className="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs"
                       referrerPolicy="no-referrer"
@@ -392,7 +393,7 @@ export const SubAdminDashboard: React.FC = () => {
                           {listing.title}
                         </span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border ${
                             listing.status === 'approved'
                               ? 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
                               : listing.status === 'pending'
@@ -403,7 +404,7 @@ export const SubAdminDashboard: React.FC = () => {
                           {listing.status}
                         </span>
                         {listing.is_featured && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200">
                             Featured
                           </span>
                         )}
@@ -546,7 +547,7 @@ export const SubAdminDashboard: React.FC = () => {
         >
           <div className="space-y-4 text-xs">
             <img
-              src={selectedListing.cover_image || '/assets/images/gw-homes-og.png'}
+              src={selectedListing.cover_image || surveyedParcelImg}
               alt={selectedListing.title}
               className="w-full h-48 rounded-2xl object-cover border border-slate-200 dark:border-slate-700"
               referrerPolicy="no-referrer"

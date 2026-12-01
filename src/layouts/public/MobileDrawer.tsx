@@ -54,13 +54,13 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose, chi
         <div className="p-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0 min-h-[60px]">
           <div className="flex items-center gap-2 h-9 overflow-visible">
             <GWLandLogo variant="color" className="h-full w-auto max-w-[120px] max-h-9 object-contain object-center" />
-            <span className="text-base font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              GW<span className="text-brand-primary dark:text-brand-secondary ml-0.5">Homes</span>
+            <span className="font-display text-base font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+              GW<span className="text-brand-primary dark:text-brand-secondary ml-0.5">LAND</span>
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X size={20} />

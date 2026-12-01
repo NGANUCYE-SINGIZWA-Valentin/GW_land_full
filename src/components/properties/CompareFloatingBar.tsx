@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCompare } from '@/context/CompareContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { formatSize, toSqm } from '@/utils/listingAdapters';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 export const CompareFloatingBar: React.FC = () => {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ export const CompareFloatingBar: React.FC = () => {
                 {comparedItems.map((item) => (
                   <img
                     key={item.id}
-                    src={item.cover_image || item.imageUrl || item.images?.[0] || '/assets/images/gw-homes-og.png'}
+                    src={item.cover_image || item.imageUrl || item.images?.[0] || surveyedParcelImg}
                     alt={item.title}
                     className="w-7 h-7 rounded-full object-cover border-2 border-[#0B1526]"
                   />
@@ -162,7 +163,7 @@ export const CompareFloatingBar: React.FC = () => {
                     const sqm = toSqm(size, unit);
                     const perSqmConverted = sqm > 0 && priceRwf > 0 ? Math.round(convertFromRwf(priceRwf / sqm)) : 0;
                     const coverImg =
-                      prop.cover_image ?? prop.imageUrl ?? prop.images?.[0] ?? '/assets/images/gw-homes-og.png';
+                      prop.cover_image ?? prop.imageUrl ?? prop.images?.[0] ?? surveyedParcelImg;
                     const locationText =
                       prop.sector && prop.district
                         ? `${prop.sector}, ${prop.district}`

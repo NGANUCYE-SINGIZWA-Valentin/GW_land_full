@@ -17,7 +17,7 @@ function resolveUrl(pathOrUrl: string, baseUrl: string): string {
   return `${baseUrl}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 }
 
-/** JSON-LD pour l'organisation (GW Homes) */
+/** JSON-LD organization schema (GW LAND) */
 export const OrganizationJsonLd: React.FC = () => {
   const baseUrl = getBaseUrl();
   const schema = {
@@ -44,7 +44,7 @@ export const OrganizationJsonLd: React.FC = () => {
     },
     sameAs: [
       'https://wa.me/250782576686',
-      'https://twitter.com/gwhomesrw',
+      'https://twitter.com/gwlandrw',
     ],
   };
 

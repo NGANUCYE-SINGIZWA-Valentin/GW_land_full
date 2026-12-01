@@ -19,19 +19,19 @@
     "contactUs": "Contact Us"
   },
   "footer": {
-    "tagline": "GW Homes is your trusted partner for buying, selling, and renting land and properties across Rwanda from Kigali to Rubavu.",
-    "ctaTitle": "Ready to find your next property?",
-    "ctaSubtitle": "Get personalized listings and expert guidance from our team.",
+    "tagline": "GW LAND is your trusted partner for discovering, verifying, buying, and selling land parcels and properties across Rwanda from Kigali to Rubavu.",
+    "ctaTitle": "Ready to secure your next land parcel?",
+    "ctaSubtitle": "Explore verified plots, review cadastral UPI records, and connect directly with property owners.",
     "developedBy": "Developed by",
-    "rights": "© {{year}} GW Homes. All rights reserved."
+    "rights": "© {{year}} GW LAND. All rights reserved."
   },
   "home": {
-    "heroTitle": "Find Your Dream Home",
-    "heroSubtitle": "Buy, sell, or rent verified properties in one trusted marketplace.",
-    "exploreProperties": "Explore Properties",
-    "submitProperty": "Submit Property",
-    "featuredListings": "Featured Properties",
-    "featuredSubtitle": "Discover premium verified properties selected for you across Rwanda.",
+    "heroTitle": "Verified Land & Real Estate Across Rwanda",
+    "heroSubtitle": "Discover prime plots and properties with transparent pricing, UPI clarity, and direct connection to verified landowners.",
+    "exploreProperties": "Explore Parcels",
+    "submitProperty": "List Your Land",
+    "featuredListings": "Featured Land & Properties",
+    "featuredSubtitle": "Handpicked plots and developments across Kigali and Rwanda's growth corridors.",
     "latestListings": "Latest Listings",
     "viewAll": "View All"
   },
@@ -154,7 +154,7 @@
     "signingIn": "Signing in…",
     "loginAction": "Login",
     "createAccount": "Create Account",
-    "joinToday": "Join GW Homes platform today",
+    "joinToday": "Join the GW LAND platform today",
     "fillAllRequiredFields": "Please fill in all required fields.",
     "selectRoleToContinue": "Please select a role to continue.",
     "passwordsDontMatch": "Passwords do not match.",

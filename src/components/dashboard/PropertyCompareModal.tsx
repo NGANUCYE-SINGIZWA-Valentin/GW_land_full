@@ -18,6 +18,7 @@ import { useCompare, type ComparedPropertyItem } from '@/context/CompareContext'
 import { useCurrency } from '@/context/CurrencyContext';
 import { formatSize, toSqm } from '@/utils/listingAdapters';
 import type { Property } from '@/types/property';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 interface PropertyCompareModalProps {
   isOpen: boolean;
@@ -213,7 +214,7 @@ export const PropertyCompareModal: React.FC<PropertyCompareModalProps> = ({
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 flex-shrink-0 border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'bg-[#1B395F] text-white border-[#1B395F] shadow-sm'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   >
                     {isSelected && <Check size={12} />}
@@ -242,7 +243,7 @@ export const PropertyCompareModal: React.FC<PropertyCompareModalProps> = ({
                       Comparison Metric
                     </th>
                     {activeCompared.map((prop) => {
-                      const coverImg = prop.cover_image ?? prop.imageUrl ?? prop.images?.[0] ?? '/assets/images/gw-homes-og.png';
+                      const coverImg = prop.cover_image ?? prop.imageUrl ?? prop.images?.[0] ?? surveyedParcelImg;
                       return (
                         <th key={prop.id} className="align-top pb-4 px-2 min-w-[180px]">
                           <div className="relative rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 p-2.5 space-y-2">

@@ -57,7 +57,7 @@ const ACCENT_STYLES: Record<string, { iconBg: string; borderAccent: string; acti
 export const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
-  change = '+12.5%',
+  change,
   changeType = 'positive',
   icon,
   showSubtext = true,
@@ -65,7 +65,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   accentGradient = 'navy',
   onClick,
   badgeText,
-  comparisonLabel = 'vs last month',
+  comparisonLabel = 'overview',
 }) => {
   const reduceMotion = useReducedMotion();
   const style = ACCENT_STYLES[accentGradient] || ACCENT_STYLES.navy;
@@ -102,32 +102,32 @@ export const StatCard: React.FC<StatCardProps> = ({
       {/* Footer: Zero-Pill trend & comparison metadata */}
       {showSubtext && (
         <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 w-full text-xs">
-          <div className="flex items-center gap-1.5 font-semibold">
-            {changeType === 'positive' && (
-              <span className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="flex items-center gap-1.5 font-semibold min-w-0 truncate">
+            {change && changeType === 'positive' && (
+              <span className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
                 <ArrowUpRight size={13} className="stroke-[2.5]" />
                 {change}
               </span>
             )}
-            {changeType === 'negative' && (
-              <span className="flex items-center gap-0.5 text-rose-600 dark:text-rose-400 tabular-nums">
+            {change && changeType === 'negative' && (
+              <span className="flex items-center gap-0.5 text-rose-600 dark:text-rose-400 tabular-nums shrink-0">
                 <ArrowDownRight size={13} className="stroke-[2.5]" />
                 {change}
               </span>
             )}
-            {changeType === 'neutral' && (
-              <span className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 tabular-nums">
+            {change && changeType === 'neutral' && (
+              <span className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                 <Minus size={13} />
                 {change}
               </span>
             )}
-            <span className="text-slate-400 dark:text-slate-500 font-normal">
-              · {comparisonLabel}
+            <span className="text-slate-400 dark:text-slate-500 font-normal truncate">
+              {change ? `· ${comparisonLabel}` : comparisonLabel}
             </span>
           </div>
 
           {badgeText && (
-            <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+            <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
               {badgeText}
             </span>
           )}

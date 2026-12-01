@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Container } from '@/components/ui/Container';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/components/auth';
+import heroCommercialImg from '@/assets/images/hero_commercial_hub_1796123951830.jpg';
 
 export const FinalCTA: React.FC = () => {
   const navigate = useNavigate();
@@ -18,8 +19,8 @@ export const FinalCTA: React.FC = () => {
         <div className="relative rounded-3xl overflow-hidden min-h-[380px] flex items-center justify-center p-8 md:p-16 text-center text-white shadow-xl bg-slate-950">
           {/* Background Image */}
           <img
-            src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1920&q=80"
-            alt="Luxury property background"
+            src={heroCommercialImg}
+            alt="Rwandan commercial development"
             className="absolute inset-0 w-full h-full object-cover opacity-45 scale-100 group-hover:scale-102 transition-transform duration-[2000ms]"
           />
 
@@ -32,10 +33,10 @@ export const FinalCTA: React.FC = () => {
               Get Started
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 drop-shadow-sm">
-              Ready to Find Your Dream Property?
+              Ready to Find Your Ideal Land or Property?
             </h2>
             <p className="text-sm sm:text-base text-slate-200 mb-8 max-w-md font-medium leading-relaxed drop-shadow-sm">
-              Browse thousands of verified listings across Rwanda. Let us help you buy, sell, or rent with trust.
+              Browse verified listings across Rwanda. Connect directly with landowners to inspect titles, compare plots, and schedule site visits.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">

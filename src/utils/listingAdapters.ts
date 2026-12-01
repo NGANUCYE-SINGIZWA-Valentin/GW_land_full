@@ -1,14 +1,17 @@
 import type { ListingDetail, ListingSummary } from '@/api/types';
 import type { Property, PropertyCategory, PropertyDetail } from '@/types/property';
+import heroKigaliImg from '@/assets/images/hero_kigali_land_1796123951802.jpg';
+import heroVillaImg from '@/assets/images/hero_modern_villa_1796123952083.jpg';
+import heroCommercialImg from '@/assets/images/hero_commercial_hub_1796123951830.jpg';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
-const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
+const PLACEHOLDER_IMAGE = surveyedParcelImg;
 
 const DEFAULT_HOUSE_GALLERY = [
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80',
+  surveyedParcelImg,
+  heroKigaliImg,
+  heroVillaImg,
+  heroCommercialImg,
 ];
 
 export function detectPropertyCategory(listing: {
@@ -84,9 +87,9 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
       ? (listing as any).photos
       : [];
 
-  const images = rawImages.length >= 3
+  const images = rawImages.length > 0
     ? rawImages
-    : [...rawImages, ...DEFAULT_HOUSE_GALLERY.filter((img) => !rawImages.includes(img))].slice(0, 5);
+    : DEFAULT_HOUSE_GALLERY;
 
   const sector = listing.sector || (listing as any).sector_name || 'Kigali';
   const district = listing.district || (listing as any).district_name || 'Gasabo';
@@ -100,6 +103,7 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
     location: `${sector}, ${district}`,
     district,
     sector,
+    districtId: listing.district_id,
     sizeValue: Number(listing.size_value),
     sizeUnit: listing.size_unit,
     imageUrl: images[0] || PLACEHOLDER_IMAGE,
@@ -120,6 +124,7 @@ export function adaptListingDetail(listing: ListingDetail): PropertyDetail {
     hasElectricity: listing.has_electricity,
     seller: listing.seller
       ? {
+          id: listing.seller_id,
           name: listing.seller.full_name,
           phone: listing.seller.phone,
           whatsapp: listing.seller.whatsapp_number,

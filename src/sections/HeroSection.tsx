@@ -1,7 +1,9 @@
 import React from 'react';
 import { SearchBar } from '@/components/ui/SearchBar';
 
-const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80';
+import heroKigaliImg from '@/assets/images/hero_kigali_land_1796123951802.jpg';
+
+const DEFAULT_IMAGE = heroKigaliImg;
 
 type HeroVariant = 'home' | 'about' | 'contact';
 

@@ -37,6 +37,7 @@ import { ApiError } from '@/api/client';
 import type { AdminListing, ListingStatus } from '@/api/types';
 import { ExportDropdown } from '@/components/dashboard/ExportDropdown';
 import { exportAdminProperties } from '@/utils/ExportUtility';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 type KpiFilter = 'all' | 'pending' | 'approved' | 'featured' | 'sold';
 type ViewMode = 'grid' | 'table';
@@ -196,9 +197,9 @@ export const PropertyManagement: React.FC = () => {
       render: (l) => (
         <div className="flex items-center gap-3">
           <img
-            src={l.cover_image || '/assets/images/gw-homes-og.png'}
+            src={l.cover_image || surveyedParcelImg}
             alt=""
-            className="w-12 h-12 rounded-xl object-cover border border-slate-100 flex-shrink-0"
+            className="w-12 h-12 rounded-xl object-cover border border-slate-100 dark:border-slate-800 flex-shrink-0"
           />
           <div className="flex flex-col min-w-0">
             <TruncatedCellTooltip
@@ -231,8 +232,8 @@ export const PropertyManagement: React.FC = () => {
       tooltip: 'Listing price converted in dual currencies (RWF / USD) and total surveyed land area.',
       render: (l) => (
         <div className="flex flex-col">
-          <span className="font-bold text-slate-800 text-xs">{formatPrice(l)}</span>
-          <span className="text-[11px] text-slate-400">{formatSize(l)}</span>
+          <span className="font-bold text-slate-800 dark:text-white text-xs tabular-nums">{formatPrice(l)}</span>
+          <span className="text-[11px] text-slate-400 tabular-nums">{formatSize(l)}</span>
         </div>
       ),
     },
@@ -307,10 +308,10 @@ export const PropertyManagement: React.FC = () => {
       {/* Top Header & Quick Action Bar (Modeled on Image 2) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             Property & Land Listings
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Review land titles, moderate seller submissions, and manage featured platform parcels.
           </p>
         </div>
@@ -383,7 +384,6 @@ export const PropertyManagement: React.FC = () => {
             accentGradient="emerald"
             isActive={activeKpiFilter === 'approved'}
             onClick={() => setActiveKpiFilter('approved')}
-            change="+8.2%"
             comparisonLabel="active buyers"
           />
           <StatCard
@@ -408,7 +408,7 @@ export const PropertyManagement: React.FC = () => {
       )}
 
       {/* Search, Filter & View Mode Switcher Toolbar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#111A29] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Search input with icon */}
         <div className="relative w-full md:w-80">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -417,13 +417,13 @@ export const PropertyManagement: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search title, UPI, sector, district..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B395F] transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/40 transition-all"
           />
         </div>
 
         {/* View mode toggle (Grid / Table) + Status Filter Tabs */}
         <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-3">
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl text-xs font-bold overflow-x-auto">
             {(['all', 'pending', 'approved', 'featured', 'sold'] as const).map((tab) => (
               <button
                 key={tab}
@@ -431,7 +431,7 @@ export const PropertyManagement: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg capitalize transition-all cursor-pointer ${
                   activeKpiFilter === tab
                     ? 'bg-[#1B395F] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                 }`}
               >
                 {tab}
@@ -439,11 +439,11 @@ export const PropertyManagement: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 border border-slate-200 rounded-xl p-1 bg-slate-50">
+          <div className="flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded-xl p-1 bg-slate-50 dark:bg-slate-900/60">
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'grid' ? 'bg-[#1B395F] text-white shadow-xs' : 'text-slate-400 hover:text-slate-700'
+                viewMode === 'grid' ? 'bg-[#1B395F] text-white shadow-xs' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
               }`}
               title="Grid View"
             >
@@ -452,7 +452,7 @@ export const PropertyManagement: React.FC = () => {
             <button
               onClick={() => setViewMode('table')}
               className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'table' ? 'bg-[#1B395F] text-white shadow-xs' : 'text-slate-400 hover:text-slate-700'
+                viewMode === 'table' ? 'bg-[#1B395F] text-white shadow-xs' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
               }`}
               title="Table View"
             >
@@ -475,16 +475,16 @@ export const PropertyManagement: React.FC = () => {
           />
         )
       ) : filteredListings.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl border border-dashed border-slate-200 text-center space-y-3">
-          <Building2 size={40} className="mx-auto text-slate-300" />
-          <h3 className="text-base font-extrabold text-slate-700">No properties found</h3>
+        <div className="bg-white dark:bg-[#111A29] p-12 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-3">
+          <Building2 size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
+          <h3 className="text-base font-extrabold text-slate-700 dark:text-white">No properties found</h3>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
             {searchQuery ? `No properties matching "${searchQuery}"` : 'No listings currently under this filter.'}
           </p>
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-xs font-bold text-[#1B395F] hover:underline"
+              className="text-xs font-bold text-[#1B395F] dark:text-teal-400 hover:underline cursor-pointer"
             >
               Clear Search Query
             </button>
@@ -573,56 +573,56 @@ export const PropertyManagement: React.FC = () => {
         {selectedListing && drawerMode === 'review' && (
           <div className="space-y-6">
             {/* Cover Image & Status */}
-            <div className="relative rounded-2xl overflow-hidden h-52 bg-slate-100 border border-slate-200">
+            <div className="relative rounded-2xl overflow-hidden h-52 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <img
-                src={selectedListing.cover_image || '/assets/images/gw-homes-og.png'}
+                src={selectedListing.cover_image || surveyedParcelImg}
                 alt=""
                 className="w-full h-full object-cover"
               />
-              <span className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-black border backdrop-blur-md shadow-xs ${STATUS_STYLE[selectedListing.status] || 'bg-slate-100 border-slate-200 text-slate-600'}`}>
+              <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-xs font-black border backdrop-blur-md shadow-xs ${STATUS_STYLE[selectedListing.status] || 'bg-slate-100 border-slate-200 text-slate-600'}`}>
                 {String(selectedListing.status || 'unknown').toUpperCase()}
               </span>
             </div>
 
             {/* Core Specs Grid */}
-            <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/70 text-xs">
+            <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/70 dark:border-slate-700 text-xs">
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[10px]">Price</span>
-                <p className="font-black text-slate-800 text-sm">{formatPrice(selectedListing)}</p>
+                <p className="font-black text-slate-800 dark:text-white text-sm tabular-nums">{formatPrice(selectedListing)}</p>
               </div>
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[10px]">Parcel Size</span>
-                <p className="font-black text-slate-800 text-sm">{formatSize(selectedListing)}</p>
+                <p className="font-black text-slate-800 dark:text-white text-sm tabular-nums">{formatSize(selectedListing)}</p>
               </div>
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[10px]">UPI Code</span>
-                <p className="font-mono font-bold text-slate-700">{selectedListing.upi || 'Not provided'}</p>
+                <p className="font-mono font-bold text-slate-700 dark:text-slate-200">{selectedListing.upi || 'Not provided'}</p>
               </div>
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[10px]">Location</span>
-                <p className="font-semibold text-slate-700">{selectedListing.sector}, {selectedListing.district}</p>
+                <p className="font-semibold text-slate-700 dark:text-slate-200">{selectedListing.sector}, {selectedListing.district}</p>
               </div>
             </div>
 
             {/* Description */}
             <div className="space-y-1.5">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Property Description</h4>
-              <p className="text-xs text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200">
+              <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Property Description</h4>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-800/40 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                 {selectedListing.description || 'No detailed description provided by the seller.'}
               </p>
             </div>
 
             {/* Seller Contact Info */}
             <div className="space-y-1.5">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Seller Information</h4>
-              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Seller Information</h4>
+              <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Name:</span>
-                  <span className="font-bold text-slate-800">{selectedListing.seller_name || 'Verified Landowner'}</span>
+                  <span className="font-bold text-slate-800 dark:text-white">{selectedListing.seller_name || 'Verified Landowner'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Email:</span>
-                  <span className="font-medium text-slate-600">{selectedListing.seller_email || '—'}</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">{selectedListing.seller_email || '—'}</span>
                 </div>
               </div>
             </div>

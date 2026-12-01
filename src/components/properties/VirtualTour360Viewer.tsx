@@ -5,6 +5,7 @@ import {
   ZoomIn, ZoomOut, Info
 } from 'lucide-react';
 import type { PropertyDetail } from '@/types/property';
+import surveyedParcelImg from '@/assets/images/rwandan_surveyed_parcel_1796123953685.jpg';
 
 interface VirtualTour360ViewerProps {
   property: PropertyDetail;
@@ -52,8 +53,8 @@ export const VirtualTour360Viewer: React.FC<VirtualTour360ViewerProps> = ({
       id: 'aerial',
       name: 'Aerial Parcel Panorama',
       description: '360° bird-eye view of parcel perimeter and topography',
-      thumbnailUrl: property.imageUrl || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80',
-      panoramaUrl: property.imageUrl || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=85',
+      thumbnailUrl: property.imageUrl || surveyedParcelImg,
+      panoramaUrl: property.imageUrl || surveyedParcelImg,
       hotspots: [
         { id: 'h1', label: 'Cadastral Boundary North', desc: `UPI ${property.upi || 'Registered'} demarcated peg`, x: 35, y: 48 },
         { id: 'h2', label: 'WASAC Water Pipeline', desc: 'Active municipal connection within 8 meters', x: 62, y: 55 },
@@ -195,7 +196,7 @@ export const VirtualTour360Viewer: React.FC<VirtualTour360ViewerProps> = ({
               <span className="text-sm font-extrabold tracking-tight text-white">
                 360° Virtual Tour Viewer
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#54B5BB]/20 text-[#54B5BB] border border-[#54B5BB]/30">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#54B5BB]/20 text-[#54B5BB] border border-[#54B5BB]/30">
                 Interactive
               </span>
             </div>
@@ -285,7 +286,7 @@ export const VirtualTour360Viewer: React.FC<VirtualTour360ViewerProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/40 pointer-events-none" />
 
               {/* Dynamic Compass Badge */}
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 backdrop-blur-md text-xs font-extrabold text-white">
+              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/80 backdrop-blur-md text-xs font-extrabold text-white tabular-nums">
                 <Compass
                   size={15}
                   className="text-[#54B5BB] transition-transform duration-75"
@@ -426,8 +427,8 @@ export const VirtualTour360Viewer: React.FC<VirtualTour360ViewerProps> = ({
               </div>
 
               {/* Drag instruction helper toast */}
-              <div className="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] text-slate-300 pointer-events-none hidden sm:block">
-                Drag to explore 360° &bull; Scroll to Zoom
+              <div className="absolute top-4 right-4 z-10 px-3 py-1 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 text-[11px] text-slate-300 pointer-events-none hidden sm:block">
+                Drag to explore 360° &bull; Zoom Controls
               </div>
             </div>
           )}

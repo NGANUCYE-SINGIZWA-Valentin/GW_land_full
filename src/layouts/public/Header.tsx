@@ -138,8 +138,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
             variant="color"
             className="h-full w-auto max-w-[120px] sm:max-w-[150px] md:max-w-[180px] max-h-12 object-contain object-center transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center whitespace-nowrap">
-            GW<span className="text-brand-primary dark:text-brand-secondary ml-1">Homes</span>
+          <span className="font-display text-base sm:text-xl md:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center whitespace-nowrap">
+            GW<span className="text-brand-primary dark:text-brand-secondary ml-1">LAND</span>
           </span>
         </div>
 
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
               <button
                 type="button"
                 onClick={() => setLangOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 py-2 px-3.5 rounded-full border text-xs font-bold cursor-pointer transition-all duration-300 text-gray-700 dark:text-slate-200 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800"
+                className="flex items-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-all duration-200 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <Globe size={15} />
                 <span>{LANGUAGES.find((l) => l.code === currentLang)?.label}</span>
@@ -242,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-full border cursor-pointer transition-all duration-300 text-gray-700 dark:text-slate-200 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800"
+              className="p-2.5 rounded-xl border cursor-pointer transition-all duration-200 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
               aria-label="Toggle dark mode"
             >
               {isDark ? <Sun size={15} /> : <Moon size={15} />}
@@ -256,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
             <button
               type="button"
               onClick={() => navigate(ROLE_REDIRECTS[user.role])}
-              className="px-7 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 cursor-pointer border shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300 bg-brand-primary border-brand-primary text-white hover:bg-brand-primary-hover"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer border shadow-sm hover:shadow-md transition-all duration-200 bg-brand-primary border-brand-primary text-white hover:bg-brand-primary-hover whitespace-nowrap"
             >
               <LayoutDashboard size={16} />
               Dashboard
@@ -265,7 +265,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuOpen }) => {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="px-7 py-2.5 rounded-full font-bold text-sm cursor-pointer border shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300 bg-brand-primary border-brand-primary text-white hover:bg-brand-primary-hover"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer border shadow-sm hover:shadow-md transition-all duration-200 bg-brand-primary border-brand-primary text-white hover:bg-brand-primary-hover whitespace-nowrap"
             >
               {t('nav.getStarted')}
             </button>

@@ -11,6 +11,8 @@ export interface PublicListingsQuery {
   min_size?: number;
   max_size?: number;
   size_unit?: string;
+  land_use?: string;
+  sort?: 'newest' | 'price_asc' | 'price_desc' | 'size_desc';
   featured?: boolean;
   q?: string;
 }
